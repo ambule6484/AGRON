@@ -1,930 +1,603 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activity Logs | AGRON Admin</title>
-
-    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
-    <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'}">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-    <style>
-        :root {
-            --sidebar-w: 272px;
-            --bg: #f5f8f5;
-            --surface: #ffffff;
-            --border: #e5ece6;
-            --green: #29945e;
-            --green-dark: #176b43;
-            --green-light: #eaf6ef;
-            --text: #17251c;
-            --muted: #7b8a80;
-            --radius: 16px;
-            --shadow: 0 5px 20px rgba(24, 70, 43, .045);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-        }
-
-        button, input, select {
-            font: inherit;
-        }
-
-        button {
-            cursor: pointer;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        /* Sidebar */
-
-        .sidebar {
-            position: fixed;
-            inset: 0 auto 0 0;
-            width: var(--sidebar-w);
-            background: var(--surface);
-            border-right: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            z-index: 1000;
-            transition: transform .3s ease, width .3s ease;
-            overflow-y: auto;
-        }
-
-        .brand {
-            height: 76px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 25px;
-            border-bottom: 1px solid var(--border);
-            flex-shrink: 0;
-        }
-
-        .brand-icon {
-            width: 39px;
-            height: 39px;
-            background: var(--green-light);
-            color: var(--green-dark);
-            border-radius: 12px;
-            display: grid;
-            place-items: center;
-            font-size: 20px;
-        }
-
-        .brand-name {
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -.8px;
-            color: var(--green-dark);
-        }
-
-        .brand-name span {
-            color: var(--text);
-        }
-
-        .brand-subtitle {
-            font-size: 10px;
-            color: var(--muted);
-            letter-spacing: 1.5px;
-            font-weight: 700;
-        }
-
-        .sidebar-content {
-            padding: 20px 14px;
-            flex: 1;
-        }
-
-        .nav-label {
-            padding: 15px 12px 9px;
-            color: #9aa79e;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 1.3px;
-            text-transform: uppercase;
-        }
-
-        .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            padding: 11px 13px;
-            border-radius: 10px;
-            color: #66756b;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 3px;
-            transition: .2s;
-        }
-
-        .nav-link i {
-            width: 19px;
-            text-align: center;
-            font-size: 15px;
-        }
-
-        .nav-link:hover {
-            color: var(--green-dark);
-            background: #f2f8f4;
-        }
-
-        .nav-link.active {
-            color: var(--green-dark);
-            background: var(--green-light);
-            font-weight: 700;
-        }
-
-        .nav-link.active i {
-            color: var(--green);
-        }
-
-        .sidebar-footer {
-            border-top: 1px solid var(--border);
-            padding: 16px;
-        }
-
-        .admin-info {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 8px 5px 14px;
-        }
-
-        .admin-avatar {
-            width: 39px;
-            height: 39px;
-            background: var(--green-light);
-            color: var(--green-dark);
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            font-weight: 800;
-        }
-
-        .admin-name {
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .admin-role {
-            font-size: 11px;
-            color: var(--muted);
-            margin-top: 3px;
-        }
-
-        .footer-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            border-radius: 9px;
-            font-size: 12px;
-            font-weight: 600;
-            color: #68776d;
-        }
-
-        .footer-link:hover {
-            background: #f2f8f4;
-            color: var(--green-dark);
-        }
-
-        .footer-link i {
-            width: 18px;
-        }
-
-        .logout-link {
-            color: #d05252;
-        }
-
-        /* Main layout */
-
-        .main {
-            margin-left: var(--sidebar-w);
-            min-height: 100vh;
-            transition: margin-left .3s ease;
-        }
-
-        .topbar {
-            height: 76px;
-            background: rgba(255,255,255,.94);
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 30px;
-            position: sticky;
-            top: 0;
-            z-index: 500;
-        }
-
-        .topbar-left, .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 17px;
-        }
-
-        .icon-btn {
-            width: 39px;
-            height: 39px;
-            border: 1px solid var(--border);
-            background: white;
-            color: #63736a;
-            border-radius: 10px;
-            display: grid;
-            place-items: center;
-        }
-
-        .icon-btn:hover {
-            color: var(--green-dark);
-            background: var(--green-light);
-        }
-
-        .page-heading {
-            font-size: 17px;
-            font-weight: 800;
-        }
-
-        .breadcrumb {
-            color: var(--muted);
-            font-size: 11px;
-            margin-top: 3px;
-        }
-
-        .top-date {
-            font-size: 12px;
-            color: #738178;
-            padding-right: 15px;
-            border-right: 1px solid var(--border);
-        }
-
-        .profile-button {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            background: transparent;
-            border: 0;
-            text-align: left;
-        }
-
-        .profile-button .admin-avatar {
-            width: 36px;
-            height: 36px;
-        }
-
-        .profile-button span {
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .content {
-            padding: 30px;
-            max-width: 1600px;
-            margin: auto;
-        }
-
-        .page-intro {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 15px;
-            margin-bottom: 25px;
-        }
-
-        .page-title {
-            font-size: 25px;
-            font-weight: 800;
-            letter-spacing: -.7px;
-        }
-
-        .page-description {
-            color: var(--muted);
-            font-size: 13px;
-            margin-top: 7px;
-        }
-
-        .btn {
-            border: 0;
-            border-radius: 10px;
-            padding: 11px 16px;
-            font-size: 12px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: .2s;
-        }
-
-        .btn-primary {
-            color: white;
-            background: var(--green);
-        }
-
-        .btn-primary:hover {
-            background: var(--green-dark);
-            transform: translateY(-1px);
-        }
-
-        .btn-light {
-            background: white;
-            color: #52645a;
-            border: 1px solid var(--border);
-        }
-
-        .btn-light:hover {
-            background: var(--green-light);
-            color: var(--green-dark);
-        }
-
-        /* Stats */
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 17px;
-            margin-bottom: 23px;
-        }
-
-        .stat-card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 19px;
-            box-shadow: var(--shadow);
-        }
-
-        .stat-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-
-        .stat-label {
-            color: var(--muted);
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .stat-icon {
-            width: 37px;
-            height: 37px;
-            display: grid;
-            place-items: center;
-            border-radius: 11px;
-            background: var(--green-light);
-            color: var(--green);
-        }
-
-        .stat-value {
-            font-size: 27px;
-            font-weight: 800;
-            letter-spacing: -.8px;
-        }
-
-        .stat-note {
-            font-size: 11px;
-            color: var(--muted);
-            margin-top: 5px;
-        }
-
-        /* Activity panel */
-
-        .panel {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            overflow: hidden;
-        }
-
-        .panel-header {
-            padding: 21px 23px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .panel-title {
-            font-size: 16px;
-            font-weight: 800;
-        }
-
-        .panel-subtitle {
-            color: var(--muted);
-            font-size: 11px;
-            margin-top: 4px;
-        }
-
-        .filter-area {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-            padding: 17px 22px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .search-box {
-            min-width: 220px;
-            flex: 1;
-            position: relative;
-        }
-
-        .search-box i {
-            position: absolute;
-            left: 13px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #9aa79e;
-            font-size: 13px;
-        }
-
-        .search-box input {
-            width: 100%;
-            height: 39px;
-            padding: 0 13px 0 37px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            outline: none;
-            font-size: 12px;
-            background: #fff;
-        }
-
-        .search-box input:focus,
-        .filter-select:focus {
-            border-color: var(--green);
-        }
-
-        .filter-select {
-            height: 39px;
-            min-width: 135px;
-            padding: 0 12px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            background: white;
-            color: #607066;
-            outline: none;
-            font-size: 12px;
-        }
-
-        .table-wrap {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 850px;
-        }
-
-        thead {
-            background: #f8faf8;
-        }
-
-        th {
-            padding: 13px 18px;
-            text-align: left;
-            font-size: 10px;
-            color: #87948b;
-            font-weight: 800;
-            letter-spacing: .7px;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-
-        td {
-            padding: 15px 18px;
-            border-top: 1px solid #edf1ed;
-            font-size: 12px;
-            color: #526158;
-            vertical-align: middle;
-        }
-
-        tbody tr:hover {
-            background: #fbfdfb;
-        }
-
-        .activity-user {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 160px;
-        }
-
-        .user-avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: var(--green-light);
-            color: var(--green-dark);
-            display: grid;
-            place-items: center;
-            font-size: 12px;
-            font-weight: 800;
-            flex-shrink: 0;
-        }
-
-        .user-name {
-            color: var(--text);
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .user-email {
-            color: #96a198;
-            font-size: 10px;
-            margin-top: 3px;
-        }
-
-        .activity-type {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            font-weight: 700;
-            color: #35473b;
-        }
-
-        .activity-icon {
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
-            display: grid;
-            place-items: center;
-            background: #edf7f0;
-            color: var(--green);
-        }
-
-        .role-badge, .status-badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 5px 9px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .role-badge {
-            background: #f0f3f1;
-            color: #68776d;
-        }
-
-        .status-success {
-            background: #e9f7ee;
-            color: #23814d;
-        }
-
-        .status-warning {
-            background: #fff5df;
-            color: #b27a19;
-        }
-
-        .status-failed {
-            background: #fff0ef;
-            color: #ce514b;
-        }
-
-        .date-cell {
-            white-space: nowrap;
-            color: #77857c;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 55px 20px;
-            color: var(--muted);
-        }
-
-        .empty-state i {
-            font-size: 30px;
-            color: #b4c6b9;
-            margin-bottom: 13px;
-        }
-
-        .empty-state h3 {
-            color: #526158;
-            font-size: 14px;
-            margin-bottom: 6px;
-        }
-
-        .empty-state p {
-            font-size: 11px;
-        }
-
-        .table-footer {
-            padding: 15px 22px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            border-top: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 11px;
-        }
-
-        .pagination {
-            display: flex;
-            gap: 6px;
-        }
-
-        .page-btn {
-            width: 31px;
-            height: 31px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: white;
-            color: #69786e;
-            font-size: 11px;
-        }
-
-        .page-btn.active {
-            background: var(--green);
-            border-color: var(--green);
-            color: white;
-        }
-
-        .page-btn:disabled {
-            opacity: .45;
-            cursor: not-allowed;
-        }
-
-        .overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 35, 23, .35);
-            z-index: 900;
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            padding: 13px 18px;
-            border-radius: 11px;
-            background: #173d29;
-            color: white;
-            font-size: 12px;
-            box-shadow: 0 8px 25px rgba(0,0,0,.15);
-            z-index: 2000;
-            display: none;
-        }
-
-        /* Collapsed sidebar */
-
-        body.sidebar-collapsed .sidebar {
-            transform: translateX(-100%);
-        }
-
-        body.sidebar-collapsed .main {
-            margin-left: 0;
-        }
-
-        @media (max-width: 1100px) {
-            .stats-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 1000px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-
-            .main {
-                margin-left: 0;
-            }
-
-            body.mobile-sidebar-open .sidebar {
-                transform: translateX(0);
-            }
-
-            body.mobile-sidebar-open .overlay {
-                display: block;
-            }
-
-            body.sidebar-collapsed .sidebar {
-                transform: translateX(-100%);
-            }
-
-            .content {
-                padding: 23px;
-            }
-        }
-
-        @media (max-width: 650px) {
-            .topbar {
-                padding: 0 15px;
-            }
-
-            .top-date, .profile-button span,
-            .profile-button > i {
-                display: none;
-            }
-
-            .content {
-                padding: 19px 14px;
-            }
-
-            .page-intro {
-                flex-direction: column;
-            }
-
-            .page-title {
-                font-size: 22px;
-            }
-
-            .stats-grid {
-                gap: 10px;
-            }
-
-            .stat-card {
-                padding: 14px;
-            }
-
-            .stat-value {
-                font-size: 23px;
-            }
-
-            .stat-label {
-                font-size: 10px;
-            }
-
-            .panel-header {
-                padding: 17px;
-            }
-
-            .filter-area {
-                padding: 14px;
-            }
-
-            .search-box {
-                min-width: 100%;
-            }
-
-            .filter-select {
-                flex: 1;
-                min-width: 0;
-            }
-
-            .table-footer {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activity Logs | AGRON Admin</title>
+
+<meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
+<meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'}">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+/* =========================================================
+   1. THEME TOKENS (shared with Admin Dashboard)
+   ========================================================= */
+:root{
+ --sidebar-w:280px;
+ --toggle-size:38px;
+
+ --bg:#f6f9f6;
+ --sidebar:#ffffff;
+ --surface:#ffffff;
+ --surface-hover:#f1f8f2;
+ --border:#e4ebe5;
+ --border-strong:#d3dfd5;
+
+ --heading:#1b3023;
+ --text:#425348;
+ --muted:#849187;
+
+ --green:#23834f;
+ --green-deep:#176b43;
+ --lime:#6f9f46;
+ --green-soft:#eef7ef;
+ --green-tint:#e2f1e5;
+ --green-line:#d6e9da;
+
+ --danger:#d94d4d;
+ --danger-bg:#fff3f2;
+ --danger-border:#f4ceca;
+ --warning:#bd8527;
+
+ --radius:14px;
+ --radius-sm:10px;
+ --shadow:0 2px 12px rgba(27,48,35,.05);
+ --shadow-lg:0 12px 32px rgba(27,48,35,.10);
+ --ease:cubic-bezier(.4,0,.2,1);
+}
+
+/* =========================================================
+   2. BASE
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+ font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+ font-size:14px;line-height:1.5;color:var(--text);background:var(--bg);
+ min-height:100vh;overflow-x:hidden
+}
+body.no-scroll{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#d3dfd5;border-radius:10px}
+
+.card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--radius);box-shadow:var(--shadow)
+}
+
+/* =========================================================
+   3. SIDEBAR
+   ========================================================= */
+.sidebar{
+ position:fixed;top:0;bottom:0;left:0;z-index:1000;width:var(--sidebar-w);
+ display:flex;flex-direction:column;
+ background:linear-gradient(180deg,#f3faf4 0,#ffffff 170px);
+ border-right:1px solid var(--border);
+ transition:transform .3s var(--ease),visibility 0s linear 0s
+}
+.sidebar-brand{
+ display:flex;align-items:center;gap:14px;flex-shrink:0;
+ padding:20px 22px 18px;margin:0 0 6px;border-bottom:1px solid var(--border)
+}
+.brand-icon{
+ width:46px;height:46px;flex-shrink:0;display:grid;place-items:center;border-radius:14px;
+ font-size:21px;color:#fff;background:linear-gradient(145deg,#38a76b,var(--green-deep));
+ box-shadow:0 6px 14px rgba(35,131,79,.28),inset 0 1px 0 rgba(255,255,255,.28)
+}
+.brand-name{font-size:23px;font-weight:800;letter-spacing:2px;line-height:1.1;color:var(--heading)}
+.brand-tagline{display:block;margin-top:3px;font-size:11.5px;font-weight:600;letter-spacing:.4px;color:var(--green)}
+
+.sidebar-scroll{
+ flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 16px;
+ scrollbar-width:thin;scrollbar-color:#cfdcd2 transparent
+}
+.sidebar-scroll::-webkit-scrollbar{width:5px}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:#cfdcd2}
+
+.nav-label{
+ display:flex;align-items:center;gap:10px;padding:18px 10px 8px;
+ font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#8a9a8f
+}
+.nav-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+
+.nav-link{
+ position:relative;display:flex;align-items:center;gap:12px;width:100%;
+ padding:6px 10px 6px 7px;margin:2px 0;border:1px solid transparent;border-radius:12px;
+ background:none;font-size:13.5px;font-weight:500;line-height:1.3;text-align:left;color:var(--text);
+ transition:background .2s var(--ease),color .2s var(--ease),transform .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)
+}
+.nav-link i{
+ width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;border-radius:9px;
+ font-size:13px;color:#6f8577;background:#f2f6f3;
+ transition:background .2s var(--ease),color .2s var(--ease)
+}
+.nav-link:hover{background:var(--surface-hover);color:var(--green-deep);transform:translateX(3px)}
+.nav-link:hover i{background:var(--green-tint);color:var(--green)}
+.nav-link.active{
+ background:var(--green-soft);border-color:var(--green-line);color:var(--green-deep);font-weight:700;
+ box-shadow:0 2px 8px rgba(35,131,79,.08)
+}
+.nav-link.active::before{
+ content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 4px 4px 0;background:var(--green)
+}
+.nav-link.active i{background:var(--green);color:#fff;box-shadow:0 3px 8px rgba(35,131,79,.30)}
+
+.sidebar-footer{
+ flex-shrink:0;padding:12px 14px 14px;border-top:1px solid var(--border);background:#fff;
+ box-shadow:0 -10px 18px -12px rgba(27,48,35,.14)
+}
+.profile-card{
+ display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;
+ background:var(--green-soft);border:1px solid var(--green-line)
+}
+.avatar{
+ position:relative;width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;
+ font-size:16px;font-weight:700;color:#fff;background:linear-gradient(145deg,#38a76b,var(--green-deep));
+ box-shadow:0 0 0 3px #fff
+}
+.profile-card .avatar::after{
+ content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;
+ background:#34c26f;border:2px solid #fff
+}
+.sidebar-user-text{min-width:0}
+.sidebar-user-text strong{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--heading)}
+.sidebar-user-text small{display:block;font-size:12px;color:var(--green-deep)}
+
+.acct-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.acct-btn{
+ display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;
+ border:1px solid var(--border);border-radius:12px;background:#fff;
+ font-size:11.5px;font-weight:600;line-height:1.2;color:var(--text);
+ transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease),box-shadow .2s var(--ease)
+}
+.acct-btn i{font-size:15px;color:var(--green)}
+.acct-btn:hover{background:var(--surface-hover);border-color:var(--green-line);color:var(--green-deep);transform:translateY(-2px);box-shadow:0 6px 14px rgba(27,48,35,.08)}
+.acct-btn.active{background:var(--green-soft);border-color:var(--green);color:var(--green-deep)}
+.acct-btn.nav-logout{color:var(--danger);border-color:var(--danger-border);background:var(--danger-bg)}
+.acct-btn.nav-logout i{color:var(--danger)}
+.acct-btn.nav-logout:hover{background:#ffe7e5;border-color:var(--danger);color:var(--danger)}
+.acct-btn:disabled{opacity:.7;cursor:wait}
+
+.sidebar-overlay{
+ position:fixed;inset:0;z-index:900;background:rgba(15,30,20,.42);
+ opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility .3s
+}
+.sidebar-overlay.show{opacity:1;visibility:visible}
+
+/* =========================================================
+   4. SIDEBAR TOGGLE (floating)
+   ========================================================= */
+.sidebar-toggle{
+ position:fixed;top:28px;left:calc(var(--sidebar-w) - (var(--toggle-size) / 2));z-index:1100;
+ width:var(--toggle-size);height:var(--toggle-size);display:grid;place-items:center;
+ border-radius:50%;border:1px solid var(--border-strong);background:#fff;color:var(--green-deep);
+ font-size:15px;box-shadow:0 3px 10px rgba(27,48,35,.12);
+ transition:left .3s var(--ease),transform .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease)
+}
+.sidebar-toggle:hover{background:var(--green-soft);box-shadow:0 5px 14px rgba(27,48,35,.16);transform:scale(1.07)}
+.sidebar-toggle:active{transform:scale(.93)}
+
+/* =========================================================
+   5. MAIN + TOPBAR
+   ========================================================= */
+.main{
+ margin-left:var(--sidebar-w);min-width:0;min-height:100vh;padding:0 32px 30px;
+ transition:margin-left .3s var(--ease),padding .3s var(--ease)
+}
+.topbar{
+ position:sticky;top:12px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:14px;
+ padding:11px 16px;margin:14px 0 24px
+}
+.topbar-left,.topbar-right{display:flex;align-items:center;gap:14px;min-width:0}
+.page-heading{font-size:20px;font-weight:700;line-height:1.2;color:var(--heading)}
+.breadcrumb{margin-top:2px;font-size:12px;color:var(--muted)}
+.icon-btn{
+ width:40px;height:40px;display:grid;place-items:center;flex-shrink:0;border-radius:var(--radius-sm);
+ border:1px solid var(--border);background:#fff;color:var(--text);
+ transition:background .2s,color .2s,transform .2s
+}
+.icon-btn:hover{background:var(--surface-hover);color:var(--green-deep);transform:translateY(-1px)}
+.top-date{padding-right:16px;border-right:1px solid var(--border);font-size:12px;color:var(--muted);white-space:nowrap}
+.profile-button{
+ display:flex;align-items:center;gap:9px;padding:4px 12px 4px 4px;border-radius:30px;
+ background:#fff;border:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text);
+ transition:background .2s
+}
+.profile-button:hover{background:var(--surface-hover)}
+.profile-button .avatar{width:32px;height:32px;font-size:14px;box-shadow:none}
+.profile-button .fa-chevron-down{font-size:10px;color:var(--muted)}
+
+.content{max-width:1600px;margin:0 auto}
+.page-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+.page-title{font-size:24px;font-weight:700;line-height:1.25;color:var(--heading)}
+.page-description{margin-top:5px;font-size:13px;color:var(--muted)}
+
+/* BUTTONS */
+.btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;
+ border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:600;
+ transition:transform .2s var(--ease),filter .2s,box-shadow .2s,background .2s,color .2s
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{border-color:var(--green);background:var(--green);color:#fff;box-shadow:0 4px 10px rgba(35,131,79,.18)}
+.btn-secondary{background:#f7f9f7;color:var(--text)}
+.btn-light{background:#fff;color:var(--text)}
+.btn-light:hover{background:var(--green-soft);color:var(--green-deep);border-color:var(--green-line)}
+
+/* =========================================================
+   6. STAT CARDS
+   ========================================================= */
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stat-card{
+ position:relative;overflow:hidden;padding:18px;
+ transition:transform .25s var(--ease),box-shadow .25s var(--ease)
+}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.stat-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--green)}
+.stat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.stat-label{font-size:12.5px;font-weight:600;color:var(--muted)}
+.stat-icon{
+ width:40px;height:40px;display:grid;place-items:center;border-radius:12px;
+ background:var(--green-soft);color:var(--green)
+}
+.stat-value{font-size:30px;font-weight:700;line-height:1.1;color:var(--heading)}
+.stat-note{margin-top:5px;font-size:12px;color:var(--muted)}
+
+/* =========================================================
+   7. ACTIVITY PANEL + TABLE
+   ========================================================= */
+.panel{overflow:hidden}
+.panel-header{
+ display:flex;align-items:center;justify-content:space-between;gap:15px;
+ padding:20px 22px;border-bottom:1px solid var(--border)
+}
+.panel-title{font-size:16px;font-weight:600;color:var(--heading)}
+.panel-subtitle{margin-top:3px;font-size:12px;color:var(--muted)}
+
+.filter-area{
+ display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+ padding:16px 22px;border-bottom:1px solid var(--border)
+}
+.search-box{position:relative;flex:1;min-width:220px}
+.search-box i{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);pointer-events:none}
+.search-box input{
+ width:100%;height:40px;padding:0 12px 0 36px;background:#f8fbf8;border:1px solid var(--border);
+ border-radius:var(--radius-sm);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s
+}
+.search-box input::placeholder{color:#a0aca3}
+.search-box input:focus{border-color:#7fbf92;background:#fff;box-shadow:0 0 0 3px rgba(35,131,79,.10)}
+.filter-select{
+ height:40px;min-width:135px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);
+ background:#f8fbf8;color:var(--text);outline:none;font-size:13px;
+ transition:border-color .2s,box-shadow .2s,background .2s
+}
+.filter-select:focus{border-color:#7fbf92;background:#fff;box-shadow:0 0 0 3px rgba(35,131,79,.10)}
+
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;min-width:850px;border-collapse:collapse}
+thead{background:#f8fbf8}
+th{
+ padding:12px 18px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.7px;
+ text-transform:uppercase;color:var(--muted);white-space:nowrap
+}
+td{padding:14px 18px;border-top:1px solid #edf2ee;font-size:13px;color:var(--text);vertical-align:middle}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:#f6faf6}
+
+.activity-user{display:flex;align-items:center;gap:11px;min-width:170px}
+.user-avatar{
+ width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;
+ background:var(--green-soft);border:1px solid var(--green-line);color:var(--green-deep);font-size:13px;font-weight:700
+}
+.user-name{font-size:13px;font-weight:600;color:var(--heading)}
+.user-email{margin-top:1px;font-size:11.5px;color:var(--muted)}
+.activity-type{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--heading)}
+.activity-icon{
+ width:30px;height:30px;flex-shrink:0;display:grid;place-items:center;border-radius:9px;
+ background:var(--green-soft);color:var(--green);font-size:12px
+}
+.activity-desc{margin:4px 0 0 40px;font-size:11.5px;color:var(--muted)}
+
+.role-badge,.status-badge{
+ display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;
+ font-size:11.5px;font-weight:600;white-space:nowrap
+}
+.role-badge{background:#f0f3f1;color:#68776d}
+.status-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.status-success{background:#e8f6ee;color:#1d7a4a}
+.status-warning{background:#fff5e0;color:#a8741a}
+.status-failed{background:#fdecec;color:#cf4242}
+.date-cell{white-space:nowrap;color:var(--muted)}
+
+.empty-state{text-align:center;padding:55px 20px;color:var(--muted)}
+.empty-state i{margin-bottom:13px;font-size:30px;color:#b4c6b9}
+.empty-state h3{margin-bottom:6px;font-size:15px;font-weight:600;color:var(--text)}
+.empty-state p{font-size:12px}
+
+.table-footer{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:14px 22px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)
+}
+.pagination{display:flex;gap:6px}
+.page-btn{
+ width:32px;height:32px;border:1px solid var(--border);border-radius:8px;background:#fff;
+ color:var(--text);font-size:12px;transition:background .2s,color .2s,border-color .2s
+}
+.page-btn:hover:not(:disabled){background:var(--green-soft);color:var(--green-deep);border-color:var(--green-line)}
+.page-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+.page-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* =========================================================
+   8. TOAST + CONFIRM DIALOG
+   ========================================================= */
+.toast{
+ position:fixed;bottom:22px;right:22px;z-index:1300;display:none;
+ padding:13px 17px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--green);
+ border-radius:12px;font-size:13px;font-weight:600;color:var(--text);box-shadow:var(--shadow-lg)
+}
+.toast.show{display:block;animation:toast-in .3s var(--ease)}
+@keyframes toast-in{from{opacity:0;transform:translateX(24px)}}
+
+.confirm-dialog{
+ width:min(420px,calc(100% - 32px));margin:auto;padding:0;border:1px solid var(--border);
+ border-radius:var(--radius);background:#fff;color:var(--text);box-shadow:0 25px 70px rgba(0,0,0,.18)
+}
+.confirm-dialog[open]{animation:dialog-in .25s var(--ease)}
+.confirm-dialog::backdrop{background:rgba(20,40,25,.40);backdrop-filter:blur(3px)}
+.confirm-dialog[open]::backdrop{animation:fade-in .25s ease}
+@keyframes dialog-in{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes fade-in{from{opacity:0}}
+.confirm-box{padding:26px}
+.confirm-box h3{margin-bottom:8px;font-size:18px;font-weight:600;color:var(--heading)}
+.confirm-box p{font-size:14px;line-height:1.65;color:var(--muted)}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+
+/* =========================================================
+   9. SIDEBAR COLLAPSE + RESPONSIVE
+   ========================================================= */
+@media(min-width:1001px){
+ body.sidebar-hidden .sidebar{transform:translateX(-100%);visibility:hidden;transition:transform .3s var(--ease),visibility 0s linear .3s}
+ body.sidebar-hidden .main{margin-left:0;padding-left:70px}
+ body.sidebar-hidden .sidebar-toggle{left:16px}
+}
+@media(max-width:1250px){
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:1000px){
+ .sidebar{width:min(300px,86vw);transform:translateX(-100%);visibility:hidden;transition:transform .3s var(--ease),visibility 0s linear .3s}
+ .sidebar.open{transform:translateX(0);visibility:visible;transition:transform .3s var(--ease),visibility 0s}
+ .sidebar-toggle{left:14px;top:14px}
+ body.drawer-open .sidebar-toggle{left:calc(min(300px,86vw) - (var(--toggle-size) / 2))}
+ .main{margin-left:0;padding:62px 18px 26px}
+ .topbar{position:static;margin:0 0 20px}
+}
+@media(max-width:650px){
+ .main{padding:62px 14px 24px}
+ .topbar{padding:10px 12px}
+ .top-date,.profile-button span,.profile-button .fa-chevron-down{display:none}
+ .profile-button{padding:4px}
+ .page-heading{font-size:17px}
+ .breadcrumb{display:none}
+ .page-intro{flex-direction:column}
+ .page-title{font-size:21px}
+ .stats-grid{gap:10px}
+ .stat-card{padding:14px}
+ .stat-value{font-size:24px}
+ .stat-label{font-size:11.5px}
+ .panel-header{padding:16px}
+ .filter-area{padding:14px}
+ .search-box{min-width:100%}
+ .filter-select{flex:1;min-width:0}
+ .table-footer{flex-direction:column;align-items:flex-start}
+ .confirm-actions{flex-direction:column-reverse}
+ .confirm-actions .btn{width:100%}
+}
+@media(max-width:380px){
+ .stats-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:760px){
+ .sidebar-brand{padding-top:14px;padding-bottom:12px}
+ .nav-label{padding-top:12px;padding-bottom:6px}
+ .nav-link{padding-top:4px;padding-bottom:4px}
+ .nav-link i{width:30px;height:30px}
+ .sidebar-footer{padding-top:8px;padding-bottom:10px}
+ .profile-card{padding:7px 10px}
+ .acct-grid{margin-top:8px}
+ .acct-btn{padding:7px 4px 6px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 
 <body>
 
-<!-- Sidebar -->
-<aside class="sidebar">
-    <div class="brand">
+<form id="logoutForm" th:action="@{/logout}" method="post" hidden></form>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Floating sidebar toggle -->
+<button class="sidebar-toggle" id="sidebarToggle" type="button"
+        aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true">
+    <i class="fa-solid fa-bars"></i>
+</button>
+
+<!-- =========================================================
+     SIDEBAR
+     ========================================================= -->
+<aside class="sidebar" id="sidebar" aria-label="Admin sidebar">
+
+    <a th:href="@{/admin/dashboard}" class="sidebar-brand" aria-label="AGRON dashboard">
         <div class="brand-icon">
             <i class="fa-solid fa-leaf"></i>
         </div>
         <div>
-            <div class="brand-name">AGR<span>ON</span></div>
-            <div class="brand-subtitle">SMART AGRICULTURE</div>
+            <div class="brand-name">AGRON</div>
+            <span class="brand-tagline">Smart Agriculture</span>
         </div>
-    </div>
+    </a>
 
-    <div class="sidebar-content">
+    <nav class="sidebar-scroll" id="sidebarNav" aria-label="Main navigation">
 
-        <div class="nav-label">Main Menu</div>
-        <a th:href="@{/admin/dashboard}" class="nav-link">
-            <i class="fa-solid fa-house"></i> Dashboard
-        </a>
+        <div class="nav-section">
+            <div class="nav-label">Overview</div>
+            <a th:href="@{/admin/dashboard}" class="nav-link">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard Overview
+            </a>
+        </div>
 
-        <div class="nav-label">User Management</div>
-        <a th:href="@{/admin/all-users}" class="nav-link">
-            <i class="fa-solid fa-users"></i> All Users
-        </a>
-        <a th:href="@{/admin/farmers}" class="nav-link">
-            <i class="fa-solid fa-tractor"></i> Farmers
-        </a>
-        <a th:href="@{/admin/general-users}" class="nav-link">
-            <i class="fa-solid fa-user"></i> General Users
-        </a>
-        <a th:href="@{/admin/experts}" class="nav-link">
-            <i class="fa-solid fa-user-doctor"></i> Agriculture Experts
-        </a>
-        <a th:href="@{/admin/sellers}" class="nav-link">
-            <i class="fa-solid fa-store"></i> Sellers
-        </a>
-        <a th:href="@{/admin/buyers}" class="nav-link">
-            <i class="fa-solid fa-cart-shopping"></i> Buyers
-        </a>
+        <div class="nav-section">
+            <div class="nav-label">User Management</div>
+            <a th:href="@{/admin/all-users}" class="nav-link">
+                <i class="fa-solid fa-users"></i> All Users
+            </a>
+            <a th:href="@{/admin/farmers}" class="nav-link">
+                <i class="fa-solid fa-tractor"></i> Manage Farmers
+            </a>
+            <a th:href="@{/admin/general-users}" class="nav-link">
+                <i class="fa-solid fa-user"></i> General Users
+            </a>
+            <a th:href="@{/admin/administrators}" class="nav-link">
+                <i class="fa-solid fa-user-shield"></i> Administrators
+            </a>
+            <a th:href="@{/admin/user-verification}" class="nav-link">
+                <i class="fa-solid fa-user-check"></i> User Verification
+            </a>
+            <a th:href="@{/admin/blocked-users}" class="nav-link">
+                <i class="fa-solid fa-user-slash"></i> Blocked / Suspended Users
+            </a>
+        </div>
 
-        <div class="nav-label">Agriculture Management</div>
-        <a th:href="@{/admin/crops}" class="nav-link">
-            <i class="fa-solid fa-seedling"></i> Crop Management
-        </a>
-        <a th:href="@{/admin/disease-reports}" class="nav-link">
-            <i class="fa-solid fa-virus"></i> Disease Reports
-        </a>
-        <a th:href="@{/admin/soil-reports}" class="nav-link">
-            <i class="fa-solid fa-flask"></i> Soil Reports
-        </a>
-        <a th:href="@{/admin/products}" class="nav-link">
-            <i class="fa-solid fa-box"></i> Products
-        </a>
-        <a th:href="@{/admin/orders}" class="nav-link">
-            <i class="fa-solid fa-bag-shopping"></i> Orders
-        </a>
+        <div class="nav-section">
+            <div class="nav-label">Agriculture Management</div>
+            <a th:href="@{/admin/disease-reports}" class="nav-link">
+                <i class="fa-solid fa-bug"></i> Crop Disease Reports
+            </a>
+            <a th:href="@{/admin/soil-reports}" class="nav-link">
+                <i class="fa-solid fa-mountain"></i> Soil Health Reports
+            </a>
+            <a th:href="@{/admin/weather}" class="nav-link">
+                <i class="fa-solid fa-cloud-sun-rain"></i> Weather Monitoring
+            </a>
+            <a th:href="@{/admin/mandi-prices}" class="nav-link">
+                <i class="fa-solid fa-indian-rupee-sign"></i> Mandi Prices
+            </a>
+            <a th:href="@{/admin/crop-info}" class="nav-link">
+                <i class="fa-solid fa-leaf"></i> Crop Information
+            </a>
+        </div>
 
-        <div class="nav-label">Platform Management</div>
-        <a th:href="@{/admin/schemes}" class="nav-link">
-            <i class="fa-solid fa-landmark"></i> Government Schemes
-        </a>
-        <a th:href="@{/admin/announcements}" class="nav-link">
-            <i class="fa-solid fa-bullhorn"></i> Announcements
-        </a>
+        <div class="nav-section">
+            <div class="nav-label">Platform Management</div>
+            <a th:href="@{/admin/marketplace}" class="nav-link">
+                <i class="fa-solid fa-store"></i> Marketplace Management
+            </a>
+            <a th:href="@{/admin/schemes}" class="nav-link">
+                <i class="fa-solid fa-landmark"></i> Government Schemes
+            </a>
+            <a th:href="@{/admin/content}" class="nav-link">
+                <i class="fa-solid fa-newspaper"></i> Manage Agricultural Content
+            </a>
+            <a th:href="@{/admin/announcements}" class="nav-link">
+                <i class="fa-solid fa-bullhorn"></i> Announcements
+            </a>
+        </div>
 
-        <div class="nav-label">Analytics & Reports</div>
-        <a th:href="@{/admin/analytics}" class="nav-link">
-            <i class="fa-solid fa-chart-line"></i> Analytics
-        </a>
-        <a th:href="@{/admin/reports}" class="nav-link">
-            <i class="fa-solid fa-file-lines"></i> Reports
-        </a>
+        <div class="nav-section">
+            <div class="nav-label">Analytics &amp; Reports</div>
+            <a th:href="@{/admin/platform-analytics}" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i> Platform Analytics
+            </a>
+            <a th:href="@{/admin/user-growth}" class="nav-link">
+                <i class="fa-solid fa-arrow-trend-up"></i> User Growth
+            </a>
+            <a th:href="@{/admin/farmer-activity}" class="nav-link">
+                <i class="fa-solid fa-chart-column"></i> Farmer Activity
+            </a>
+            <a th:href="@{/admin/ai-usage}" class="nav-link">
+                <i class="fa-solid fa-robot"></i> AI Usage Statistics
+            </a>
+            <a th:href="@{/admin/system-reports}" class="nav-link">
+                <i class="fa-solid fa-file-invoice"></i> System Reports
+            </a>
+        </div>
 
-        <div class="nav-label">System Management</div>
-        <a th:href="@{/admin/activity-logs}" class="nav-link active">
-            <i class="fa-solid fa-clock-rotate-left"></i> Activity Logs
-        </a>
-        <a th:href="@{/admin/settings}" class="nav-link">
-            <i class="fa-solid fa-gear"></i> System Settings
-        </a>
-    </div>
+        <div class="nav-section">
+            <div class="nav-label">System Management</div>
+            <a th:href="@{/admin/activity-logs}" class="nav-link active" aria-current="page">
+                <i class="fa-solid fa-clock-rotate-left"></i> Activity Logs
+            </a>
+            <a th:href="@{/admin/feedback}" class="nav-link">
+                <i class="fa-solid fa-comment-dots"></i> Feedback
+            </a>
+            <a th:href="@{/admin/support}" class="nav-link">
+                <i class="fa-solid fa-headset"></i> Support &amp; Complaints
+            </a>
+            <a th:href="@{/admin/settings}" class="nav-link">
+                <i class="fa-solid fa-gears"></i> System Settings
+            </a>
+        </div>
+
+    </nav>
 
     <div class="sidebar-footer">
-        <div class="admin-info">
-            <div class="admin-avatar"
+
+        <div class="profile-card">
+            <div class="avatar"
                  th:text="${adminName != null and !#strings.isEmpty(adminName) ? #strings.toUpperCase(#strings.substring(adminName, 0, 1)) : 'A'}">
                 A
             </div>
-            <div>
-                <div class="admin-name"
-                     th:text="${adminName != null ? adminName : 'Administrator'}">
-                    Administrator
-                </div>
-                <div class="admin-role"
-                     th:text="${adminRole != null ? adminRole : 'Super Admin'}">
-                    Super Admin
-                </div>
+            <div class="sidebar-user-text">
+                <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
+                <small th:text="${adminRole != null ? adminRole : 'Super Admin'}">Super Admin</small>
             </div>
         </div>
 
-        <a th:href="@{/admin/profile}" class="footer-link">
-            <i class="fa-regular fa-user"></i> Admin Profile
-        </a>
-        <a th:href="@{/admin/account-settings}" class="footer-link">
-            <i class="fa-solid fa-sliders"></i> Account Settings
-        </a>
-        <a href="#" class="footer-link logout-link" onclick="confirmLogout(event)">
-            <i class="fa-solid fa-right-from-bracket"></i> Logout
-        </a>
+        <div class="acct-grid">
+
+            <a th:href="@{/admin/admin-profile}" class="acct-btn"
+               title="Admin Profile" aria-label="Admin Profile">
+                <i class="fa-solid fa-id-badge"></i>
+                <span>Profile</span>
+            </a>
+
+            <a th:href="@{/admin/account-settings}" class="acct-btn"
+               title="Account Settings" aria-label="Account Settings">
+                <i class="fa-solid fa-user-gear"></i>
+                <span>Settings</span>
+            </a>
+
+            <button type="button" class="acct-btn nav-logout" data-logout
+                    title="Logout" aria-label="Logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </button>
+
+        </div>
+
     </div>
+
 </aside>
 
-<div class="overlay" onclick="closeSidebar()"></div>
-
-<form id="logoutForm" th:action="@{/logout}" method="post" hidden></form>
-
-<!-- Main -->
+<!-- =========================================================
+     MAIN
+     ========================================================= -->
 <main class="main">
 
     <!-- Topbar -->
-    <header class="topbar">
+    <header class="topbar card">
         <div class="topbar-left">
-            <button class="icon-btn" onclick="toggleSidebar()" aria-label="Toggle sidebar">
-                <i class="fa-solid fa-bars"></i>
-            </button>
             <div>
                 <div class="page-heading">Activity Logs</div>
                 <div class="breadcrumb">Admin / System Management / Activity Logs</div>
@@ -933,14 +606,19 @@
 
         <div class="topbar-right">
             <div class="top-date" id="currentDate"></div>
-            <button class="icon-btn" onclick="showToast('You are viewing the latest activity logs.')" aria-label="Notifications">
+
+            <button class="icon-btn" type="button"
+                    onclick="showToast('You are viewing the latest activity logs.')"
+                    aria-label="Notifications">
                 <i class="fa-regular fa-bell"></i>
             </button>
-            <button class="profile-button" th:onclick="|window.location.href='@{/admin/profile}'|">
-                <div class="admin-avatar"
+
+            <button class="profile-button" type="button"
+                    th:onclick="|window.location.href='@{/admin/admin-profile}'|">
+                <div class="avatar"
                      th:text="${adminName != null and !#strings.isEmpty(adminName) ? #strings.toUpperCase(#strings.substring(adminName, 0, 1)) : 'A'}">A</div>
                 <span th:text="${adminName != null ? adminName : 'Admin'}">Admin</span>
-                <i class="fa-solid fa-chevron-down" style="font-size:10px;color:#829087"></i>
+                <i class="fa-solid fa-chevron-down"></i>
             </button>
         </div>
     </header>
@@ -955,14 +633,14 @@
                 </p>
             </div>
 
-            <button class="btn btn-light" onclick="exportLogs()">
+            <button class="btn btn-light" type="button" onclick="exportLogs()">
                 <i class="fa-solid fa-download"></i> Export CSV
             </button>
         </div>
 
         <!-- Statistics -->
         <div class="stats-grid">
-            <div class="stat-card">
+            <div class="card stat-card">
                 <div class="stat-top">
                     <span class="stat-label">Total Activities</span>
                     <div class="stat-icon"><i class="fa-solid fa-list-check"></i></div>
@@ -972,7 +650,7 @@
                 <div class="stat-note">Recorded activity entries</div>
             </div>
 
-            <div class="stat-card">
+            <div class="card stat-card">
                 <div class="stat-top">
                     <span class="stat-label">Successful Activities</span>
                     <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
@@ -982,7 +660,7 @@
                 <div class="stat-note">Successfully completed actions</div>
             </div>
 
-            <div class="stat-card">
+            <div class="card stat-card">
                 <div class="stat-top">
                     <span class="stat-label">Failed Activities</span>
                     <div class="stat-icon" style="background:#fff0ef;color:#d45b53">
@@ -994,7 +672,7 @@
                 <div class="stat-note">Failed or rejected actions</div>
             </div>
 
-            <div class="stat-card">
+            <div class="card stat-card">
                 <div class="stat-top">
                     <span class="stat-label">Today's Activities</span>
                     <div class="stat-icon" style="background:#edf3ff;color:#527bc2">
@@ -1008,13 +686,13 @@
         </div>
 
         <!-- Activity table -->
-        <div class="panel">
+        <div class="card panel">
             <div class="panel-header">
                 <div>
                     <h2 class="panel-title">Recent Activities</h2>
                     <p class="panel-subtitle">Review and search platform activity records.</p>
                 </div>
-                <button class="btn btn-light" onclick="resetFilters()">
+                <button class="btn btn-light" type="button" onclick="resetFilters()">
                     <i class="fa-solid fa-rotate-left"></i> Reset Filters
                 </button>
             </div>
@@ -1024,10 +702,11 @@
                     <i class="fa-solid fa-search"></i>
                     <input type="text" id="logSearch"
                            placeholder="Search user, email or activity..."
+                           aria-label="Search activity logs"
                            oninput="filterLogs()">
                 </div>
 
-                <select class="filter-select" id="roleFilter" onchange="filterLogs()">
+                <select class="filter-select" id="roleFilter" aria-label="Filter by role" onchange="filterLogs()">
                     <option value="">All Roles</option>
                     <option value="ADMIN">Admin</option>
                     <option value="FARMER">Farmer</option>
@@ -1037,14 +716,14 @@
                     <option value="BUYER">Buyer</option>
                 </select>
 
-                <select class="filter-select" id="statusFilter" onchange="filterLogs()">
+                <select class="filter-select" id="statusFilter" aria-label="Filter by status" onchange="filterLogs()">
                     <option value="">All Statuses</option>
                     <option value="SUCCESS">Success</option>
                     <option value="FAILED">Failed</option>
                     <option value="PENDING">Pending</option>
                 </select>
 
-                <select class="filter-select" id="activityFilter" onchange="filterLogs()">
+                <select class="filter-select" id="activityFilter" aria-label="Filter by activity" onchange="filterLogs()">
                     <option value="">All Activities</option>
                     <option value="LOGIN">Login</option>
                     <option value="LOGOUT">Logout</option>
@@ -1063,7 +742,7 @@
                         <th>Activity</th>
                         <th>Role</th>
                         <th>IP Address</th>
-                        <th>Date & Time</th>
+                        <th>Date &amp; Time</th>
                         <th>Status</th>
                     </tr>
                     </thead>
@@ -1112,7 +791,7 @@
                                     Activity
                                 </span>
                             </div>
-                            <div style="font-size:10px;color:#9aa69e;margin:4px 0 0 39px"
+                            <div class="activity-desc"
                                  th:text="${log.description != null ? log.description : ''}">
                             </div>
                         </td>
@@ -1157,11 +836,11 @@
             <div class="table-footer">
                 <span id="resultCount">Showing 0 activities</span>
                 <div class="pagination">
-                    <button class="page-btn" id="prevPage" onclick="changePage(-1)">
+                    <button class="page-btn" type="button" id="prevPage" onclick="changePage(-1)" aria-label="Previous page">
                         <i class="fa-solid fa-chevron-left"></i>
                     </button>
-                    <button class="page-btn active" id="currentPage">1</button>
-                    <button class="page-btn" id="nextPage" onclick="changePage(1)">
+                    <button class="page-btn active" type="button" id="currentPage" aria-current="page">1</button>
+                    <button class="page-btn" type="button" id="nextPage" onclick="changePage(1)" aria-label="Next page">
                         <i class="fa-solid fa-chevron-right"></i>
                     </button>
                 </div>
@@ -1171,38 +850,99 @@
     </section>
 </main>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- Confirmation dialog (logout) -->
+<dialog class="confirm-dialog" id="confirmDialog"
+        aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="confirm-box">
+        <h3 id="confirmTitle">Are you sure?</h3>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-secondary" id="confirmCancel">Cancel</button>
+            <button type="button" class="btn btn-primary" id="confirmOk">Confirm</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- Sidebar, date and logout -->
 <script>
-    // Sidebar
-    function toggleSidebar() {
-        if (window.innerWidth <= 1000) {
-            document.body.classList.toggle('mobile-sidebar-open');
+(function () {
+    'use strict';
+
+    /* ==========================================
+       SIDEBAR: toggle
+       Mobile / tablet (<=1000px): slide-in drawer with overlay
+       Desktop: collapse / expand
+    ========================================== */
+    var MOBILE_MAX = 1000;
+    var sidebar = document.getElementById('sidebar');
+    var overlay = document.getElementById('sidebarOverlay');
+    var toggleBtn = document.getElementById('sidebarToggle');
+    var body = document.body;
+
+    function isMobile() { return window.innerWidth <= MOBILE_MAX; }
+
+    function setDrawer(open) {
+        sidebar.classList.toggle('open', open);
+        overlay.classList.toggle('show', open);
+        body.classList.toggle('no-scroll', open);
+        body.classList.toggle('drawer-open', open);
+        toggleBtn.setAttribute('aria-expanded', String(open));
+    }
+
+    toggleBtn.addEventListener('click', function () {
+        if (isMobile()) {
+            setDrawer(!sidebar.classList.contains('open'));
         } else {
-            document.body.classList.toggle('sidebar-collapsed');
-            localStorage.setItem(
-                'agronSidebarCollapsed',
-                document.body.classList.contains('sidebar-collapsed')
-            );
-        }
-    }
-
-    function closeSidebar() {
-        document.body.classList.remove('mobile-sidebar-open');
-    }
-
-    if (window.innerWidth > 1000 &&
-        localStorage.getItem('agronSidebarCollapsed') === 'true') {
-        document.body.classList.add('sidebar-collapsed');
-    }
-
-    window.addEventListener('resize', () => {
-        if (window.innerWidth > 1000) {
-            document.body.classList.remove('mobile-sidebar-open');
+            var hidden = body.classList.toggle('sidebar-hidden');
+            toggleBtn.setAttribute('aria-expanded', String(!hidden));
         }
     });
 
-    // Current date
+    overlay.addEventListener('click', function () { setDrawer(false); });
+
+    function syncToggleState() {
+        if (isMobile()) {
+            toggleBtn.setAttribute('aria-expanded', String(sidebar.classList.contains('open')));
+        } else {
+            if (sidebar.classList.contains('open')) { setDrawer(false); }
+            toggleBtn.setAttribute('aria-expanded', String(!body.classList.contains('sidebar-hidden')));
+        }
+    }
+    syncToggleState();
+    window.addEventListener('resize', syncToggleState);
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { setDrawer(false); }
+    });
+
+    var allNavLinks = Array.prototype.slice.call(sidebar.querySelectorAll('a.nav-link, a.acct-btn'));
+
+    allNavLinks.forEach(function (link) {
+        link.addEventListener('click', function () { if (isMobile()) { setDrawer(false); } });
+    });
+
+    /* ==========================================
+       SIDEBAR: highlight the link for the current URL
+    ========================================== */
+    var currentPath = window.location.pathname.replace(/\/+$/, '');
+
+    allNavLinks.forEach(function (link) {
+        var linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '');
+        if (linkPath === currentPath) {
+            allNavLinks.forEach(function (item) {
+                item.classList.remove('active');
+                item.removeAttribute('aria-current');
+            });
+            link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
+        }
+    });
+
+    /* ==========================================
+       DATE
+    ========================================== */
     document.getElementById('currentDate').textContent =
         new Date().toLocaleDateString('en-IN', {
             day: '2-digit',
@@ -1210,25 +950,74 @@
             year: 'numeric'
         });
 
-    // Toast
-    function showToast(message) {
-        const toast = document.getElementById('toast');
-        toast.textContent = message;
-        toast.style.display = 'block';
+    /* ==========================================
+       LOGOUT with confirmation dialog
+    ========================================== */
+    var dialog = document.getElementById('confirmDialog');
+    var pendingAction = null;
 
-        clearTimeout(window.toastTimeout);
-        window.toastTimeout = setTimeout(() => {
-            toast.style.display = 'none';
-        }, 2800);
+    function confirmAction(options, onConfirm) {
+
+        if (typeof dialog.showModal !== 'function') {
+            if (window.confirm(options.message)) { onConfirm(); }
+            return;
+        }
+
+        document.getElementById('confirmTitle').textContent = options.title;
+        document.getElementById('confirmMessage').textContent = options.message;
+        document.getElementById('confirmOk').textContent = options.confirmLabel;
+        pendingAction = onConfirm;
+        dialog.showModal();
     }
 
-    // Logout
-    function confirmLogout(event) {
-        event.preventDefault();
+    document.getElementById('confirmCancel').addEventListener('click', function () {
+        pendingAction = null;
+        dialog.close();
+    });
 
-        if (confirm('Are you sure you want to logout from AGRON Admin?')) {
-            document.getElementById('logoutForm').submit();
+    document.getElementById('confirmOk').addEventListener('click', function () {
+        var action = pendingAction;
+        pendingAction = null;
+        dialog.close();
+        if (action) { action(); }
+    });
+
+    dialog.addEventListener('click', function (e) {
+        if (e.target === dialog) {
+            pendingAction = null;
+            dialog.close();
         }
+    });
+
+    document.querySelectorAll('[data-logout]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            confirmAction({
+                title: 'Sign out?',
+                message: 'You will be signed out of your AGRON administrator account and your current session will end.',
+                confirmLabel: 'Logout'
+            }, function () {
+                document.getElementById('logoutForm').submit();
+            });
+        });
+    });
+
+})();
+</script>
+
+<!-- Activity log table: toast, search, filters, pagination, export -->
+<script>
+    // Toast
+    function showToast(message) {
+        var toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.remove('show');
+        void toast.offsetWidth;
+        toast.classList.add('show');
+
+        clearTimeout(window.toastTimeout);
+        window.toastTimeout = setTimeout(function () {
+            toast.classList.remove('show');
+        }, 2800);
     }
 
     // Search and filters

@@ -1,0 +1,774 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blocked Users | AGRON Admin</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --sidebar-w: 272px;
+            --bg: #f5f8f5;
+            --surface: #fff;
+            --text: #172b20;
+            --muted: #718078;
+            --green: #16834b;
+            --green-dark: #14532d;
+            --border: #e5ece6;
+            --radius: 16px;
+            --shadow: 0 4px 18px rgba(25,65,39,.05);
+            --red: #d94d4d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 100;
+            background: linear-gradient(180deg,#14532d,#1f8a55 70%,#79ad36);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            height: 82px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 25px;
+            border-bottom: 1px solid rgba(255,255,255,.14);
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            background: rgba(255,255,255,.17);
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .brand h2 { font-size: 23px; letter-spacing: 1px; }
+        .brand small { display: block; font-size: 10px; opacity: .75; letter-spacing: 2px; }
+
+        .sidebar-content { padding: 20px 13px; overflow-y: auto; flex: 1; }
+
+        .nav-heading {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            opacity: .65;
+            padding: 15px 12px 8px;
+            font-weight: 700;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 11px 13px;
+            margin: 3px 0;
+            border-radius: 10px;
+            color: rgba(255,255,255,.84);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: .2s;
+        }
+
+        .nav-link i { width: 19px; text-align: center; }
+        .nav-link:hover, .nav-link.active { background: rgba(255,255,255,.17); color: white; }
+        .nav-link.active { font-weight: 700; }
+
+        .sidebar-footer {
+            padding: 17px;
+            border-top: 1px solid rgba(255,255,255,.15);
+        }
+
+        .admin-mini { display: flex; align-items: center; gap: 11px; margin-bottom: 13px; }
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.2);
+            font-weight: 700;
+        }
+        .admin-mini strong { display: block; font-size: 12px; }
+        .admin-mini small { font-size: 10px; opacity: .75; }
+
+        .sidebar-footer a {
+            display: block;
+            color: rgba(255,255,255,.85);
+            text-decoration: none;
+            padding: 8px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+        .sidebar-footer a:hover { background: rgba(255,255,255,.13); }
+
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+
+        .topbar {
+            height: 76px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .top-left, .top-right { display: flex; align-items: center; gap: 17px; }
+        .menu-toggle { display: none; border: 0; background: none; font-size: 20px; color: var(--text); }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f5f8f5;
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 10px;
+            width: 270px;
+            color: var(--muted);
+        }
+
+        .search-box input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 12px; }
+        .top-date { color: var(--muted); font-size: 12px; }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+            color: #52645a;
+            position: relative;
+        }
+
+        .notification-dot {
+            width: 7px;
+            height: 7px;
+            background: #e45d4e;
+            border-radius: 50%;
+            position: absolute;
+            top: 7px;
+            right: 7px;
+        }
+
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 0;
+            background: none;
+            text-align: left;
+        }
+
+        .profile-avatar {
+            width: 37px;
+            height: 37px;
+            border-radius: 50%;
+            background: #e4f3e8;
+            color: var(--green-dark);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .profile-trigger strong { display: block; font-size: 12px; }
+        .profile-trigger small { color: var(--muted); font-size: 10px; }
+
+        .dropdown-wrap { position: relative; }
+        .dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 48px;
+            width: 210px;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 12px 35px rgba(0,0,0,.1);
+            z-index: 200;
+        }
+        .dropdown.show { display: block; }
+        .dropdown a, .dropdown button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            color: var(--text);
+            text-decoration: none;
+            border: 0;
+            background: transparent;
+            text-align: left;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        .dropdown a:hover, .dropdown button:hover { background: #f3f8f4; }
+
+        .content { padding: 30px 32px; max-width: 1600px; margin: auto; }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 { font-size: 25px; font-weight: 800; }
+        .page-heading p { color: var(--muted); font-size: 12px; margin-top: 5px; }
+
+        .btn {
+            border: 0;
+            padding: 11px 17px;
+            border-radius: 10px;
+            background: linear-gradient(110deg,#14532d,#1f8a55,#79ad36);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 17px;
+            margin-bottom: 23px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 19px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-top { display: flex; align-items: center; justify-content: space-between; }
+        .stat-label { color: var(--muted); font-size: 11px; font-weight: 600; }
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            background: #fff0ee;
+            color: var(--red);
+        }
+
+        .stat-card:nth-child(2) .stat-icon { background: #fff4e5; color: #c88725; }
+        .stat-card:nth-child(3) .stat-icon { background: #eaf1ff; color: #4775bd; }
+        .stat-card:nth-child(4) .stat-icon { background: #e9f5ec; color: var(--green); }
+
+        .stat-value { font-size: 27px; font-weight: 800; margin-top: 12px; }
+        .stat-note { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 19px 21px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h3 { font-size: 14px; font-weight: 800; }
+        .panel-header p { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+        .filters { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+        .filters input, .filters select {
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: white;
+            padding: 9px 11px;
+            outline: 0;
+            color: var(--text);
+            font-size: 11px;
+        }
+
+        .table-wrap { width: 100%; overflow-x: auto; }
+
+        table { width: 100%; border-collapse: collapse; min-width: 850px; }
+
+        thead { background: #f8faf8; }
+        th {
+            text-align: left;
+            padding: 13px 17px;
+            color: #75847a;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 17px;
+            border-top: 1px solid var(--border);
+            font-size: 11px;
+            color: #405147;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover { background: #fbfdfb; }
+
+        .user-cell { display: flex; align-items: center; gap: 10px; min-width: 170px; }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #e9f3eb;
+            color: var(--green-dark);
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .user-cell strong { display: block; color: var(--text); font-size: 11px; }
+        .user-cell small { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+
+        .role {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #edf3ef;
+            color: #52645a;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .blocked-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #fff0ee;
+            color: #c34b42;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .reason-text { max-width: 190px; line-height: 1.5; color: var(--muted); }
+
+        .action-btn {
+            border: 1px solid #cce5d3;
+            background: #f0f8f2;
+            color: #187344;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .action-btn:hover { background: #e3f3e7; }
+
+        .empty-state { text-align: center; padding: 45px 15px; color: var(--muted); }
+        .empty-state i { font-size: 30px; color: #a5c7ad; margin-bottom: 12px; }
+        .empty-state h3 { color: var(--text); font-size: 14px; margin-bottom: 6px; }
+        .empty-state p { font-size: 11px; }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 15px 20px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .page-buttons { display: flex; gap: 6px; }
+        .page-buttons button {
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text);
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-size: 10px;
+        }
+        .page-buttons button.current { background: #e8f4eb; border-color: #cce5d3; color: var(--green-dark); }
+
+        .page-footer { text-align: center; padding: 22px; color: #89968e; font-size: 10px; }
+
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.4);
+            z-index: 90;
+        }
+
+        @media(max-width:1100px) {
+            .stats { grid-template-columns: repeat(2,1fr); }
+        }
+
+        @media(max-width:1000px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .mobile-overlay.show { display: block; }
+            .main { margin-left: 0; }
+            .menu-toggle { display: block; }
+        }
+
+        @media(max-width:650px) {
+            .topbar { padding: 0 15px; }
+            .content { padding: 22px 15px; }
+            .search-box { width: 160px; }
+            .top-date, .profile-info { display: none; }
+            .stats { gap: 10px; }
+            .stat-card { padding: 14px; }
+            .stat-value { font-size: 22px; }
+            .page-heading { align-items: flex-start; flex-direction: column; }
+            .panel-header { align-items: flex-start; flex-direction: column; }
+        }
+
+        @media(max-width:390px) {
+            .search-box { width: 125px; }
+            .stats { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+        <div>
+            <h2>AGRON</h2>
+            <small>SMART AGRICULTURE</small>
+        </div>
+    </div>
+
+    <div class="sidebar-content">
+        <div class="nav-heading">User Management</div>
+        <a th:href="@{/admin/dashboard}" class="nav-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
+        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
+        <a th:href="@{/admin/blocked-users}" class="nav-link active"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+
+        <div class="nav-heading">Agriculture Management</div>
+        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-seedling"></i> Agricultural Content</a>
+        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+
+        <div class="nav-heading">Platform Management</div>
+        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-brain"></i> AI Usage</a>
+        <a th:href="@{/admin/marketplace}" class="nav-link"><i class="fa-solid fa-store"></i> Marketplace</a>
+        <a th:href="@{/admin/government-schemes}" class="nav-link"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
+
+        <div class="nav-heading">Analytics & Reports</div>
+        <a th:href="@{/admin/reports}" class="nav-link"><i class="fa-solid fa-file-lines"></i> Reports</a>
+        <a th:href="@{/admin/analytics}" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+
+        <div class="nav-heading">System Management</div>
+        <a th:href="@{/admin/system-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> System Settings</a>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="admin-mini">
+            <div class="avatar"><i class="fa-solid fa-user"></i></div>
+            <div>
+                <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
+                <small>System Admin</small>
+            </div>
+        </div>
+        <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> &nbsp; Admin Profile</a>
+        <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> &nbsp; Account Settings</a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" style="width:100%;text-align:left;border:0;background:none;color:rgba(255,255,255,.85);padding:8px 10px;font-size:12px;cursor:pointer;">
+                <i class="fa-solid fa-right-from-bracket"></i> &nbsp; Logout
+            </button>
+        </form>
+    </div>
+</aside>
+
+<div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
+
+<main class="main">
+    <header class="topbar">
+        <div class="top-left">
+            <button class="menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="globalSearch" placeholder="Search blocked users...">
+            </div>
+        </div>
+
+        <div class="top-right">
+            <span class="top-date" id="currentDate"></span>
+
+            <div class="dropdown-wrap">
+                <button class="icon-btn" onclick="toggleDropdown('notificationDropdown')">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="notification-dot"></span>
+                </button>
+                <div class="dropdown" id="notificationDropdown">
+                    <strong style="display:block;padding:9px;font-size:12px;">Notifications</strong>
+                    <a href="#">Welcome to AGRON Admin Panel</a>
+                    <a href="#">Review blocked user accounts</a>
+                </div>
+            </div>
+
+            <div class="dropdown-wrap">
+                <button class="profile-trigger" onclick="toggleDropdown('profileDropdown')">
+                    <span class="profile-avatar"><i class="fa-solid fa-user"></i></span>
+                    <span class="profile-info">
+                        <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
+                        <small>Admin</small>
+                    </span>
+                    <i class="fa-solid fa-chevron-down" style="font-size:10px;color:#718078;"></i>
+                </button>
+                <div class="dropdown" id="profileDropdown">
+                    <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> &nbsp; My Profile</a>
+                    <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> &nbsp; Account Settings</a>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit"><i class="fa-solid fa-right-from-bracket"></i> &nbsp; Logout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="content">
+        <div class="page-heading">
+            <div>
+                <h1>Blocked Users</h1>
+                <p>View blocked accounts and manage user access to the AGRON platform.</p>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Total Blocked Users</span>
+                    <span class="stat-icon"><i class="fa-solid fa-user-lock"></i></span>
+                </div>
+                <div class="stat-value" th:text="${totalBlockedUsers != null ? totalBlockedUsers : 0}">0</div>
+                <div class="stat-note">Currently blocked accounts</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Blocked Farmers</span>
+                    <span class="stat-icon"><i class="fa-solid fa-tractor"></i></span>
+                </div>
+                <div class="stat-value" th:text="${blockedFarmers != null ? blockedFarmers : 0}">0</div>
+                <div class="stat-note">Farmer accounts blocked</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Blocked Sellers</span>
+                    <span class="stat-icon"><i class="fa-solid fa-store"></i></span>
+                </div>
+                <div class="stat-value" th:text="${blockedSellers != null ? blockedSellers : 0}">0</div>
+                <div class="stat-note">Seller accounts blocked</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Blocked Today</span>
+                    <span class="stat-icon"><i class="fa-solid fa-calendar-xmark"></i></span>
+                </div>
+                <div class="stat-value" th:text="${blockedToday != null ? blockedToday : 0}">0</div>
+                <div class="stat-note">Accounts blocked today</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Blocked Account List</h3>
+                    <p>Review account details and restore access when appropriate.</p>
+                </div>
+
+                <div class="filters">
+                    <select id="roleFilter" onchange="filterUsers()">
+                        <option value="all">All Roles</option>
+                        <option value="farmer">Farmer</option>
+                        <option value="seller">Seller</option>
+                        <option value="buyer">Buyer</option>
+                        <option value="expert">Agriculture Expert</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Block Reason</th>
+                        <th>Blocked Date</th>
+                        <th>Blocked By</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="blockedUsersTable">
+                    <tr th:each="user : ${blockedUsers}"
+                        th:attr="data-role=${user.role != null ? #strings.toLowerCase(user.role.toString()) : 'other'}">
+
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar"
+                                     th:text="${user.name != null and !#strings.isEmpty(user.name) ? #strings.substring(user.name,0,1).toUpperCase() : 'U'}">U</div>
+                                <div>
+                                    <strong th:text="${user.name != null ? user.name : 'Unknown User'}">User Name</strong>
+                                    <small th:text="${user.email}">user@email.com</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="role" th:text="${user.role}">FARMER</span>
+                        </td>
+
+                        <td>
+                            <div class="reason-text"
+                                 th:text="${user.blockReason != null ? user.blockReason : 'No reason provided'}">
+                                Violation of platform rules
+                            </div>
+                        </td>
+
+                        <td>
+                            <span th:if="${user.blockedAt != null}"
+                                  th:text="${#temporals.format(user.blockedAt,'dd MMM yyyy')}">10 Dec 2026</span>
+                            <span th:unless="${user.blockedAt != null}">Not available</span>
+                        </td>
+
+                        <td th:text="${user.blockedBy != null ? user.blockedBy : 'Administrator'}">Administrator</td>
+
+                        <td>
+                            <span class="blocked-badge">
+                                <i class="fa-solid fa-lock"></i> Blocked
+                            </span>
+                        </td>
+
+                        <td>
+                            <form th:action="@{/admin/unblock-user/{id}(id=${user.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Are you sure you want to unblock this user?');">
+                                <button type="submit" class="action-btn">
+                                    <i class="fa-solid fa-lock-open"></i> Unblock
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${blockedUsers == null or #lists.isEmpty(blockedUsers)}">
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-user-check"></i>
+                                <h3>No blocked users</h3>
+                                <p>There are currently no blocked accounts on the AGRON platform.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <span>Showing blocked user records</span>
+                <div class="page-buttons">
+                    <button type="button" disabled>Previous</button>
+                    <button type="button" class="current">1</button>
+                    <button type="button" disabled>Next</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="page-footer">
+            © 2026 AGRON · Smart Agriculture · Admin Console
+        </footer>
+    </section>
+</main>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('mobileOverlay').classList.toggle('show');
+    }
+
+    function toggleDropdown(id) {
+        document.querySelectorAll('.dropdown').forEach(dropdown => {
+            if (dropdown.id !== id) dropdown.classList.remove('show');
+        });
+        document.getElementById(id).classList.toggle('show');
+    }
+
+    document.addEventListener('click', function(event) {
+        if (!event.target.closest('.dropdown-wrap')) {
+            document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show'));
+        }
+    });
+
+    document.getElementById('currentDate').textContent =
+        new Date().toLocaleDateString('en-IN', {
+            day: '2-digit', month: 'short', year: 'numeric'
+        });
+
+    function filterUsers() {
+        const role = document.getElementById('roleFilter').value.toLowerCase();
+        const search = document.getElementById('globalSearch').value.toLowerCase();
+
+        document.querySelectorAll('#blockedUsersTable tr[data-role]').forEach(row => {
+            const rowRole = (row.dataset.role || '').toLowerCase();
+            const rowText = row.innerText.toLowerCase();
+
+            const roleMatch = role === 'all' || rowRole.includes(role);
+            const searchMatch = rowText.includes(search);
+
+            row.style.display = roleMatch && searchMatch ? '' : 'none';
+        });
+    }
+
+    document.getElementById('globalSearch').addEventListener('input', filterUsers);
+</script>
+
+</body>
+</html>

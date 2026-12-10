@@ -1,0 +1,1128 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGRON | Farmer Activity</title>
+
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_parameter" th:content="${_csrf.parameterName}">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+:root {
+    --sidebar-w: 272px;
+    --bg: #f5f8f5;
+    --surface: #fff;
+    --primary: #14532d;
+    --green: #1f8a55;
+    --lime: #79ad36;
+    --text: #1b2b20;
+    --muted: #718078;
+    --border: #e5ece6;
+    --danger: #dc5252;
+    --warning: #d99428;
+    --shadow: 0 5px 22px rgba(25,65,39,.055);
+    --radius: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, select { font: inherit; }
+a { text-decoration: none; color: inherit; }
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sidebar-w);
+    background: #fff;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    transition: transform .3s ease;
+}
+
+.brand {
+    height: 82px;
+    padding: 0 25px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 20px;
+    background: linear-gradient(135deg,#14532d,#1f8a55,#79ad36);
+}
+
+.brand-name { font-size: 23px; font-weight: 800; letter-spacing: 1px; color: var(--primary); }
+.brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 1.3px; }
+
+.sidebar-scroll { flex: 1; overflow-y: auto; padding: 20px 14px; }
+
+.nav-heading {
+    font-size: 10px;
+    color: #9aa69d;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    padding: 15px 12px 8px;
+    text-transform: uppercase;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 13px;
+    margin: 3px 0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #68766d;
+    transition: .2s;
+}
+
+.nav-link i { width: 18px; text-align: center; font-size: 15px; }
+.nav-link:hover { background: #f0f7f1; color: var(--green); }
+.nav-link.active { color: var(--primary); background: #eaf5ed; font-weight: 700; }
+.nav-link.active i { color: var(--green); }
+
+.sidebar-footer { border-top: 1px solid var(--border); padding: 15px; }
+
+.admin-mini {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 5px 13px;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#14532d,#79ad36);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+}
+
+.admin-mini strong { display: block; font-size: 12px; }
+.admin-mini small { color: var(--muted); font-size: 10px; }
+
+.sidebar-footer a {
+    display: block;
+    padding: 9px 10px;
+    color: #69776e;
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+.sidebar-footer a:hover { background: #f0f7f1; color: var(--green); }
+.sidebar-footer a i { width: 21px; }
+
+.main { margin-left: var(--sidebar-w); min-height: 100vh; }
+
+.topbar {
+    height: 75px;
+    background: rgba(255,255,255,.96);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.top-left { display: flex; align-items: center; gap: 15px; }
+.menu-btn { display: none; border: 0; background: none; font-size: 19px; color: var(--text); cursor: pointer; }
+.top-title { font-size: 17px; font-weight: 800; }
+.top-subtitle { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.top-right { display: flex; align-items: center; gap: 20px; }
+
+.top-search {
+    width: 220px;
+    height: 38px;
+    border: 1px solid var(--border);
+    background: #f8faf8;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    padding: 0 11px;
+    gap: 8px;
+    color: #89968d;
+}
+
+.top-search input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 12px; }
+.top-date { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+.icon-btn {
+    width: 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
+    background: #f5f8f5;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: #64736a;
+    cursor: pointer;
+}
+
+.page-content { padding: 28px 32px 35px; max-width: 1600px; margin: auto; }
+.breadcrumb { color: var(--muted); font-size: 11px; margin-bottom: 12px; }
+.breadcrumb span { color: var(--green); font-weight: 700; }
+
+.page-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.page-heading h1 { font-size: 25px; font-weight: 800; letter-spacing: -.5px; }
+.page-heading p { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+.btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.btn-primary {
+    color: white;
+    background: linear-gradient(110deg,var(--primary),var(--green));
+    box-shadow: 0 4px 10px rgba(31,138,85,.15);
+}
+
+.btn-primary:hover { transform: translateY(-1px); }
+.btn-light { background: white; color: #56665b; border: 1px solid var(--border); }
+.btn-light:hover { background: #f2f7f3; }
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 17px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 19px;
+    box-shadow: var(--shadow);
+}
+
+.stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+.stat-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+}
+
+.stat-icon.green { color: #218a54; background: #e8f5ec; }
+.stat-icon.orange { color: #d18b25; background: #fff4df; }
+.stat-icon.blue { color: #4381bd; background: #edf5fd; }
+.stat-icon.purple { color: #8966bd; background: #f3edfc; }
+
+.stat-label { color: var(--muted); font-size: 11px; font-weight: 600; }
+.stat-value { font-size: 25px; font-weight: 800; margin-top: 4px; }
+.stat-note { font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+.content-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1.6fr) minmax(280px,.8fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    min-width: 0;
+}
+
+.panel-header {
+    padding: 19px 21px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.panel-header h3 { font-size: 14px; font-weight: 800; }
+.panel-header p { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+.filter-bar {
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.filter-search {
+    height: 37px;
+    min-width: 180px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: #87958b;
+}
+
+.filter-search input { border: 0; outline: 0; width: 100%; font-size: 11px; }
+
+.filter-bar select {
+    height: 37px;
+    padding: 0 30px 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: #64736a;
+    background: white;
+    outline: none;
+    font-size: 11px;
+}
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 760px; }
+thead { background: #f8faf8; }
+
+th {
+    padding: 13px 16px;
+    text-align: left;
+    color: #87938b;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+td {
+    padding: 14px 16px;
+    border-top: 1px solid #edf1ed;
+    font-size: 11px;
+    color: #526157;
+    vertical-align: middle;
+}
+
+tbody tr:hover { background: #fbfdfb; }
+
+.farmer-info { display: flex; align-items: center; gap: 9px; min-width: 145px; }
+
+.farmer-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #eaf5ed;
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.farmer-info strong { display: block; color: #34463a; font-size: 11px; }
+.farmer-info small { display: block; color: #89958c; font-size: 9px; margin-top: 3px; }
+
+.activity-icon {
+    width: 30px;
+    height: 30px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 9px;
+    margin-right: 7px;
+    background: #edf6ee;
+    color: var(--green);
+}
+
+.activity-text { font-weight: 700; color: #405146; }
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 20px;
+    padding: 5px 9px;
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status.completed { color: #258553; background: #e9f6ed; }
+.status.pending { color: #c18420; background: #fff5df; }
+.status.failed { color: #d34c4c; background: #fff0ef; }
+
+.action-btn {
+    border: 1px solid var(--border);
+    width: 30px;
+    height: 30px;
+    background: white;
+    color: #6d7b71;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.action-btn:hover { background: #edf6ee; color: var(--green); }
+
+.empty-state { text-align: center; padding: 38px 20px; color: var(--muted); }
+.empty-state i { font-size: 27px; color: #b6c9ba; margin-bottom: 10px; }
+.empty-state strong { display: block; color: #526157; font-size: 13px; }
+.empty-state p { font-size: 11px; margin-top: 5px; }
+
+.pagination {
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.pagination-actions { display: flex; gap: 6px; }
+.pagination button {
+    width: 29px;
+    height: 29px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: white;
+    color: #64736a;
+    cursor: pointer;
+}
+.pagination button.current { color: white; background: var(--green); border-color: var(--green); }
+
+.activity-summary { padding: 18px 20px; }
+
+.summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.summary-row:last-child { margin-bottom: 0; }
+.summary-label { display: flex; align-items: center; gap: 9px; font-size: 11px; color: #59695e; }
+.summary-label i { width: 17px; color: var(--green); }
+.summary-value { font-size: 11px; font-weight: 800; color: #34463a; }
+
+.progress-track {
+    height: 7px;
+    background: #edf2ed;
+    border-radius: 20px;
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+.progress-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg,#14532d,#79ad36); }
+
+.summary-block { margin-bottom: 18px; }
+.summary-block:last-child { margin-bottom: 0; }
+
+.timeline { padding: 19px 20px; }
+
+.timeline-item {
+    position: relative;
+    padding: 0 0 21px 27px;
+    border-left: 1px solid #dce9df;
+    margin-left: 7px;
+}
+
+.timeline-item:last-child { border-left-color: transparent; padding-bottom: 0; }
+
+.timeline-dot {
+    position: absolute;
+    left: -6px;
+    top: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid white;
+    background: var(--green);
+    box-shadow: 0 0 0 2px #dcefe1;
+}
+
+.timeline-item strong { display: block; color: #34463a; font-size: 11px; }
+.timeline-item p { color: var(--muted); font-size: 10px; margin-top: 4px; line-height: 1.5; }
+.timeline-item small { display: block; color: #9aa69d; font-size: 9px; margin-top: 5px; }
+
+.footer { text-align: center; color: #97a39a; font-size: 10px; padding: 15px 0 5px; }
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(13,34,20,.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 300;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal {
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    border-radius: 17px;
+    box-shadow: 0 20px 70px rgba(0,0,0,.18);
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: 19px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 { font-size: 15px; font-weight: 800; }
+.modal-close { border: 0; background: none; color: #7d8b81; font-size: 19px; cursor: pointer; }
+
+.modal-body { padding: 22px; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+.detail-item.full { grid-column: 1 / -1; }
+.detail-item label {
+    display: block;
+    color: #91a096;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+.detail-item p { color: #34463a; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+
+.modal-footer {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.overlay-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 90; display: none; }
+.overlay-bg.show { display: block; }
+
+@media(max-width:1250px) {
+    .content-grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width:1100px) {
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .top-date { display: none; }
+}
+
+@media(max-width:1000px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .menu-btn { display: block; }
+    .page-content { padding: 24px 20px; }
+    .topbar { padding: 0 20px; }
+}
+
+@media(max-width:600px) {
+    .top-search { display: none; }
+    .topbar { height: 65px; }
+    .page-content { padding: 20px 13px; }
+    .page-heading { flex-direction: column; }
+    .page-heading h1 { font-size: 21px; }
+    .stats-grid { gap: 10px; }
+    .stat-card { padding: 14px; }
+    .stat-value { font-size: 21px; }
+    .filter-search { min-width: 100%; }
+    .filter-bar select { flex: 1; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .detail-item.full { grid-column: auto; }
+    .pagination { gap: 10px; flex-wrap: wrap; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay-bg" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+        <div>
+            <div class="brand-name">AGRON</div>
+            <div class="brand-sub">SMART AGRICULTURE</div>
+        </div>
+    </div>
+
+    <div class="sidebar-scroll">
+        <div class="nav-heading">User Management</div>
+        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
+        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
+        <a th:href="@{/admin/blocked-users}" class="nav-link"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+
+        <div class="nav-heading">Agriculture Management</div>
+        <a th:href="@{/admin/crop-information}" class="nav-link"><i class="fa-solid fa-seedling"></i> Crop Information</a>
+        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-book-open"></i> Agricultural Content</a>
+        <a th:href="@{/admin/disease-reports}" class="nav-link"><i class="fa-solid fa-virus"></i> Disease Reports</a>
+
+        <div class="nav-heading">Platform Management</div>
+        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+        <a th:href="@{/admin/marketplace}" class="nav-link"><i class="fa-solid fa-store"></i> Marketplace</a>
+        <a th:href="@{/admin/government-schemes}" class="nav-link"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
+
+        <div class="nav-heading">Analytics &amp; Reports</div>
+        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-chart-line"></i> AI Usage</a>
+        <a th:href="@{/admin/farmer-activity}" class="nav-link active"><i class="fa-solid fa-chart-column"></i> Farmer Activity</a>
+        <a th:href="@{/admin/reports}" class="nav-link"><i class="fa-solid fa-file-lines"></i> Platform Reports</a>
+
+        <div class="nav-heading">System Management</div>
+        <a th:href="@{/admin/system-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> System Settings</a>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="admin-mini">
+            <div class="avatar">
+                <span th:text="${adminName != null and !#strings.isEmpty(adminName) ? #strings.substring(adminName,0,1).toUpperCase() : 'A'}">A</span>
+            </div>
+            <div>
+                <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
+                <small>System Administrator</small>
+            </div>
+        </div>
+        <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> Admin Profile</a>
+        <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-sliders"></i> Account Settings</a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" style="width:100%;border:0;background:transparent;text-align:left;padding:9px 10px;color:#69776e;font-size:12px;cursor:pointer;border-radius:8px;">
+                <i class="fa-solid fa-right-from-bracket" style="width:21px;"></i> Logout
+            </button>
+        </form>
+    </div>
+</aside>
+
+<main class="main">
+    <header class="topbar">
+        <div class="top-left">
+            <button class="menu-btn" onclick="toggleSidebar()" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div>
+                <div class="top-title">Farmer Activity</div>
+                <div class="top-subtitle">Monitor farmer engagement and platform activities</div>
+            </div>
+        </div>
+
+        <div class="top-right">
+            <div class="top-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="globalSearch" placeholder="Search activities...">
+            </div>
+            <div class="top-date" id="currentDate"></div>
+            <button class="icon-btn" title="Notifications" onclick="showNotification()">
+                <i class="fa-regular fa-bell"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="page-content">
+        <div class="breadcrumb">Admin Dashboard / Analytics &amp; Reports / <span>Farmer Activity</span></div>
+
+        <div class="page-heading">
+            <div>
+                <h1>Farmer Activity</h1>
+                <p>Track farmer registrations, crop activities, AI usage and platform engagement.</p>
+            </div>
+            <button class="btn btn-light" onclick="exportActivities()">
+                <i class="fa-solid fa-download"></i> Export CSV
+            </button>
+        </div>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon green"><i class="fa-solid fa-users"></i></div>
+                    <i class="fa-solid fa-chart-line" style="color:#8bb99a;font-size:13px;"></i>
+                </div>
+                <div class="stat-label">Total Active Farmers</div>
+                <div class="stat-value" th:text="${activeFarmers != null ? activeFarmers : 0}">0</div>
+                <div class="stat-note">Farmers active on the platform</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon orange"><i class="fa-solid fa-calendar-check"></i></div>
+                    <i class="fa-solid fa-clock" style="color:#d8b477;font-size:13px;"></i>
+                </div>
+                <div class="stat-label">Activities Today</div>
+                <div class="stat-value" th:text="${activitiesToday != null ? activitiesToday : 0}">0</div>
+                <div class="stat-note">Activities recorded today</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon blue"><i class="fa-solid fa-seedling"></i></div>
+                    <i class="fa-solid fa-arrow-trend-up" style="color:#83a9ce;font-size:13px;"></i>
+                </div>
+                <div class="stat-label">Crop Activities</div>
+                <div class="stat-value" th:text="${cropActivities != null ? cropActivities : 0}">0</div>
+                <div class="stat-note">Crop-related activities recorded</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon purple"><i class="fa-solid fa-robot"></i></div>
+                    <i class="fa-solid fa-microchip" style="color:#a78bc9;font-size:13px;"></i>
+                </div>
+                <div class="stat-label">AI Tool Usage</div>
+                <div class="stat-value" th:text="${aiActivities != null ? aiActivities : 0}">0</div>
+                <div class="stat-note">AI services used by farmers</div>
+            </div>
+        </section>
+
+        <div class="content-grid">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3><i class="fa-solid fa-list-check" style="color:var(--green);margin-right:7px;"></i> Recent Farmer Activities</h3>
+                        <p>Latest actions performed by farmers on AGRON.</p>
+                    </div>
+                    <span style="font-size:10px;color:var(--muted);" th:text="${activities != null ? #lists.size(activities) + ' records' : '0 records'}">0 records</span>
+                </div>
+
+                <div class="filter-bar">
+                    <div class="filter-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="activitySearch" placeholder="Search farmer or activity...">
+                    </div>
+
+                    <select id="typeFilter">
+                        <option value="">All Activity Types</option>
+                        <option value="crop">Crop Management</option>
+                        <option value="disease">Disease Detection</option>
+                        <option value="soil">Soil Analysis</option>
+                        <option value="weather">Weather</option>
+                        <option value="marketplace">Marketplace</option>
+                        <option value="scheme">Government Schemes</option>
+                    </select>
+
+                    <select id="statusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="completed">Completed</option>
+                        <option value="pending">Pending</option>
+                        <option value="failed">Failed</option>
+                    </select>
+                </div>
+
+                <div class="table-wrap">
+                    <table id="activityTable">
+                        <thead>
+                            <tr>
+                                <th>Farmer</th>
+                                <th>Activity</th>
+                                <th>Activity Type</th>
+                                <th>Date &amp; Time</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="activity : ${activities}"
+                                class="activity-row"
+                                th:attr="data-type=${activity.activityType != null ? #strings.toLowerCase(activity.activityType) : ''},
+                                         data-status=${activity.status != null ? #strings.toLowerCase(activity.status) : ''}">
+
+                                <td>
+                                    <div class="farmer-info">
+                                        <div class="farmer-avatar"
+                                             th:text="${activity.farmerName != null and !#strings.isEmpty(activity.farmerName) ? #strings.substring(activity.farmerName,0,1).toUpperCase() : 'F'}">F</div>
+                                        <div>
+                                            <strong th:text="${activity.farmerName != null ? activity.farmerName : 'Unknown Farmer'}">Farmer Name</strong>
+                                            <small th:text="${activity.farmerEmail != null ? activity.farmerEmail : 'Email unavailable'}">farmer@email.com</small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="activity-text" th:text="${activity.description != null ? activity.description : 'Activity recorded'}">Activity description</span>
+                                </td>
+
+                                <td>
+                                    <span class="activity-icon">
+                                        <i class="fa-solid fa-seedling"></i>
+                                    </span>
+                                    <span th:text="${activity.activityType != null ? activity.activityType : 'General'}">Crop</span>
+                                </td>
+
+                                <td th:text="${activity.createdAt != null ? #temporals.format(activity.createdAt,'dd MMM yyyy, hh:mm a') : 'N/A'}">10 Dec 2026</td>
+
+                                <td>
+                                    <span class="status"
+                                          th:classappend="${activity.status != null ? #strings.toLowerCase(activity.status) : 'pending'}"
+                                          th:text="${activity.status != null ? activity.status : 'Pending'}">Completed</span>
+                                </td>
+
+                                <td>
+                                    <button type="button" class="action-btn" title="View activity"
+                                            onclick="viewActivity(this)">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr th:if="${activities == null or #lists.isEmpty(activities)}">
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <i class="fa-solid fa-chart-simple"></i>
+                                        <strong>No farmer activities found</strong>
+                                        <p>Farmer activities will appear here when users interact with AGRON.</p>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr id="noResults" style="display:none;">
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                        <strong>No matching activities</strong>
+                                        <p>Try changing your search text or filters.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <span id="resultCount">Showing activities</span>
+                    <div class="pagination-actions">
+                        <button type="button" title="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button type="button" class="current">1</button>
+                        <button type="button" title="Next"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <div>
+                <section class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3><i class="fa-solid fa-chart-pie" style="color:var(--green);margin-right:7px;"></i> Activity Overview</h3>
+                            <p>Activity distribution across AGRON modules.</p>
+                        </div>
+                    </div>
+
+                    <div class="activity-summary">
+                        <div class="summary-block">
+                            <div class="summary-row">
+                                <div class="summary-label"><i class="fa-solid fa-seedling"></i> Crop Management</div>
+                                <div class="summary-value" th:text="${cropActivities != null ? cropActivities : 0}">0</div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" th:style="'width:' + ${cropActivityPercentage != null ? cropActivityPercentage : 0} + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="summary-block">
+                            <div class="summary-row">
+                                <div class="summary-label"><i class="fa-solid fa-virus"></i> Disease Detection</div>
+                                <div class="summary-value" th:text="${diseaseActivities != null ? diseaseActivities : 0}">0</div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" th:style="'width:' + ${diseaseActivityPercentage != null ? diseaseActivityPercentage : 0} + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="summary-block">
+                            <div class="summary-row">
+                                <div class="summary-label"><i class="fa-solid fa-flask"></i> Soil Analysis</div>
+                                <div class="summary-value" th:text="${soilActivities != null ? soilActivities : 0}">0</div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" th:style="'width:' + ${soilActivityPercentage != null ? soilActivityPercentage : 0} + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="summary-block">
+                            <div class="summary-row">
+                                <div class="summary-label"><i class="fa-solid fa-cloud-sun"></i> Weather</div>
+                                <div class="summary-value" th:text="${weatherActivities != null ? weatherActivities : 0}">0</div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" th:style="'width:' + ${weatherActivityPercentage != null ? weatherActivityPercentage : 0} + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="summary-block">
+                            <div class="summary-row">
+                                <div class="summary-label"><i class="fa-solid fa-store"></i> Marketplace</div>
+                                <div class="summary-value" th:text="${marketplaceActivities != null ? marketplaceActivities : 0}">0</div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" th:style="'width:' + ${marketplaceActivityPercentage != null ? marketplaceActivityPercentage : 0} + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="summary-block">
+                            <div class="summary-row">
+                                <div class="summary-label"><i class="fa-solid fa-landmark"></i> Government Schemes</div>
+                                <div class="summary-value" th:text="${schemeActivities != null ? schemeActivities : 0}">0</div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" th:style="'width:' + ${schemeActivityPercentage != null ? schemeActivityPercentage : 0} + '%'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3><i class="fa-solid fa-clock-rotate-left" style="color:var(--green);margin-right:7px;"></i> Latest Updates</h3>
+                            <p>Recent farmer engagement highlights.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-item" th:each="item : ${recentActivityUpdates}">
+                            <span class="timeline-dot"></span>
+                            <strong th:text="${item.title != null ? item.title : 'Farmer activity'}">New activity</strong>
+                            <p th:text="${item.description != null ? item.description : 'A farmer performed an activity.'}">Activity description</p>
+                            <small th:text="${item.createdAt != null ? #temporals.format(item.createdAt,'dd MMM yyyy, hh:mm a') : 'Recently'}">Recently</small>
+                        </div>
+
+                        <div th:if="${recentActivityUpdates == null or #lists.isEmpty(recentActivityUpdates)}"
+                             style="font-size:11px;color:var(--muted);text-align:center;padding:15px 5px;">
+                            No recent updates available.
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="footer">© 2026 AGRON · Smart Agriculture · Admin Console</div>
+    </div>
+</main>
+
+<!-- Activity Details Modal -->
+<div class="modal-overlay" id="activityModal" onclick="closeModalOutside(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-chart-line" style="color:var(--green);margin-right:8px;"></i> Activity Details</h3>
+            <button class="modal-close" onclick="closeActivityModal()" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <label>Farmer</label>
+                    <p id="modalFarmer">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Email</label>
+                    <p id="modalEmail">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Activity</label>
+                    <p id="modalActivity">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Activity Type</label>
+                    <p id="modalType">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Date &amp; Time</label>
+                    <p id="modalDate">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Status</label>
+                    <p id="modalStatus">-</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-light" onclick="closeActivityModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const activitySearch = document.getElementById('activitySearch');
+const globalSearch = document.getElementById('globalSearch');
+const typeFilter = document.getElementById('typeFilter');
+const statusFilter = document.getElementById('statusFilter');
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+
+function showNotification() {
+    alert('You are viewing the latest farmer activity records.');
+}
+
+function getActivityRows() {
+    return Array.from(document.querySelectorAll('.activity-row'));
+}
+
+function filterActivities() {
+    const search = activitySearch.value.trim().toLowerCase();
+    const type = typeFilter.value.toLowerCase();
+    const status = statusFilter.value.toLowerCase();
+
+    let visible = 0;
+
+    getActivityRows().forEach(row => {
+        const text = row.innerText.toLowerCase();
+        const rowType = (row.dataset.type || '').toLowerCase();
+        const rowStatus = (row.dataset.status || '').toLowerCase();
+
+        const matches =
+            text.includes(search) &&
+            (!type || rowType.includes(type)) &&
+            (!status || rowStatus === status);
+
+        row.style.display = matches ? '' : 'none';
+        if (matches) visible++;
+    });
+
+    document.getElementById('noResults').style.display =
+        visible === 0 && getActivityRows().length > 0 ? '' : 'none';
+
+    document.getElementById('resultCount').textContent =
+        `Showing ${visible} of ${getActivityRows().length} activities`;
+}
+
+activitySearch.addEventListener('input', filterActivities);
+
+globalSearch.addEventListener('input', () => {
+    activitySearch.value = globalSearch.value;
+    filterActivities();
+});
+
+typeFilter.addEventListener('change', filterActivities);
+statusFilter.addEventListener('change', filterActivities);
+
+function viewActivity(button) {
+    const row = button.closest('tr');
+    const cells = row.querySelectorAll('td');
+    const farmer = cells[0].querySelector('strong');
+    const email = cells[0].querySelector('small');
+
+    document.getElementById('modalFarmer').textContent = farmer?.textContent || '-';
+    document.getElementById('modalEmail').textContent = email?.textContent || '-';
+    document.getElementById('modalActivity').textContent = cells[1].innerText.trim();
+    document.getElementById('modalType').textContent = cells[2].innerText.trim();
+    document.getElementById('modalDate').textContent = cells[3].innerText.trim();
+    document.getElementById('modalStatus').textContent = cells[4].innerText.trim();
+
+    document.getElementById('activityModal').classList.add('show');
+}
+
+function closeActivityModal() {
+    document.getElementById('activityModal').classList.remove('show');
+}
+
+function closeModalOutside(event) {
+    if (event.target.id === 'activityModal') closeActivityModal();
+}
+
+function exportActivities() {
+    const rows = getActivityRows().filter(row => row.style.display !== 'none');
+
+    if (!rows.length) {
+        alert('No activities available to export.');
+        return;
+    }
+
+    const csvRows = [
+        ['Farmer', 'Email', 'Activity', 'Activity Type', 'Date & Time', 'Status']
+    ];
+
+    rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        csvRows.push([
+            cells[0].innerText.trim().replace(/\s+/g, ' '),
+            cells[1].innerText.trim(),
+            cells[2].innerText.trim().replace(/\s+/g, ' '),
+            cells[3].innerText.trim(),
+            cells[4].innerText.trim(),
+            cells[5].innerText.trim()
+        ]);
+    });
+
+    const csv = csvRows.map(row =>
+        row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')
+    ).join('\n');
+
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'agron-farmer-activity.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
+document.getElementById('currentDate').textContent =
+    new Date().toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+    });
+
+filterActivities();
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeActivityModal();
+});
+</script>
+
+</body>
+</html>
