@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -15,1056 +14,1289 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
 <style>
-:root {
-    --sidebar-w: 272px;
-    --bg: #f5f8f5;
-    --surface: #ffffff;
-    --primary: #14532d;
-    --green: #1f8a55;
-    --lime: #79ad36;
-    --text: #1b2b20;
-    --muted: #718078;
-    --border: #e5ece6;
-    --danger: #dc5252;
-    --warning: #d99428;
-    --shadow: 0 5px 22px rgba(25, 65, 39, .055);
-    --radius: 16px;
+/* =========================================================
+   1. THEME TOKENS  (identical to dashboard)
+   ========================================================= */
+:root{
+ --sidebar-w:280px;
+ --toggle-size:38px;
+
+ --bg:#f6f9f6;
+ --sidebar:#ffffff;
+ --surface:#ffffff;
+ --surface-hover:#f1f8f2;
+ --border:#e4ebe5;
+ --border-strong:#d3dfd5;
+
+ --heading:#1b3023;
+ --text:#425348;
+ --muted:#849187;
+
+ --green:#23834f;
+ --green-deep:#176b43;
+ --lime:#6f9f46;
+ --green-soft:#eef7ef;
+ --green-tint:#e2f1e5;
+ --green-line:#d6e9da;
+
+ --success:#23834f;
+ --warning:#bd8527;
+ --danger:#d94d4d;
+ --danger-bg:#fff3f2;
+ --danger-border:#f4ceca;
+
+ --radius:14px;
+ --radius-sm:10px;
+ --shadow:0 2px 12px rgba(27,48,35,.05);
+ --shadow-lg:0 12px 32px rgba(27,48,35,.10);
+ --ease:cubic-bezier(.4,0,.2,1);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+/* =========================================================
+   2. BASE
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+ font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+ font-size:14px;line-height:1.5;color:var(--text);background:var(--bg);
+ min-height:100vh;overflow-x:hidden
+}
+body.no-scroll{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+ul{list-style:none}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#d3dfd5;border-radius:10px}
 
-body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
+.card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--radius);box-shadow:var(--shadow)
 }
 
-button, input, select { font: inherit; }
-a { text-decoration: none; color: inherit; }
-
-.sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: var(--sidebar-w);
-    background: #fff;
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    z-index: 100;
-    transition: transform .3s ease;
+/* =========================================================
+   3. SIDEBAR  (identical to dashboard)
+   ========================================================= */
+.sidebar{
+ position:fixed;top:0;bottom:0;left:0;z-index:1000;width:var(--sidebar-w);
+ display:flex;flex-direction:column;
+ background:linear-gradient(180deg,#f3faf4 0,#ffffff 170px);
+ border-right:1px solid var(--border);
+ transition:transform .3s var(--ease),visibility 0s linear 0s
 }
-
-.brand {
-    height: 82px;
-    padding: 0 25px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid var(--border);
+.sidebar-brand{
+ display:flex;align-items:center;gap:14px;flex-shrink:0;
+ padding:20px 22px 18px;margin:0 0 6px;border-bottom:1px solid var(--border)
 }
-
-.brand-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
-    display: grid;
-    place-items: center;
-    color: white;
-    font-size: 20px;
-    background: linear-gradient(135deg, var(--primary), var(--green), var(--lime));
+.brand-icon{
+ position:relative;width:46px;height:46px;flex-shrink:0;display:grid;place-items:center;border-radius:14px;
+ font-size:21px;color:#fff;background:linear-gradient(145deg,#38a76b,var(--green-deep));
+ box-shadow:0 6px 14px rgba(35,131,79,.28),inset 0 1px 0 rgba(255,255,255,.28)
 }
+.brand-name{font-size:23px;font-weight:800;letter-spacing:2px;line-height:1.1;color:var(--heading)}
+.brand-tagline{display:block;margin-top:3px;font-size:11.5px;font-weight:600;letter-spacing:.4px;color:var(--green)}
 
-.brand-name { font-size: 23px; font-weight: 800; letter-spacing: 1px; color: var(--primary); }
-.brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 1.3px; }
-
-.sidebar-scroll { flex: 1; overflow-y: auto; padding: 20px 14px; }
-
-.nav-heading {
-    font-size: 10px;
-    color: #9aa69d;
-    font-weight: 800;
-    letter-spacing: 1.3px;
-    padding: 15px 12px 8px;
-    text-transform: uppercase;
+.sidebar-scroll{
+ flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 16px;
+ scrollbar-width:thin;scrollbar-color:#cfdcd2 transparent
 }
+.sidebar-scroll::-webkit-scrollbar{width:5px}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:#cfdcd2}
 
-.nav-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 13px;
-    margin: 3px 0;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #68766d;
-    transition: .2s;
+.nav-label{
+ display:flex;align-items:center;gap:10px;padding:18px 10px 8px;
+ font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#8a9a8f
 }
+.nav-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
 
-.nav-link i { width: 18px; text-align: center; font-size: 15px; }
-
-.nav-link:hover {
-    background: #f0f7f1;
-    color: var(--green);
+.nav-link{
+ position:relative;display:flex;align-items:center;gap:12px;width:100%;
+ padding:6px 10px 6px 7px;margin:2px 0;border:1px solid transparent;border-radius:12px;
+ background:none;font-size:13.5px;font-weight:500;line-height:1.3;text-align:left;color:var(--text);
+ transition:background .2s var(--ease),color .2s var(--ease),transform .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)
 }
-
-.nav-link.active {
-    color: var(--primary);
-    background: #eaf5ed;
-    font-weight: 700;
+.nav-link i{
+ width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;border-radius:9px;
+ font-size:13px;color:#6f8577;background:#f2f6f3;
+ transition:background .2s var(--ease),color .2s var(--ease),transform .2s var(--ease)
 }
-
-.nav-link.active i { color: var(--green); }
-
-.sidebar-footer {
-    border-top: 1px solid var(--border);
-    padding: 15px;
+.nav-link:hover{background:var(--surface-hover);color:var(--green-deep);transform:translateX(3px)}
+.nav-link:hover i{background:var(--green-tint);color:var(--green)}
+.nav-link.active{
+ background:var(--green-soft);border-color:var(--green-line);color:var(--green-deep);font-weight:700;
+ box-shadow:0 2px 8px rgba(35,131,79,.08)
 }
-
-.admin-mini {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 5px 13px;
+.nav-link.active::before{
+ content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 4px 4px 0;background:var(--green)
 }
+.nav-link.active i{background:var(--green);color:#fff;box-shadow:0 3px 8px rgba(35,131,79,.30)}
+.nav-empty{display:none;padding:18px 12px;font-size:12.5px;color:var(--muted)}
 
-.avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #14532d, #79ad36);
-    color: white;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
+.sidebar-footer{
+ flex-shrink:0;padding:12px 14px 14px;border-top:1px solid var(--border);background:#fff;
+ box-shadow:0 -10px 18px -12px rgba(27,48,35,.14)
 }
-
-.admin-mini strong { display: block; font-size: 12px; }
-.admin-mini small { color: var(--muted); font-size: 10px; }
-
-.sidebar-footer a {
-    display: block;
-    padding: 9px 10px;
-    color: #69776e;
-    font-size: 12px;
-    border-radius: 8px;
+.profile-card{
+ display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;
+ background:var(--green-soft);border:1px solid var(--green-line)
 }
-
-.sidebar-footer a:hover { background: #f0f7f1; color: var(--green); }
-.sidebar-footer a i { width: 21px; }
-
-.main {
-    margin-left: var(--sidebar-w);
-    min-height: 100vh;
+.avatar{
+ position:relative;width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;
+ font-size:16px;font-weight:700;color:#fff;background:linear-gradient(145deg,#38a76b,var(--green-deep));
+ box-shadow:0 0 0 3px #fff
 }
-
-.topbar {
-    height: 75px;
-    background: rgba(255,255,255,.96);
-    border-bottom: 1px solid var(--border);
-    padding: 0 32px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 50;
+.profile-card .avatar::after{
+ content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;
+ background:#34c26f;border:2px solid #fff
 }
+.sidebar-user-text{min-width:0}
+.sidebar-user-text strong{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--heading)}
+.sidebar-user-text small{display:block;font-size:12px;color:var(--green-deep)}
 
-.top-left { display: flex; align-items: center; gap: 15px; }
-.menu-btn { display: none; border: 0; background: none; font-size: 19px; color: var(--text); cursor: pointer; }
-.top-title { font-size: 17px; font-weight: 800; }
-.top-subtitle { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-.top-right { display: flex; align-items: center; gap: 20px; }
-
-.top-search {
-    width: 220px;
-    height: 38px;
-    border: 1px solid var(--border);
-    background: #f8faf8;
-    border-radius: 9px;
-    display: flex;
-    align-items: center;
-    padding: 0 11px;
-    gap: 8px;
-    color: #89968d;
+.acct-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.acct-btn{
+ display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;
+ border:1px solid var(--border);border-radius:12px;background:#fff;
+ font-size:11.5px;font-weight:600;line-height:1.2;color:var(--text);
+ transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease),box-shadow .2s var(--ease)
 }
+.acct-btn i{font-size:15px;color:var(--green);transition:color .2s}
+.acct-btn:hover{background:var(--surface-hover);border-color:var(--green-line);color:var(--green-deep);transform:translateY(-2px);box-shadow:0 6px 14px rgba(27,48,35,.08)}
+.acct-btn.active{background:var(--green-soft);border-color:var(--green);color:var(--green-deep)}
+.acct-btn.nav-logout{color:var(--danger);border-color:var(--danger-border);background:var(--danger-bg)}
+.acct-btn.nav-logout i{color:var(--danger)}
+.acct-btn.nav-logout:hover{background:#ffe7e5;border-color:var(--danger);color:var(--danger)}
+.acct-btn:disabled{opacity:.7;cursor:wait}
 
-.top-search input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 12px; }
-
-.top-date { color: var(--muted); font-size: 11px; white-space: nowrap; }
-
-.icon-btn {
-    width: 37px;
-    height: 37px;
-    display: grid;
-    place-items: center;
-    background: #f5f8f5;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: #64736a;
-    cursor: pointer;
+.sidebar-overlay{
+ position:fixed;inset:0;z-index:900;background:rgba(15,30,20,.42);
+ opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility .3s
 }
+.sidebar-overlay.show{opacity:1;visibility:visible}
 
-.page-content { padding: 28px 32px 35px; max-width: 1600px; margin: auto; }
-
-.breadcrumb { color: var(--muted); font-size: 11px; margin-bottom: 12px; }
-.breadcrumb span { color: var(--green); font-weight: 700; }
-
-.page-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 23px;
+/* =========================================================
+   4. SIDEBAR TOGGLE
+   ========================================================= */
+.sidebar-toggle{
+ position:fixed;top:28px;left:calc(var(--sidebar-w) - (var(--toggle-size) / 2));z-index:1100;
+ width:var(--toggle-size);height:var(--toggle-size);display:grid;place-items:center;
+ border-radius:50%;border:1px solid var(--border-strong);background:#fff;color:var(--green-deep);
+ font-size:15px;box-shadow:0 3px 10px rgba(27,48,35,.12);
+ transition:left .3s var(--ease),transform .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease)
 }
+.sidebar-toggle:hover{background:var(--green-soft);box-shadow:0 5px 14px rgba(27,48,35,.16);transform:scale(1.07)}
+.sidebar-toggle:active{transform:scale(.93)}
 
-.page-heading h1 { font-size: 25px; font-weight: 800; letter-spacing: -.5px; }
-.page-heading p { color: var(--muted); font-size: 12px; margin-top: 6px; }
-
-.btn {
-    border: 0;
-    border-radius: 9px;
-    padding: 11px 16px;
-    font-size: 12px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    transition: .2s;
+/* =========================================================
+   5. MAIN + TOPBAR  (identical to dashboard)
+   ========================================================= */
+.main{
+ margin-left:var(--sidebar-w);min-width:0;min-height:100vh;padding:0 32px 26px;
+ transition:margin-left .3s var(--ease),padding .3s var(--ease)
 }
-
-.btn-primary {
-    color: white;
-    background: linear-gradient(110deg, var(--primary), var(--green));
-    box-shadow: 0 4px 10px rgba(31,138,85,.15);
+.topbar{
+ position:sticky;top:12px;z-index:60;display:flex;align-items:center;gap:12px;
+ padding:11px 14px;margin:14px 0 24px
 }
-
-.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 15px rgba(31,138,85,.22); }
-
-.btn-light { background: white; color: #56665b; border: 1px solid var(--border); }
-.btn-light:hover { background: #f2f7f3; }
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 17px;
-    margin-bottom: 22px;
+.icon-btn{
+ width:40px;height:40px;display:grid;place-items:center;flex-shrink:0;border-radius:var(--radius-sm);
+ border:1px solid var(--border);background:#fff;color:var(--text);
+ transition:background .2s,color .2s,transform .2s
 }
-
-.stat-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 19px;
-    box-shadow: var(--shadow);
+.icon-btn:hover{background:var(--surface-hover);color:var(--green-deep);transform:translateY(-1px)}
+.page-title{min-width:170px}
+.page-title h1{font-size:22px;font-weight:700;line-height:1.2;color:var(--heading)}
+.breadcrumb{margin-top:2px;font-size:12px;color:var(--muted)}
+.search{position:relative;flex:1;max-width:340px;margin-left:auto}
+.search i{position:absolute;left:13px;top:13px;font-size:13px;color:var(--muted);pointer-events:none}
+.search input{
+ width:100%;height:40px;padding:0 12px 0 36px;background:#f8fbf8;border:1px solid var(--border);
+ border-radius:var(--radius-sm);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s
 }
+.search input::placeholder{color:#a0aca3}
+.search input:focus{border-color:#7fbf92;background:#fff;box-shadow:0 0 0 3px rgba(35,131,79,.10)}
+.date{font-size:12px;color:var(--muted);white-space:nowrap}
 
-.stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-
-.stat-icon {
-    width: 39px;
-    height: 39px;
-    border-radius: 11px;
-    display: grid;
-    place-items: center;
-    font-size: 16px;
+.dd{position:relative}
+.dd-menu{
+ position:absolute;right:0;top:50px;z-index:80;width:250px;padding:8px;background:#fff;
+ border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);
+ opacity:0;visibility:hidden;transform:translateY(-6px);
+ transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s
 }
-
-.stat-icon.green { color: #218a54; background: #e8f5ec; }
-.stat-icon.orange { color: #d18b25; background: #fff4df; }
-.stat-icon.red { color: #d64d4d; background: #fff0ef; }
-.stat-icon.blue { color: #4381bd; background: #edf5fd; }
-
-.stat-label { color: var(--muted); font-size: 11px; font-weight: 600; }
-.stat-value { font-size: 25px; font-weight: 800; margin-top: 4px; }
-.stat-note { font-size: 10px; color: var(--muted); margin-top: 6px; }
-
-.panel {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    margin-bottom: 20px;
+.dd.open .dd-menu{opacity:1;visibility:visible;transform:none}
+.dd-menu h4{padding:8px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.dd-menu a,.dd-menu button{
+ display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:0;background:none;
+ border-radius:8px;font-size:13px;font-weight:500;text-align:left;color:var(--text);
+ transition:background .2s,color .2s
 }
-
-.panel-header {
-    padding: 19px 21px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
+.dd-menu a i{width:16px;text-align:center;color:var(--green)}
+.dd-menu a:hover,.dd-menu button:hover{background:var(--surface-hover);color:var(--green-deep)}
+.user-btn{
+ display:flex;align-items:center;gap:9px;padding:4px 12px 4px 4px;border-radius:30px;
+ background:#fff;border:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text);
+ transition:background .2s
 }
+.user-btn:hover{background:var(--surface-hover)}
+.user-btn .avatar{width:32px;height:32px;font-size:14px;box-shadow:none}
+.user-btn .fa-chevron-down{font-size:10px;color:var(--muted)}
 
-.panel-header h3 { font-size: 14px; font-weight: 800; }
-.panel-header p { font-size: 10px; color: var(--muted); margin-top: 4px; }
+/* =========================================================
+   6. PAGE HEADING + STAT CARDS
+   ========================================================= */
+.page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:4px 2px 18px}
+.page-heading h2{font-size:20px;font-weight:700;color:var(--heading)}
+.page-heading p{margin-top:2px;font-size:13px;color:var(--muted)}
 
-.filter-bar {
-    padding: 15px 20px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    border-bottom: 1px solid var(--border);
+.btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;
+ border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;font-weight:600;
+ transition:transform .2s var(--ease),filter .2s,box-shadow .2s
 }
+.btn:hover{transform:translateY(-2px);filter:brightness(.97)}
+.btn:active{transform:translateY(0)}
+.btn-secondary{background:#f7f9f7;color:var(--text)}
+.btn-primary{border-color:var(--green);background:var(--green);color:#fff;box-shadow:0 4px 10px rgba(35,131,79,.18)}
 
-.filter-search {
-    height: 37px;
-    min-width: 220px;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 11px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    color: #87958b;
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.stat{
+ position:relative;overflow:hidden;padding:18px;display:flex;flex-direction:column;min-height:148px;
+ transition:transform .25s var(--ease),box-shadow .25s var(--ease)
 }
-
-.filter-search input { border: 0; outline: 0; width: 100%; font-size: 11px; }
-
-.filter-bar select {
-    height: 37px;
-    padding: 0 30px 0 11px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    color: #64736a;
-    background: white;
-    outline: none;
-    font-size: 11px;
+.stat:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.stat::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent)}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-icon{
+ width:42px;height:42px;display:grid;place-items:center;border-radius:12px;font-size:16px;color:var(--accent);
+ background:#f1f6f2;background:color-mix(in srgb,var(--accent) 13%,#fff)
 }
+.stat-value{margin-top:auto;padding-top:16px;font-size:30px;font-weight:700;line-height:1.1;color:var(--heading)}
+.stat-label{margin-top:5px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.emerald{--accent:#23834f}.blue{--accent:#3b82f6}.amber{--accent:#f59e0b}.rose{--accent:#f43f5e}
 
-.table-wrap { overflow-x: auto; }
+/* =========================================================
+   7. REPORTS PANEL, FILTERS, TABLE
+   ========================================================= */
+.panel{padding:20px;min-width:0;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}
+.panel-head h3{font-size:15px;font-weight:600;color:var(--heading)}
+.panel-head h3 i{margin-right:6px;color:var(--green)}
+.panel-head span{font-size:12px;color:var(--muted)}
 
-table { width: 100%; border-collapse: collapse; min-width: 900px; }
-
-thead { background: #f8faf8; }
-
-th {
-    padding: 13px 17px;
-    text-align: left;
-    color: #87938b;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .5px;
-    text-transform: uppercase;
-    white-space: nowrap;
+.filter-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.filter-search{position:relative;flex:1;min-width:220px}
+.filter-search i{position:absolute;left:13px;top:13px;font-size:13px;color:var(--muted);pointer-events:none}
+.filter-search input,.filter-bar select{
+ height:40px;background:#f8fbf8;border:1px solid var(--border);border-radius:var(--radius-sm);
+ font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s
 }
+.filter-search input{width:100%;padding:0 12px 0 36px}
+.filter-bar select{padding:0 30px 0 12px}
+.filter-search input:focus,.filter-bar select:focus{border-color:#7fbf92;background:#fff;box-shadow:0 0 0 3px rgba(35,131,79,.10)}
+.filter-bar .btn{height:40px;padding:0 16px}
 
-td {
-    padding: 14px 17px;
-    border-top: 1px solid #edf1ed;
-    font-size: 11px;
-    color: #526157;
-    vertical-align: middle;
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:900px;border-collapse:collapse;font-size:13px}
+th{
+ padding:10px 10px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.7px;
+ text-transform:uppercase;color:var(--muted);background:#f8fbf8;white-space:nowrap
 }
+th:first-child{border-radius:8px 0 0 8px}
+th:last-child{border-radius:0 8px 8px 0}
+td{height:58px;padding:8px 10px;border-bottom:1px solid #edf2ee;color:var(--text);white-space:nowrap;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:#f6faf6}
+td strong{font-weight:600;color:var(--heading)}
+td small{display:block;margin-top:1px;font-size:11.5px;color:var(--muted)}
 
-tbody tr:hover { background: #fbfdfb; }
+.report-id{font-weight:700;color:var(--green)}
+.crop-info{display:flex;align-items:center;gap:10px}
+.crop-icon{width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;border-radius:10px;color:var(--green);background:var(--green-soft)}
+.disease-name{font-weight:600;color:var(--heading)}
 
-.report-id { color: var(--green); font-weight: 800; }
+.status{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:600;text-transform:capitalize}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.pending{color:#a8741a;background:#fff5e0}
+.status.reviewed{color:#1d7a4a;background:#e8f6ee}
+.status.critical{color:#cf4242;background:#fdecec}
+.status.resolved{color:#2f6fc0;background:#edf5fd}
 
-.crop-info { display: flex; align-items: center; gap: 10px; min-width: 150px; }
-.crop-icon {
-    width: 35px;
-    height: 35px;
-    background: #edf6ee;
-    color: var(--green);
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
+.severity{font-weight:700;font-size:12.5px;text-transform:capitalize}
+.severity.high{color:#cf4242}
+.severity.medium{color:#a8741a}
+.severity.low{color:#1d7a4a}
+
+.action-btn{
+ width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--border);border-radius:9px;
+ background:#fff;color:var(--text);transition:background .2s,color .2s,transform .2s
 }
-.crop-info strong { display: block; color: #26372b; font-size: 11px; }
-.crop-info small { display: block; color: #89958c; font-size: 9px; margin-top: 3px; }
+.action-btn:hover{background:var(--surface-hover);color:var(--green-deep);transform:translateY(-1px)}
 
-.disease-name { font-weight: 700; color: #34463a; }
-.location-text { color: #68786d; }
+.empty-state{padding:38px 20px;text-align:center;color:var(--muted);white-space:normal}
+.empty-state i{display:block;margin-bottom:10px;font-size:28px;color:#b6c9ba}
+.empty-state strong{display:block;font-size:14px;color:var(--heading)}
+.empty-state p{margin-top:4px;font-size:12.5px}
 
-.status {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    border-radius: 20px;
-    padding: 5px 9px;
-    font-size: 9px;
-    font-weight: 800;
-    white-space: nowrap;
+.pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:16px;margin-top:4px;border-top:1px solid #edf2ee;font-size:12px;color:var(--muted)}
+.pagination-actions{display:flex;gap:6px}
+.pagination-actions button{
+ min-width:32px;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:#fff;
+ font-size:12px;font-weight:600;color:var(--text);transition:background .2s,color .2s
 }
+.pagination-actions button:hover:not(:disabled){background:var(--surface-hover);color:var(--green-deep)}
+.pagination-actions button.current{border-color:var(--green);background:var(--green);color:#fff}
+.pagination-actions button:disabled{opacity:.45;cursor:not-allowed}
 
-.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.status.pending { color: #c18420; background: #fff5df; }
-.status.reviewed { color: #258553; background: #e9f6ed; }
-.status.critical { color: #d34c4c; background: #fff0ef; }
-.status.resolved { color: #4381bd; background: #edf5fd; }
+.footer{padding:20px 0 4px;text-align:center;font-size:12px;color:#9aa69d}
 
-.severity { font-weight: 800; font-size: 10px; }
-.severity.high { color: #d64d4d; }
-.severity.medium { color: #ce902a; }
-.severity.low { color: #31915c; }
-
-.action-btn {
-    border: 1px solid var(--border);
-    width: 30px;
-    height: 30px;
-    background: white;
-    color: #6d7b71;
-    border-radius: 8px;
-    cursor: pointer;
+/* =========================================================
+   8. TOAST + DIALOGS  (confirm dialog identical to dashboard)
+   ========================================================= */
+.toasts{position:fixed;right:20px;bottom:20px;z-index:1300;display:grid;gap:10px}
+.toast{
+ padding:13px 17px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--green);
+ border-radius:12px;font-size:13px;font-weight:600;color:var(--text);box-shadow:var(--shadow-lg);
+ animation:toast-in .3s var(--ease)
 }
-.action-btn:hover { background: #edf6ee; color: var(--green); }
+@keyframes toast-in{from{opacity:0;transform:translateX(24px)}}
 
-.empty-state { text-align: center; padding: 42px 20px; color: var(--muted); }
-.empty-state i { font-size: 28px; color: #b6c9ba; margin-bottom: 10px; }
-.empty-state strong { display: block; color: #526157; font-size: 13px; }
-.empty-state p { font-size: 11px; margin-top: 5px; }
-
-.pagination {
-    padding: 14px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: var(--muted);
-    font-size: 10px;
-    border-top: 1px solid var(--border);
+.confirm-dialog{
+ width:min(420px,calc(100% - 32px));margin:auto;padding:0;border:1px solid var(--border);
+ border-radius:var(--radius);background:#fff;color:var(--text);box-shadow:0 25px 70px rgba(0,0,0,.18)
 }
+.confirm-dialog.wide{width:min(560px,calc(100% - 32px))}
+.confirm-dialog[open]{animation:dialog-in .25s var(--ease)}
+.confirm-dialog::backdrop{background:rgba(20,40,25,.40);backdrop-filter:blur(3px)}
+.confirm-dialog[open]::backdrop{animation:fade-in .25s ease}
+@keyframes dialog-in{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes fade-in{from{opacity:0}}
+.confirm-box{padding:26px}
+.confirm-box h3{margin-bottom:8px;font-size:18px;font-weight:600;color:var(--heading)}
+.confirm-box p{font-size:14px;line-height:1.65;color:var(--muted)}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 
-.pagination-actions { display: flex; gap: 6px; }
-.pagination button {
-    width: 29px;
-    height: 29px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    background: white;
-    color: #64736a;
-    cursor: pointer;
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.detail-item{min-width:0}
+.detail-item.full{grid-column:1/-1}
+.detail-item label{display:block;margin-bottom:4px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.detail-item p{font-size:13.5px;line-height:1.55;color:var(--heading);overflow-wrap:anywhere}
+
+/* =========================================================
+   9. SIDEBAR COLLAPSE (desktop) + RESPONSIVE
+   ========================================================= */
+@media(min-width:1001px){
+ body.sidebar-hidden .sidebar{transform:translateX(-100%);visibility:hidden;transition:transform .3s var(--ease),visibility 0s linear .3s}
+ body.sidebar-hidden .main{margin-left:0;padding-left:70px}
+ body.sidebar-hidden .sidebar-toggle{left:16px}
 }
-.pagination button.current { color: white; background: var(--green); border-color: var(--green); }
-
-.footer {
-    text-align: center;
-    color: #97a39a;
-    font-size: 10px;
-    padding: 15px 0 5px;
+@media(max-width:1250px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(13,34,20,.45);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 300;
+@media(max-width:1000px){
+ .sidebar{width:min(300px,86vw);transform:translateX(-100%);visibility:hidden;transition:transform .3s var(--ease),visibility 0s linear .3s}
+ .sidebar.open{transform:translateX(0);visibility:visible;transition:transform .3s var(--ease),visibility 0s}
+ .sidebar-toggle{left:14px;top:14px}
+ body.drawer-open .sidebar-toggle{left:calc(min(300px,86vw) - (var(--toggle-size) / 2))}
+ .main{margin-left:0;padding:62px 16px 22px}
+ .topbar{position:static;margin:0 0 20px}
+ .date{display:none}
 }
-
-.modal-overlay.show { display: flex; }
-
-.modal {
-    width: 100%;
-    max-width: 520px;
-    background: white;
-    border-radius: 17px;
-    box-shadow: 0 20px 70px rgba(0,0,0,.18);
-    overflow: hidden;
-    animation: modalIn .2s ease;
+@media(max-width:640px){
+ .topbar{flex-wrap:wrap}
+ .page-title{flex:1;min-width:0}
+ .page-title h1{font-size:19px}
+ .breadcrumb{display:none}
+ .search{order:5;flex-basis:100%;max-width:none;margin:0}
+ .user-btn span:not(.avatar){display:none}
+ .user-btn{padding-right:8px}
+ .stats{gap:10px}
+ .stat{padding:14px;min-height:130px}
+ .stat-value{font-size:24px}
+ .page-heading{flex-direction:column}
+ .panel{padding:16px}
+ .filter-search{min-width:100%}
+ .filter-bar select{flex:1}
+ .dd-menu{position:fixed;left:16px;right:16px;top:auto;width:auto;margin-top:8px}
+ .confirm-actions{flex-direction:column-reverse}
+ .confirm-actions .btn{width:100%}
+ .detail-grid{grid-template-columns:1fr}
+ .detail-item.full{grid-column:auto}
 }
-
-@keyframes modalIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+@media(max-width:380px){
+ .stats{grid-template-columns:minmax(0,1fr)}
 }
-
-.modal-header {
-    padding: 19px 22px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+@media(max-height:760px){
+ .sidebar-brand{padding-top:14px;padding-bottom:12px}
+ .nav-label{padding-top:12px;padding-bottom:6px}
+ .nav-link{padding-top:4px;padding-bottom:4px}
+ .nav-link i{width:30px;height:30px}
+ .sidebar-footer{padding-top:8px;padding-bottom:10px}
+ .profile-card{padding:7px 10px}
+ .acct-grid{margin-top:8px}
+ .acct-btn{padding:7px 4px 6px}
 }
-
-.modal-header h3 { font-size: 15px; font-weight: 800; }
-.modal-close { border: 0; background: none; color: #7d8b81; font-size: 19px; cursor: pointer; }
-
-.modal-body { padding: 22px; }
-.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
-.detail-item { min-width: 0; }
-.detail-item.full { grid-column: 1 / -1; }
-.detail-item label {
-    display: block;
-    color: #91a096;
-    font-size: 10px;
-    font-weight: 800;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-}
-.detail-item p { color: #34463a; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
-
-.modal-footer {
-    padding: 14px 22px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: flex-end;
-}
-
-.overlay-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.35);
-    z-index: 90;
-    display: none;
-}
-
-.overlay-bg.show { display: block; }
-
-@media(max-width:1200px) {
-    .stats-grid { grid-template-columns: repeat(2, 1fr); }
-    .top-date { display: none; }
-}
-
-@media(max-width:1000px) {
-    .sidebar { transform: translateX(-100%); }
-    .sidebar.open { transform: translateX(0); }
-    .main { margin-left: 0; }
-    .menu-btn { display: block; }
-    .page-content { padding: 24px 20px; }
-    .topbar { padding: 0 20px; }
-}
-
-@media(max-width:600px) {
-    .top-search { display: none; }
-    .topbar { height: 65px; }
-    .page-content { padding: 20px 13px; }
-    .page-heading { flex-direction: column; }
-    .page-heading h1 { font-size: 21px; }
-    .stats-grid { gap: 10px; }
-    .stat-card { padding: 14px; }
-    .stat-value { font-size: 21px; }
-    .filter-search { min-width: 100%; }
-    .filter-bar select { flex: 1; }
-    .detail-grid { grid-template-columns: 1fr; }
-    .detail-item.full { grid-column: auto; }
-    .pagination { gap: 10px; flex-wrap: wrap; }
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
 </head>
 
 <body>
 
-<div class="overlay-bg" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<!-- Single logout form. th:action adds the CSRF hidden field automatically. -->
+<form id="logoutForm" th:action="@{/logout}" method="post" hidden></form>
 
-<aside class="sidebar" id="sidebar">
-    <div class="brand">
-        <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Floating sidebar toggle -->
+<button class="sidebar-toggle" id="sidebarToggle" type="button"
+        aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true">
+    <i class="fa-solid fa-bars"></i>
+</button>
+
+<!-- =========================================================
+     SIDEBAR  (same markup as dashboard; only the active link differs)
+     ========================================================= -->
+<aside class="sidebar" id="sidebar" aria-label="Admin sidebar">
+
+    <a th:href="@{/admin/dashboard}" class="sidebar-brand" aria-label="AGRON dashboard">
+        <div class="brand-icon">
+            <i class="fa-solid fa-leaf"></i>
+        </div>
         <div>
             <div class="brand-name">AGRON</div>
-            <div class="brand-sub">SMART AGRICULTURE</div>
+            <span class="brand-tagline">Smart Agriculture</span>
         </div>
-    </div>
+    </a>
 
-    <div class="sidebar-scroll">
-        <div class="nav-heading">User Management</div>
-        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
-        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
-        <a th:href="@{/admin/blocked-users}" class="nav-link"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+    <nav class="sidebar-scroll" id="sidebarNav" aria-label="Main navigation">
 
-        <div class="nav-heading">Agriculture Management</div>
-        <a th:href="@{/admin/crop-information}" class="nav-link"><i class="fa-solid fa-seedling"></i> Crop Information</a>
-        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-book-open"></i> Agricultural Content</a>
-        <a th:href="@{/admin/disease-reports}" class="nav-link active"><i class="fa-solid fa-virus"></i> Disease Reports</a>
+        <div class="nav-section">
+            <div class="nav-label">Overview</div>
+            <a th:href="@{/admin/dashboard}" class="nav-link">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard Overview
+            </a>
+        </div>
 
-        <div class="nav-heading">Platform Management</div>
-        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
-        <a th:href="@{/admin/marketplace}" class="nav-link"><i class="fa-solid fa-store"></i> Marketplace</a>
-        <a th:href="@{/admin/government-schemes}" class="nav-link"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
+        <div class="nav-section">
+            <div class="nav-label">User Management</div>
+            <a th:href="@{/admin/all-users}" class="nav-link">
+                <i class="fa-solid fa-users"></i> All Users
+            </a>
+            <a th:href="@{/admin/farmers}" class="nav-link">
+                <i class="fa-solid fa-tractor"></i> Manage Farmers
+            </a>
+            <a th:href="@{/admin/general-users}" class="nav-link">
+                <i class="fa-solid fa-user"></i> General Users
+            </a>
+            <a th:href="@{/admin/administrators}" class="nav-link">
+                <i class="fa-solid fa-user-shield"></i> Administrators
+            </a>
+            <a th:href="@{/admin/user-verification}" class="nav-link">
+                <i class="fa-solid fa-user-check"></i> User Verification
+            </a>
+            <a th:href="@{/admin/blocked-users}" class="nav-link">
+                <i class="fa-solid fa-user-slash"></i> Blocked / Suspended Users
+            </a>
+        </div>
 
-        <div class="nav-heading">Analytics &amp; Reports</div>
-        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-chart-line"></i> AI Usage</a>
-        <a th:href="@{/admin/reports}" class="nav-link"><i class="fa-solid fa-file-lines"></i> Platform Reports</a>
+        <div class="nav-section">
+            <div class="nav-label">Agriculture Management</div>
+            <a th:href="@{/admin/disease-reports}" class="nav-link active" aria-current="page">
+                <i class="fa-solid fa-bug"></i> Crop Disease Reports
+            </a>
+            <a th:href="@{/admin/soil-reports}" class="nav-link">
+                <i class="fa-solid fa-mountain"></i> Soil Health Reports
+            </a>
+            <a th:href="@{/admin/weather}" class="nav-link">
+                <i class="fa-solid fa-cloud-sun-rain"></i> Weather Monitoring
+            </a>
+            <a th:href="@{/admin/mandi-prices}" class="nav-link">
+                <i class="fa-solid fa-indian-rupee-sign"></i> Mandi Prices
+            </a>
+            <a th:href="@{/admin/crop-info}" class="nav-link">
+                <i class="fa-solid fa-leaf"></i> Crop Information
+            </a>
+        </div>
 
-        <div class="nav-heading">System Management</div>
-        <a th:href="@{/admin/system-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> System Settings</a>
-    </div>
+        <div class="nav-section">
+            <div class="nav-label">Platform Management</div>
+            <a th:href="@{/admin/marketplace}" class="nav-link">
+                <i class="fa-solid fa-store"></i> Marketplace Management
+            </a>
+            <a th:href="@{/admin/schemes}" class="nav-link">
+                <i class="fa-solid fa-landmark"></i> Government Schemes
+            </a>
+            <a th:href="@{/admin/content}" class="nav-link">
+                <i class="fa-solid fa-newspaper"></i> Manage Agricultural Content
+            </a>
+            <a th:href="@{/admin/announcements}" class="nav-link">
+                <i class="fa-solid fa-bullhorn"></i> Announcements
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">Analytics &amp; Reports</div>
+            <a th:href="@{/admin/platform-analytics}" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i> Platform Analytics
+            </a>
+            <a th:href="@{/admin/user-growth}" class="nav-link">
+                <i class="fa-solid fa-arrow-trend-up"></i> User Growth
+            </a>
+            <a th:href="@{/admin/farmer-activity}" class="nav-link">
+                <i class="fa-solid fa-chart-column"></i> Farmer Activity
+            </a>
+            <a th:href="@{/admin/ai-usage}" class="nav-link">
+                <i class="fa-solid fa-robot"></i> AI Usage Statistics
+            </a>
+            <a th:href="@{/admin/system-reports}" class="nav-link">
+                <i class="fa-solid fa-file-invoice"></i> System Reports
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">System Management</div>
+            <a th:href="@{/admin/activity-logs}" class="nav-link">
+                <i class="fa-solid fa-clock-rotate-left"></i> Activity Logs
+            </a>
+            <a th:href="@{/admin/feedback}" class="nav-link">
+                <i class="fa-solid fa-comment-dots"></i> Feedback
+            </a>
+            <a th:href="@{/admin/support}" class="nav-link">
+                <i class="fa-solid fa-headset"></i> Support &amp; Complaints
+            </a>
+            <a th:href="@{/admin/settings}" class="nav-link">
+                <i class="fa-solid fa-gears"></i> System Settings
+            </a>
+        </div>
+
+        <p class="nav-empty" id="navEmpty">No matching menu items.</p>
+
+    </nav>
 
     <div class="sidebar-footer">
-        <div class="admin-mini">
-            <div class="avatar">
-                <span th:text="${adminName != null and !#strings.isEmpty(adminName) ? #strings.substring(adminName,0,1).toUpperCase() : 'A'}">A</span>
+
+        <div class="profile-card">
+            <div class="avatar"
+                 th:text="${#strings.isEmpty(adminName)} ? 'A' : ${#strings.toUpperCase(#strings.substring(adminName, 0, 1))}">
+                A
             </div>
-            <div>
-                <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
-                <small>System Administrator</small>
+            <div class="sidebar-user-text">
+                <strong th:text="${adminName ?: 'Administrator'}">Administrator</strong>
+                <small th:text="${adminRole ?: 'Super Admin'}">Super Admin</small>
             </div>
         </div>
-        <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> Admin Profile</a>
-        <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-sliders"></i> Account Settings</a>
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" style="width:100%;border:0;background:transparent;text-align:left;padding:9px 10px;color:#69776e;font-size:12px;cursor:pointer;border-radius:8px;">
-                <i class="fa-solid fa-right-from-bracket" style="width:21px;"></i> Logout
+
+        <div class="acct-grid">
+
+            <a th:href="@{/admin/admin-profile}" class="acct-btn"
+               title="Admin Profile" aria-label="Admin Profile">
+                <i class="fa-solid fa-id-badge"></i>
+                <span>Profile</span>
+            </a>
+
+            <a th:href="@{/admin/account-settings}" class="acct-btn"
+               title="Account Settings" aria-label="Account Settings">
+                <i class="fa-solid fa-user-gear"></i>
+                <span>Settings</span>
+            </a>
+
+            <button type="button" class="acct-btn nav-logout" data-logout
+                    title="Logout" aria-label="Logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
             </button>
-        </form>
+
+        </div>
+
     </div>
+
 </aside>
 
+<!-- =========================================================
+     MAIN CONTENT
+     ========================================================= -->
 <main class="main">
-    <header class="topbar">
-        <div class="top-left">
-            <button class="menu-btn" onclick="toggleSidebar()" aria-label="Toggle navigation">
-                <i class="fa-solid fa-bars"></i>
-            </button>
-            <div>
-                <div class="top-title">Disease Reports</div>
-                <div class="top-subtitle">AI disease detection monitoring and report management</div>
-            </div>
+
+    <!-- TOPBAR (same as dashboard; search filters the sidebar menu) -->
+    <header class="topbar card">
+
+        <div class="page-title">
+            <h1>Crop Disease Reports</h1>
+            <div class="breadcrumb">Admin / Agriculture Management / Crop Disease Reports</div>
         </div>
 
-        <div class="top-right">
-            <div class="top-search">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="globalSearch" placeholder="Search reports...">
-            </div>
-            <div class="top-date" id="currentDate"></div>
-            <button class="icon-btn" title="Notifications" onclick="showNotification()">
+        <div class="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="search" type="search" placeholder="Search any menu item..." aria-label="Search menu items">
+        </div>
+
+        <span class="date" id="date"></span>
+
+        <!-- NOTIFICATIONS -->
+        <div class="dd">
+            <button class="icon-btn dd-toggle" type="button" aria-label="Notifications"
+                    aria-haspopup="true" aria-expanded="false">
                 <i class="fa-regular fa-bell"></i>
             </button>
+
+            <div class="dd-menu">
+                <h4>Notifications</h4>
+                <a th:href="@{/admin/user-verification}">
+                    <i class="fa-solid fa-user-plus"></i> New user verification
+                </a>
+                <a th:href="@{/admin/disease-reports}">
+                    <i class="fa-solid fa-bug"></i> New disease report
+                </a>
+                <a th:href="@{/admin/marketplace}">
+                    <i class="fa-solid fa-store"></i> Marketplace listing update
+                </a>
+            </div>
         </div>
+
+        <!-- ADMIN PROFILE DROPDOWN -->
+        <div class="dd">
+            <button class="user-btn dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                <span class="avatar"
+                      th:text="${#strings.isEmpty(adminName)} ? 'A' : ${#strings.toUpperCase(#strings.substring(adminName, 0, 1))}">A</span>
+                <span th:text="${adminName ?: 'Administrator'}">Administrator</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+
+            <div class="dd-menu">
+                <h4>Account</h4>
+                <a th:href="@{/admin/admin-profile}">Admin Profile</a>
+                <a th:href="@{/admin/account-settings}">Account Settings</a>
+                <button type="button" data-logout>Logout</button>
+            </div>
+        </div>
+
     </header>
 
-    <div class="page-content">
-        <div class="breadcrumb">Admin Dashboard / Agriculture Management / <span>Disease Reports</span></div>
+    <!-- PAGE CONTENT -->
+    <div class="page-heading">
+        <div>
+            <h2>Disease Reports</h2>
+            <p>Monitor AI-powered crop disease detection reports submitted by farmers.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="exportBtn">
+            <i class="fa-solid fa-download"></i> Export CSV
+        </button>
+    </div>
 
-        <div class="page-heading">
-            <div>
-                <h1>Disease Reports</h1>
-                <p>Monitor AI-powered crop disease detection reports submitted by farmers.</p>
+    <section class="stats">
+        <article class="card stat emerald">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fa-solid fa-file-medical"></i></div>
             </div>
-            <button class="btn btn-light" onclick="exportReports()">
-                <i class="fa-solid fa-download"></i> Export CSV
+            <div class="stat-value"
+                 th:text="${totalReports != null ? totalReports : (reports != null ? #lists.size(reports) : 0)}">0</div>
+            <div class="stat-label">Total Disease Reports</div>
+        </article>
+
+        <article class="card stat amber">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+            </div>
+            <div class="stat-value" th:text="${pendingReports != null ? pendingReports : 0}">0</div>
+            <div class="stat-label">Pending Review</div>
+        </article>
+
+        <article class="card stat rose">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+            <div class="stat-value" th:text="${highSeverityReports != null ? highSeverityReports : 0}">0</div>
+            <div class="stat-label">High Severity Cases</div>
+        </article>
+
+        <article class="card stat blue">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+            </div>
+            <div class="stat-value" th:text="${reviewedReports != null ? reviewedReports : 0}">0</div>
+            <div class="stat-label">Reviewed Reports</div>
+        </article>
+    </section>
+
+    <section class="card panel">
+        <div class="panel-head">
+            <h3><i class="fa-solid fa-microscope"></i> Crop Disease Detection Reports</h3>
+            <span th:text="${reports != null ? #lists.size(reports) + ' records' : '0 records'}">0 records</span>
+        </div>
+
+        <div class="filter-bar">
+            <div class="filter-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="reportSearch" placeholder="Search farmer, crop, disease or report ID..."
+                       aria-label="Search reports">
+            </div>
+
+            <select id="statusFilter" aria-label="Filter by status">
+                <option value="">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="reviewed">Reviewed</option>
+                <option value="critical">Critical</option>
+                <option value="resolved">Resolved</option>
+            </select>
+
+            <select id="severityFilter" aria-label="Filter by severity">
+                <option value="">All Severity</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </select>
+
+            <select id="cropFilter" aria-label="Filter by crop">
+                <option value="">All Crops</option>
+                <option th:each="crop : ${cropTypes}" th:value="${crop}" th:text="${crop}">Crop</option>
+            </select>
+
+            <button type="button" class="btn btn-secondary" id="resetBtn">
+                <i class="fa-solid fa-rotate-left"></i> Reset
             </button>
         </div>
 
-        <section class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-top">
-                    <div class="stat-icon green"><i class="fa-solid fa-file-medical"></i></div>
-                    <i class="fa-solid fa-chart-line" style="color:#8bb99a;font-size:13px;"></i>
-                </div>
-                <div class="stat-label">Total Disease Reports</div>
-                <div class="stat-value" th:text="${totalReports != null ? totalReports : (reports != null ? #lists.size(reports) : 0)}">0</div>
-                <div class="stat-note">All submitted detection reports</div>
-            </div>
+        <div class="table-wrap">
+            <table id="reportsTable">
+                <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>Farmer</th>
+                    <th>Crop</th>
+                    <th>Detected Disease</th>
+                    <th>Severity</th>
+                    <th>Location</th>
+                    <th>Submitted On</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
 
-            <div class="stat-card">
-                <div class="stat-top">
-                    <div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div>
-                    <i class="fa-solid fa-hourglass-half" style="color:#d8b477;font-size:13px;"></i>
-                </div>
-                <div class="stat-label">Pending Review</div>
-                <div class="stat-value" th:text="${pendingReports != null ? pendingReports : 0}">0</div>
-                <div class="stat-note">Reports awaiting expert review</div>
-            </div>
+                <tbody>
+                <tr th:each="report : ${reports}"
+                    class="report-row"
+                    th:attr="data-status=${report.status != null ? #strings.toLowerCase(report.status) : ''},
+                             data-severity=${report.severity != null ? #strings.toLowerCase(report.severity) : ''},
+                             data-crop=${report.cropName != null ? report.cropName : ''}">
 
-            <div class="stat-card">
-                <div class="stat-top">
-                    <div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
-                    <i class="fa-solid fa-arrow-trend-up" style="color:#d68c8c;font-size:13px;"></i>
-                </div>
-                <div class="stat-label">High Severity Cases</div>
-                <div class="stat-value" th:text="${highSeverityReports != null ? highSeverityReports : 0}">0</div>
-                <div class="stat-note">Reports marked as high severity</div>
-            </div>
+                    <td>
+                        <span class="report-id" th:text="${report.id != null ? 'DR-' + report.id : 'N/A'}">DR-001</span>
+                    </td>
 
-            <div class="stat-card">
-                <div class="stat-top">
-                    <div class="stat-icon blue"><i class="fa-solid fa-circle-check"></i></div>
-                    <i class="fa-solid fa-check-double" style="color:#83a9ce;font-size:13px;"></i>
-                </div>
-                <div class="stat-label">Reviewed Reports</div>
-                <div class="stat-value" th:text="${reviewedReports != null ? reviewedReports : 0}">0</div>
-                <div class="stat-note">Reports reviewed by experts</div>
-            </div>
-        </section>
+                    <td>
+                        <strong th:text="${report.farmerName != null ? report.farmerName : 'Unknown Farmer'}">Farmer Name</strong>
+                    </td>
 
-        <section class="panel">
-            <div class="panel-header">
-                <div>
-                    <h3><i class="fa-solid fa-microscope" style="color:var(--green);margin-right:7px;"></i> Crop Disease Detection Reports</h3>
-                    <p>Review submitted crop disease detection records and their current status.</p>
-                </div>
-                <span style="font-size:10px;color:var(--muted);" th:text="${reports != null ? #lists.size(reports) + ' records' : '0 records'}">0 records</span>
-            </div>
+                    <td>
+                        <div class="crop-info">
+                            <div class="crop-icon"><i class="fa-solid fa-seedling"></i></div>
+                            <div>
+                                <strong th:text="${report.cropName != null ? report.cropName : 'Unknown Crop'}">Tomato</strong>
+                                <small th:text="${report.cropVariety != null ? report.cropVariety : 'Crop'}">Crop variety</small>
+                            </div>
+                        </div>
+                    </td>
 
-            <div class="filter-bar">
-                <div class="filter-search">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="reportSearch" placeholder="Search farmer, crop, disease or report ID...">
-                </div>
+                    <td>
+                        <span class="disease-name" th:text="${report.diseaseName != null ? report.diseaseName : 'Not identified'}">Disease Name</span>
+                    </td>
 
-                <select id="statusFilter">
-                    <option value="">All Statuses</option>
-                    <option value="pending">Pending</option>
-                    <option value="reviewed">Reviewed</option>
-                    <option value="critical">Critical</option>
-                    <option value="resolved">Resolved</option>
-                </select>
+                    <td>
+                        <span class="severity"
+                              th:classappend="${report.severity != null ? #strings.toLowerCase(report.severity) : 'low'}"
+                              th:text="${report.severity != null ? report.severity : 'N/A'}">High</span>
+                    </td>
 
-                <select id="severityFilter">
-                    <option value="">All Severity</option>
-                    <option value="high">High</option>
-                    <option value="medium">Medium</option>
-                    <option value="low">Low</option>
-                </select>
+                    <td th:text="${report.location != null ? report.location : 'Not provided'}">Location</td>
 
-                <select id="cropFilter">
-                    <option value="">All Crops</option>
-                    <option th:each="crop : ${cropTypes}" th:value="${crop}" th:text="${crop}">Crop</option>
-                </select>
+                    <td th:text="${report.submittedAt != null ? #temporals.format(report.submittedAt, 'dd MMM yyyy') : 'N/A'}">10 Dec 2026</td>
 
-                <button class="btn btn-light" onclick="resetFilters()">
-                    <i class="fa-solid fa-rotate-left"></i> Reset
-                </button>
-            </div>
+                    <td>
+                        <span class="status"
+                              th:classappend="${report.status != null ? #strings.toLowerCase(report.status) : 'pending'}"
+                              th:text="${report.status != null ? report.status : 'Pending'}">Pending</span>
+                    </td>
 
-            <div class="table-wrap">
-                <table id="reportsTable">
-                    <thead>
-                        <tr>
-                            <th>Report ID</th>
-                            <th>Farmer</th>
-                            <th>Crop</th>
-                            <th>Detected Disease</th>
-                            <th>Severity</th>
-                            <th>Location</th>
-                            <th>Submitted On</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
+                    <td>
+                        <button type="button" class="action-btn" title="View report" aria-label="View report"
+                                th:attr="data-id=${report.id}" data-view>
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
 
-                    <tbody>
-                        <tr th:each="report : ${reports}"
-                            class="report-row"
-                            th:attr="data-status=${report.status != null ? #strings.toLowerCase(report.status) : ''},
-                                     data-severity=${report.severity != null ? #strings.toLowerCase(report.severity) : ''},
-                                     data-crop=${report.cropName != null ? report.cropName : ''}">
+                <tr th:if="${reports == null or #lists.isEmpty(reports)}">
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-file-circle-check"></i>
+                            <strong>No disease reports found</strong>
+                            <p>Disease detection reports submitted by farmers will appear here.</p>
+                        </div>
+                    </td>
+                </tr>
 
-                            <td>
-                                <span class="report-id" th:text="${report.id != null ? 'DR-' + report.id : 'N/A'}">DR-001</span>
-                            </td>
+                <tr id="noResults" style="display:none;">
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <strong>No matching reports</strong>
+                            <p>Try changing your search text or filters.</p>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
 
-                            <td>
-                                <strong style="color:#34463a;" th:text="${report.farmerName != null ? report.farmerName : 'Unknown Farmer'}">Farmer Name</strong>
-                            </td>
+        <div class="pagination">
+            <span id="resultCount">Showing reports</span>
+            <div class="pagination-actions" id="pager"></div>
+        </div>
+    </section>
 
-                            <td>
-                                <div class="crop-info">
-                                    <div class="crop-icon"><i class="fa-solid fa-seedling"></i></div>
-                                    <div>
-                                        <strong th:text="${report.cropName != null ? report.cropName : 'Unknown Crop'}">Tomato</strong>
-                                        <small th:text="${report.cropVariety != null ? report.cropVariety : 'Crop'}">Crop variety</small>
-                                    </div>
-                                </div>
-                            </td>
-
-                            <td>
-                                <span class="disease-name" th:text="${report.diseaseName != null ? report.diseaseName : 'Not identified'}">Disease Name</span>
-                            </td>
-
-                            <td>
-                                <span class="severity"
-                                      th:classappend="${report.severity != null ? #strings.toLowerCase(report.severity) : 'low'}"
-                                      th:text="${report.severity != null ? report.severity : 'N/A'}">High</span>
-                            </td>
-
-                            <td>
-                                <span class="location-text" th:text="${report.location != null ? report.location : 'Not provided'}">Location</span>
-                            </td>
-
-                            <td th:text="${report.submittedAt != null ? #temporals.format(report.submittedAt, 'dd MMM yyyy') : 'N/A'}">10 Dec 2026</td>
-
-                            <td>
-                                <span class="status"
-                                      th:classappend="${report.status != null ? #strings.toLowerCase(report.status) : 'pending'}"
-                                      th:text="${report.status != null ? report.status : 'Pending'}">Pending</span>
-                            </td>
-
-                            <td>
-                                <button type="button" class="action-btn"
-                                        title="View report"
-                                        th:attr="data-id=${report.id}"
-                                        onclick="viewReport(this)">
-                                    <i class="fa-regular fa-eye"></i>
-                                </button>
-                            </td>
-                        </tr>
-
-                        <tr th:if="${reports == null or #lists.isEmpty(reports)}">
-                            <td colspan="9">
-                                <div class="empty-state">
-                                    <i class="fa-solid fa-file-circle-check"></i>
-                                    <strong>No disease reports found</strong>
-                                    <p>Disease detection reports submitted by farmers will appear here.</p>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <tr id="noResults" style="display:none;">
-                            <td colspan="9">
-                                <div class="empty-state">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                    <strong>No matching reports</strong>
-                                    <p>Try changing your search text or filters.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="pagination">
-                <span id="resultCount">Showing reports</span>
-                <div class="pagination-actions">
-                    <button type="button" title="Previous"><i class="fa-solid fa-chevron-left"></i></button>
-                    <button type="button" class="current">1</button>
-                    <button type="button" title="Next"><i class="fa-solid fa-chevron-right"></i></button>
-                </div>
-            </div>
-        </section>
-
-        <div class="footer">© 2026 AGRON · Smart Agriculture · Admin Console</div>
-    </div>
+    <footer class="footer">
+        &copy; 2026 AGRON · Smart Agriculture · Admin Console
+    </footer>
 </main>
 
-<!-- Report Details Modal -->
-<div class="modal-overlay" id="reportModal" onclick="closeModalOutside(event)">
-    <div class="modal">
-        <div class="modal-header">
-            <h3><i class="fa-solid fa-file-medical" style="color:var(--green);margin-right:8px;"></i> Disease Report Details</h3>
-            <button class="modal-close" onclick="closeReportModal()" aria-label="Close">&times;</button>
-        </div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
-        <div class="modal-body">
-            <div class="detail-grid">
-                <div class="detail-item">
-                    <label>Report ID</label>
-                    <p id="modalId">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Farmer</label>
-                    <p id="modalFarmer">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Crop</label>
-                    <p id="modalCrop">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Crop Variety</label>
-                    <p id="modalVariety">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Detected Disease</label>
-                    <p id="modalDisease">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Severity</label>
-                    <p id="modalSeverity">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Location</label>
-                    <p id="modalLocation">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Submitted On</label>
-                    <p id="modalDate">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Status</label>
-                    <p id="modalStatus">-</p>
-                </div>
-                <div class="detail-item full">
-                    <label>AI Detection / Expert Notes</label>
-                    <p id="modalNotes">No additional notes available.</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal-footer">
-            <button class="btn btn-light" onclick="closeReportModal()">Close</button>
+<!-- Confirmation dialog (logout) -->
+<dialog class="confirm-dialog" id="confirmDialog"
+        aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="confirm-box">
+        <h3 id="confirmTitle">Are you sure?</h3>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-secondary" id="confirmCancel">Cancel</button>
+            <button type="button" class="btn btn-primary" id="confirmOk">Confirm</button>
         </div>
     </div>
-</div>
+</dialog>
+
+<!-- Report details dialog -->
+<dialog class="confirm-dialog wide" id="reportDialog" aria-labelledby="reportTitle">
+    <div class="confirm-box">
+        <h3 id="reportTitle">Disease Report Details</h3>
+        <div class="detail-grid">
+            <div class="detail-item"><label>Report ID</label><p id="mId">-</p></div>
+            <div class="detail-item"><label>Farmer</label><p id="mFarmer">-</p></div>
+            <div class="detail-item"><label>Crop</label><p id="mCrop">-</p></div>
+            <div class="detail-item"><label>Crop Variety</label><p id="mVariety">-</p></div>
+            <div class="detail-item"><label>Detected Disease</label><p id="mDisease">-</p></div>
+            <div class="detail-item"><label>Severity</label><p id="mSeverity">-</p></div>
+            <div class="detail-item"><label>Location</label><p id="mLocation">-</p></div>
+            <div class="detail-item"><label>Submitted On</label><p id="mDate">-</p></div>
+            <div class="detail-item"><label>Status</label><p id="mStatus">-</p></div>
+            <div class="detail-item full"><label>AI Detection / Expert Notes</label><p id="mNotes">No additional notes available.</p></div>
+        </div>
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-secondary" id="reportClose">Close</button>
+        </div>
+    </div>
+</dialog>
 
 <script>
-const reportSearch = document.getElementById('reportSearch');
-const globalSearch = document.getElementById('globalSearch');
-const statusFilter = document.getElementById('statusFilter');
-const severityFilter = document.getElementById('severityFilter');
-const cropFilter = document.getElementById('cropFilter');
+(function () {
+'use strict';
 
-function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('open');
-    document.getElementById('sidebarOverlay').classList.toggle('show');
+/* ==========================================
+   TOAST
+========================================== */
+function agToast(message, type) {
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    if (type === 'error') { toast.style.borderLeftColor = 'var(--danger)'; }
+    toast.textContent = message;
+    document.getElementById('toasts').appendChild(toast);
+
+    setTimeout(function () {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity .3s';
+        setTimeout(function () { toast.remove(); }, 300);
+    }, 3000);
 }
 
-function showNotification() {
-    alert('You are viewing the latest disease report records.');
+/* ==========================================
+   SIDEBAR: toggle
+   Mobile / tablet (<=1000px): slide-in drawer with overlay
+   Desktop: collapse / expand
+========================================== */
+var MOBILE_MAX = 1000;
+var sidebar = document.getElementById('sidebar');
+var overlay = document.getElementById('sidebarOverlay');
+var toggleBtn = document.getElementById('sidebarToggle');
+var body = document.body;
+
+function isMobile() { return window.innerWidth <= MOBILE_MAX; }
+
+function setDrawer(open) {
+    sidebar.classList.toggle('open', open);
+    overlay.classList.toggle('show', open);
+    body.classList.toggle('no-scroll', open);
+    body.classList.toggle('drawer-open', open);
+    toggleBtn.setAttribute('aria-expanded', String(open));
 }
 
-function getVisibleRows() {
-    return Array.from(document.querySelectorAll('.report-row'));
-}
-
-function filterReports() {
-    const search = reportSearch.value.trim().toLowerCase();
-    const status = statusFilter.value.toLowerCase();
-    const severity = severityFilter.value.toLowerCase();
-    const crop = cropFilter.value.toLowerCase();
-
-    let visible = 0;
-
-    getVisibleRows().forEach(row => {
-        const text = row.innerText.toLowerCase();
-        const rowStatus = (row.dataset.status || '').toLowerCase();
-        const rowSeverity = (row.dataset.severity || '').toLowerCase();
-        const rowCrop = (row.dataset.crop || '').toLowerCase();
-
-        const matches =
-            text.includes(search) &&
-            (!status || rowStatus === status) &&
-            (!severity || rowSeverity === severity) &&
-            (!crop || rowCrop === crop);
-
-        row.style.display = matches ? '' : 'none';
-        if (matches) visible++;
-    });
-
-    document.getElementById('noResults').style.display =
-        visible === 0 && getVisibleRows().length > 0 ? '' : 'none';
-
-    document.getElementById('resultCount').textContent =
-        `Showing ${visible} of ${getVisibleRows().length} reports`;
-}
-
-reportSearch.addEventListener('input', filterReports);
-globalSearch.addEventListener('input', () => {
-    reportSearch.value = globalSearch.value;
-    filterReports();
+toggleBtn.addEventListener('click', function () {
+    if (isMobile()) {
+        setDrawer(!sidebar.classList.contains('open'));
+    } else {
+        var hidden = body.classList.toggle('sidebar-hidden');
+        toggleBtn.setAttribute('aria-expanded', String(!hidden));
+    }
 });
 
-statusFilter.addEventListener('change', filterReports);
-severityFilter.addEventListener('change', filterReports);
-cropFilter.addEventListener('change', filterReports);
+overlay.addEventListener('click', function () { setDrawer(false); });
 
-function resetFilters() {
-    reportSearch.value = '';
-    globalSearch.value = '';
-    statusFilter.value = '';
-    severityFilter.value = '';
-    cropFilter.value = '';
-    filterReports();
-}
-
-function viewReport(button) {
-    const id = button.dataset.id;
-    const row = button.closest('tr');
-    const cells = row.querySelectorAll('td');
-
-    document.getElementById('modalId').textContent = cells[0].innerText.trim();
-    document.getElementById('modalFarmer').textContent = cells[1].innerText.trim();
-    document.getElementById('modalCrop').textContent = cells[2].querySelector('strong')?.textContent || '-';
-    document.getElementById('modalVariety').textContent = cells[2].querySelector('small')?.textContent || '-';
-    document.getElementById('modalDisease').textContent = cells[3].innerText.trim();
-    document.getElementById('modalSeverity').textContent = cells[4].innerText.trim();
-    document.getElementById('modalLocation').textContent = cells[5].innerText.trim();
-    document.getElementById('modalDate').textContent = cells[6].innerText.trim();
-    document.getElementById('modalStatus').textContent = cells[7].innerText.trim();
-    document.getElementById('modalNotes').textContent = 'Additional report notes are not displayed in this list.';
-
-    document.getElementById('reportModal').classList.add('show');
-
-    // Optional backend detail endpoint:
-    // GET /admin/disease-reports/{id}/data
-    if (id) {
-        fetch(`/admin/disease-reports/${encodeURIComponent(id)}/data`, {
-            headers: { 'Accept': 'application/json' }
-        })
-        .then(response => {
-            if (!response.ok) throw new Error('Details endpoint unavailable');
-            return response.json();
-        })
-        .then(data => {
-            document.getElementById('modalNotes').textContent =
-                data.notes || data.description || 'No additional notes available.';
-        })
-        .catch(() => {
-            // The report summary remains visible if the optional endpoint is unavailable.
-        });
+function syncToggleState() {
+    if (isMobile()) {
+        toggleBtn.setAttribute('aria-expanded', String(sidebar.classList.contains('open')));
+    } else {
+        if (sidebar.classList.contains('open')) { setDrawer(false); }
+        toggleBtn.setAttribute('aria-expanded', String(!body.classList.contains('sidebar-hidden')));
     }
 }
+syncToggleState();
+window.addEventListener('resize', syncToggleState);
 
-function closeReportModal() {
-    document.getElementById('reportModal').classList.remove('show');
+var allNavLinks = Array.prototype.slice.call(sidebar.querySelectorAll('a.nav-link, a.acct-btn'));
+
+allNavLinks.forEach(function (link) {
+    link.addEventListener('click', function () { if (isMobile()) { setDrawer(false); } });
+});
+
+/* ==========================================
+   SIDEBAR: highlight the link for the current URL
+========================================== */
+var currentPath = window.location.pathname.replace(/\/+$/, '');
+
+allNavLinks.forEach(function (link) {
+    var linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '');
+    if (linkPath === currentPath) {
+        allNavLinks.forEach(function (item) {
+            item.classList.remove('active');
+            item.removeAttribute('aria-current');
+        });
+        link.classList.add('active');
+        link.setAttribute('aria-current', 'page');
+    }
+});
+
+/* ==========================================
+   SIDEBAR: menu search
+========================================== */
+var search = document.getElementById('search');
+var navRoot = document.getElementById('sidebarNav');
+var navEmpty = document.getElementById('navEmpty');
+var sections = Array.prototype.slice.call(navRoot.querySelectorAll('.nav-section'));
+
+search.addEventListener('input', function () {
+    var query = search.value.trim().toLowerCase();
+    var totalMatches = 0;
+
+    sections.forEach(function (section) {
+        var any = false;
+        section.querySelectorAll('.nav-link').forEach(function (link) {
+            var match = !query || link.textContent.toLowerCase().indexOf(query) !== -1;
+            link.style.display = match ? '' : 'none';
+            if (match) { any = true; totalMatches++; }
+        });
+        section.style.display = any ? '' : 'none';
+    });
+
+    navEmpty.style.display = (query && totalMatches === 0) ? 'block' : 'none';
+
+    if (query && !isMobile() && body.classList.contains('sidebar-hidden')) {
+        body.classList.remove('sidebar-hidden');
+        toggleBtn.setAttribute('aria-expanded', 'true');
+    }
+});
+
+search.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter') { return; }
+    var query = search.value.trim().toLowerCase();
+    if (!query) { return; }
+
+    var match = Array.prototype.slice.call(navRoot.querySelectorAll('.nav-link')).find(function (link) {
+        return link.style.display !== 'none' && link.textContent.toLowerCase().indexOf(query) !== -1;
+    });
+
+    if (match) { window.location.href = match.href; }
+    else { agToast('No matching menu item found.', 'error'); }
+});
+
+/* ==========================================
+   DROPDOWNS + ESC
+========================================== */
+var reportDialog = document.getElementById('reportDialog');
+
+function closeDropdowns() {
+    document.querySelectorAll('.dd').forEach(function (dd) {
+        dd.classList.remove('open');
+        var t = dd.querySelector('.dd-toggle');
+        if (t) { t.setAttribute('aria-expanded', 'false'); }
+    });
 }
 
-function closeModalOutside(event) {
-    if (event.target.id === 'reportModal') closeReportModal();
+document.querySelectorAll('.dd-toggle').forEach(function (button) {
+    button.addEventListener('click', function (event) {
+        event.stopPropagation();
+        var dd = button.closest('.dd');
+        var wasOpen = dd.classList.contains('open');
+        closeDropdowns();
+        dd.classList.toggle('open', !wasOpen);
+        button.setAttribute('aria-expanded', String(!wasOpen));
+    });
+});
+
+document.addEventListener('click', function (event) {
+    if (!event.target.closest('.dd')) { closeDropdowns(); }
+});
+
+document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+        setDrawer(false);
+        closeDropdowns();
+    }
+});
+
+/* ==========================================
+   DATE
+========================================== */
+document.getElementById('date').textContent =
+    new Date().toLocaleDateString('en-IN', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+    });
+
+/* ==========================================
+   LOGOUT (sidebar button + profile dropdown) with confirmation
+========================================== */
+var dialog = document.getElementById('confirmDialog');
+var pendingAction = null;
+
+function confirmAction(options, onConfirm) {
+    if (typeof dialog.showModal !== 'function') {
+        if (window.confirm(options.message)) { onConfirm(); }
+        return;
+    }
+    document.getElementById('confirmTitle').textContent = options.title;
+    document.getElementById('confirmMessage').textContent = options.message;
+    document.getElementById('confirmOk').textContent = options.confirmLabel;
+    pendingAction = onConfirm;
+    dialog.showModal();
 }
 
-function exportReports() {
-    const rows = getVisibleRows().filter(row => row.style.display !== 'none');
+document.getElementById('confirmCancel').addEventListener('click', function () {
+    pendingAction = null;
+    dialog.close();
+});
+document.getElementById('confirmOk').addEventListener('click', function () {
+    var action = pendingAction;
+    pendingAction = null;
+    dialog.close();
+    if (action) { action(); }
+});
+dialog.addEventListener('click', function (e) {
+    if (e.target === dialog) { pendingAction = null; dialog.close(); }
+});
 
-    if (!rows.length) {
-        alert('No reports available to export.');
+function submitLogout() {
+    var logoutForm = document.getElementById('logoutForm');
+    var csrfInput = logoutForm.querySelector('input[type="hidden"]');
+
+    if (!csrfInput || !csrfInput.value) {
+        agToast('Security token missing. Refresh the page and try again.', 'error');
         return;
     }
 
-    const headers = ['Report ID', 'Farmer', 'Crop', 'Disease', 'Severity', 'Location', 'Submitted On', 'Status'];
-    const csvRows = [headers];
+    var sidebarLogout = document.querySelector('.nav-logout');
+    sidebarLogout.disabled = true;
+    sidebarLogout.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Wait...</span>';
+    logoutForm.submit();
+}
 
-    rows.forEach(row => {
-        const cells = row.querySelectorAll('td');
-        csvRows.push([
-            cells[0].innerText.trim(),
-            cells[1].innerText.trim(),
-            cells[2].innerText.trim().replace(/\s+/g, ' '),
-            cells[3].innerText.trim(),
-            cells[4].innerText.trim(),
-            cells[5].innerText.trim(),
-            cells[6].innerText.trim(),
-            cells[7].innerText.trim()
-        ]);
+document.querySelectorAll('[data-logout]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        closeDropdowns();
+        confirmAction({
+            title: 'Sign out?',
+            message: 'You will be signed out of your AGRON administrator account and your current session will end.',
+            confirmLabel: 'Logout'
+        }, submitLogout);
+    });
+});
+
+/* ==========================================
+   DISEASE REPORTS: search, filters, pagination
+========================================== */
+var PAGE_SIZE = 10;
+var currentPage = 1;
+
+var reportSearch = document.getElementById('reportSearch');
+var statusFilter = document.getElementById('statusFilter');
+var severityFilter = document.getElementById('severityFilter');
+var cropFilter = document.getElementById('cropFilter');
+var noResults = document.getElementById('noResults');
+var resultCount = document.getElementById('resultCount');
+var pager = document.getElementById('pager');
+var rows = Array.prototype.slice.call(document.querySelectorAll('.report-row'));
+
+function getMatches() {
+    var q = reportSearch.value.trim().toLowerCase();
+    var status = statusFilter.value.toLowerCase();
+    var severity = severityFilter.value.toLowerCase();
+    var crop = cropFilter.value.toLowerCase();
+
+    return rows.filter(function (row) {
+        return row.textContent.toLowerCase().indexOf(q) !== -1 &&
+            (!status || (row.dataset.status || '').toLowerCase() === status) &&
+            (!severity || (row.dataset.severity || '').toLowerCase() === severity) &&
+            (!crop || (row.dataset.crop || '').toLowerCase() === crop);
+    });
+}
+
+function makePagerButton(label, page, opts) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = label;
+    if (opts && opts.title) { b.title = opts.title; b.setAttribute('aria-label', opts.title); }
+    if (opts && opts.disabled) { b.disabled = true; }
+    if (opts && opts.current) { b.classList.add('current'); b.setAttribute('aria-current', 'page'); }
+    b.addEventListener('click', function () { currentPage = page; render(); });
+    return b;
+}
+
+function render() {
+    var matches = getMatches();
+    var pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
+    if (currentPage > pages) { currentPage = pages; }
+
+    var start = (currentPage - 1) * PAGE_SIZE;
+    var visible = matches.slice(start, start + PAGE_SIZE);
+
+    rows.forEach(function (row) { row.style.display = visible.indexOf(row) !== -1 ? '' : 'none'; });
+    noResults.style.display = (rows.length > 0 && matches.length === 0) ? '' : 'none';
+
+    resultCount.textContent = matches.length === 0
+        ? 'Showing 0 of ' + rows.length + ' reports'
+        : 'Showing ' + (start + 1) + '–' + (start + visible.length) + ' of ' + matches.length +
+          (matches.length !== rows.length ? ' (filtered from ' + rows.length + ')' : '') + ' reports';
+
+    pager.innerHTML = '';
+    pager.appendChild(makePagerButton('<i class="fa-solid fa-chevron-left"></i>', currentPage - 1,
+        { title: 'Previous page', disabled: currentPage === 1 }));
+    for (var p = 1; p <= pages; p++) {
+        if (pages > 7 && p !== 1 && p !== pages && Math.abs(p - currentPage) > 1) { continue; }
+        pager.appendChild(makePagerButton(String(p), p, { current: p === currentPage }));
+    }
+    pager.appendChild(makePagerButton('<i class="fa-solid fa-chevron-right"></i>', currentPage + 1,
+        { title: 'Next page', disabled: currentPage === pages }));
+}
+
+function onFilterChange() { currentPage = 1; render(); }
+
+reportSearch.addEventListener('input', onFilterChange);
+statusFilter.addEventListener('change', onFilterChange);
+severityFilter.addEventListener('change', onFilterChange);
+cropFilter.addEventListener('change', onFilterChange);
+
+document.getElementById('resetBtn').addEventListener('click', function () {
+    reportSearch.value = '';
+    statusFilter.value = '';
+    severityFilter.value = '';
+    cropFilter.value = '';
+    onFilterChange();
+});
+
+/* ==========================================
+   DISEASE REPORTS: details dialog
+========================================== */
+function setText(id, value) { document.getElementById(id).textContent = value || '-'; }
+
+document.querySelectorAll('[data-view]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var id = button.dataset.id;
+        var cells = button.closest('tr').querySelectorAll('td');
+
+        setText('mId', cells[0].textContent.trim());
+        setText('mFarmer', cells[1].textContent.trim());
+        setText('mCrop', cells[2].querySelector('strong') && cells[2].querySelector('strong').textContent);
+        setText('mVariety', cells[2].querySelector('small') && cells[2].querySelector('small').textContent);
+        setText('mDisease', cells[3].textContent.trim());
+        setText('mSeverity', cells[4].textContent.trim());
+        setText('mLocation', cells[5].textContent.trim());
+        setText('mDate', cells[6].textContent.trim());
+        setText('mStatus', cells[7].textContent.trim());
+        setText('mNotes', 'Additional report notes are not displayed in this list.');
+
+        if (typeof reportDialog.showModal === 'function') { reportDialog.showModal(); }
+        else { reportDialog.setAttribute('open', ''); }
+
+        // Optional backend endpoint: GET /admin/disease-reports/{id}/data
+        if (id) {
+            fetch('/admin/disease-reports/' + encodeURIComponent(id) + '/data', {
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(function (res) {
+                if (!res.ok) { throw new Error('Details endpoint unavailable'); }
+                return res.json();
+            })
+            .then(function (data) {
+                setText('mNotes', data.notes || data.description || 'No additional notes available.');
+            })
+            .catch(function () { /* keep list summary visible */ });
+        }
+    });
+});
+
+document.getElementById('reportClose').addEventListener('click', function () { reportDialog.close(); });
+reportDialog.addEventListener('click', function (e) { if (e.target === reportDialog) { reportDialog.close(); } });
+
+/* ==========================================
+   DISEASE REPORTS: CSV export (all rows matching current filters)
+========================================== */
+document.getElementById('exportBtn').addEventListener('click', function () {
+    var matches = getMatches();
+
+    if (!matches.length) {
+        agToast('No reports available to export.', 'error');
+        return;
+    }
+
+    var csvRows = [['Report ID', 'Farmer', 'Crop', 'Disease', 'Severity', 'Location', 'Submitted On', 'Status']];
+
+    matches.forEach(function (row) {
+        var cells = row.querySelectorAll('td');
+        var out = [];
+        for (var i = 0; i < 8; i++) { out.push(cells[i].textContent.replace(/\s+/g, ' ').trim()); }
+        csvRows.push(out);
     });
 
-    const csv = csvRows.map(row =>
-        row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')
-    ).join('\n');
+    var csv = csvRows.map(function (r) {
+        return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\n');
 
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
     link.href = url;
     link.download = 'agron-disease-reports.csv';
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-}
-
-document.getElementById('currentDate').textContent =
-    new Date().toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-    });
-
-filterReports();
-
-document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeReportModal();
+    agToast('Exported ' + matches.length + ' report(s).');
 });
+
+render();
+
+})();
 </script>
 
 </body>

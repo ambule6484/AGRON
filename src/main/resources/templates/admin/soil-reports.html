@@ -1,0 +1,1338 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON | Soil Reports</title>
+
+    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
+    <meta name="_csrf_parameter" th:content="${_csrf != null ? _csrf.parameterName : '_csrf'}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --sidebar-w: 272px;
+            --bg: #f5f8f5;
+            --surface: #ffffff;
+            --primary: #166534;
+            --primary-dark: #14532d;
+            --green: #1f8a55;
+            --lime: #79ad36;
+            --text: #1d2b21;
+            --muted: #7b897e;
+            --border: #e5ece6;
+            --shadow: 0 5px 20px rgba(25,65,39,.055);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button, input, select, textarea { font: inherit; }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            height: 100vh;
+            position: fixed;
+            inset: 0 auto 0 0;
+            background: #fff;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            height: 82px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 25px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 21px;
+            background: linear-gradient(135deg,#14532d,#1f8a55,#79ad36);
+        }
+
+        .brand-name {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--primary-dark);
+        }
+
+        .brand-sub {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+
+        .side-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 14px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: #9aa69d;
+            letter-spacing: 1.2px;
+            padding: 15px 12px 8px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            border-radius: 10px;
+            color: #66756a;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 3px 0;
+            transition: .2s;
+        }
+
+        .nav-link i {
+            width: 19px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .nav-link:hover {
+            background: #f0f7f1;
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background: #eaf5ec;
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .sidebar-bottom {
+            padding: 15px;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .admin-mini {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+        }
+
+        .avatar {
+            width: 37px;
+            height: 37px;
+            border-radius: 50%;
+            background: linear-gradient(135deg,#14532d,#79ad36);
+            display: grid;
+            place-items: center;
+            color: white;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .admin-mini strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .admin-mini small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .main {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 76px;
+            background: rgba(255,255,255,.96);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 500;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            display: none;
+            border: 0;
+            background: #f0f5f0;
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .breadcrumb {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .breadcrumb strong { color: var(--primary); }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .top-date {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .top-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: #f4f7f4;
+            color: #607267;
+            display: grid;
+            place-items: center;
+            position: relative;
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 7px;
+            height: 7px;
+            background: #ef6464;
+            border-radius: 50%;
+            border: 1px solid white;
+        }
+
+        .profile-menu { position: relative; }
+
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .profile-trigger .avatar {
+            width: 38px;
+            height: 38px;
+        }
+
+        .profile-trigger strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .profile-trigger small {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 50px;
+            width: 190px;
+            padding: 8px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        .dropdown.show { display: block; }
+
+        .dropdown a, .dropdown button {
+            display: flex;
+            width: 100%;
+            gap: 9px;
+            align-items: center;
+            padding: 10px;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #526257;
+        }
+
+        .dropdown a:hover, .dropdown button:hover {
+            background: #f0f7f1;
+            color: var(--primary);
+        }
+
+        .content {
+            padding: 30px 32px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .heading-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 12px;
+            background: #eaf5ec;
+            color: var(--primary);
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 17px;
+            margin-bottom: 23px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 19px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+
+        .stat-icon.green { background: #e8f5eb; color: #23834b; }
+        .stat-icon.blue { background: #eaf2fc; color: #3976bd; }
+        .stat-icon.orange { background: #fff3e5; color: #dc8b32; }
+        .stat-icon.purple { background: #f2edfc; color: #8761c5; }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+            margin-top: 13px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .stat-note {
+            font-size: 10px;
+            color: #23834b;
+            margin-top: 9px;
+            font-weight: 700;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .panel-header {
+            padding: 19px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+        }
+
+        .panel-header h2 {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .panel-header p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .filters {
+            padding: 17px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .search-box {
+            height: 40px;
+            min-width: 230px;
+            flex: 1;
+            max-width: 350px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fff;
+            color: #87948a;
+        }
+
+        .search-box input {
+            width: 100%;
+            border: 0;
+            outline: 0;
+            font-size: 12px;
+            color: var(--text);
+            background: transparent;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            height: 40px;
+            min-width: 130px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fff;
+            color: #58685d;
+            font-size: 11px;
+            outline: none;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        thead { background: #f8faf8; }
+
+        th {
+            padding: 14px 17px;
+            text-align: left;
+            color: #829087;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 17px;
+            border-top: 1px solid #edf1ed;
+            font-size: 12px;
+            color: #526157;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover { background: #fbfdfb; }
+
+        .farmer-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .farmer-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: #23834b;
+            background: #eaf5ec;
+            font-weight: 800;
+            font-size: 12px;
+        }
+
+        .farmer-cell strong {
+            display: block;
+            color: #34463a;
+            font-size: 12px;
+        }
+
+        .farmer-cell small {
+            display: block;
+            color: #98a39b;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .nutrient {
+            font-weight: 700;
+            color: #34463a;
+        }
+
+        .status {
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            display: inline-block;
+        }
+
+        .status.completed { background: #e8f5eb; color: #23834b; }
+        .status.pending { background: #fff3e5; color: #c47b22; }
+        .status.review { background: #eaf2fc; color: #3976bd; }
+        .status.failed { background: #fdecec; color: #d34d4d; }
+
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-btn {
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: #718076;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .action-btn:hover {
+            background: #eaf5ec;
+            color: var(--primary);
+            border-color: #cce4d0;
+        }
+
+        .action-btn.delete:hover {
+            background: #fff0f0;
+            color: #d34d4d;
+            border-color: #f5d1d1;
+        }
+
+        .table-footer {
+            padding: 14px 20px;
+            color: var(--muted);
+            font-size: 11px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 15px;
+            color: var(--muted);
+        }
+
+        .empty-state i {
+            font-size: 30px;
+            color: #b7c8ba;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            font-size: 14px;
+            color: #59685e;
+            margin-bottom: 5px;
+        }
+
+        .empty-state p { font-size: 11px; }
+
+        /* Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,35,21,.48);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .modal-backdrop.show { display: flex; }
+
+        .modal {
+            width: 100%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: white;
+            border-radius: 17px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.17);
+            animation: modalIn .2s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 19px 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h2 {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: 0;
+            background: #f2f5f2;
+            color: #68776d;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .modal-body { padding: 22px; }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2,1fr);
+            gap: 13px;
+        }
+
+        .detail-item {
+            padding: 13px;
+            background: #f8faf8;
+            border: 1px solid #edf1ed;
+            border-radius: 10px;
+        }
+
+        .detail-item.full { grid-column: 1 / -1; }
+
+        .detail-item span {
+            display: block;
+            color: #89968c;
+            font-size: 10px;
+            margin-bottom: 6px;
+        }
+
+        .detail-item strong {
+            display: block;
+            color: #34463a;
+            font-size: 12px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .modal-footer {
+            padding: 15px 22px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+        }
+
+        .btn {
+            border: 0;
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-secondary {
+            background: #f0f4f0;
+            color: #59685e;
+        }
+
+        .page-footer {
+            text-align: center;
+            padding: 20px 10px 8px;
+            color: #9aa69d;
+            font-size: 10px;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,35,21,.35);
+            z-index: 900;
+        }
+
+        .overlay.show { display: block; }
+
+        @media(max-width:1200px) {
+            .stats-grid { grid-template-columns: repeat(2,1fr); }
+        }
+
+        @media(max-width:1000px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .menu-btn { display: grid; place-items: center; }
+        }
+
+        @media(max-width:650px) {
+            .topbar { padding: 0 15px; height: 66px; }
+            .content { padding: 22px 14px; }
+            .page-heading { align-items: flex-start; flex-direction: column; }
+            .stats-grid { gap: 10px; }
+            .stat-card { padding: 14px; }
+            .stat-value { font-size: 22px; }
+            .top-date, .profile-trigger div:not(.avatar), .profile-trigger > i { display: none; }
+            .filters { align-items: stretch; }
+            .search-box { max-width: none; min-width: 100%; }
+            .filter-group { width: 100%; }
+            .filter-select { flex: 1; min-width: 0; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .detail-item.full { grid-column: auto; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+        <div>
+            <div class="brand-name">AGRON</div>
+            <div class="brand-sub">SMART AGRICULTURE</div>
+        </div>
+    </div>
+
+    <div class="side-scroll">
+        <div class="nav-label">Overview</div>
+        <a th:href="@{/admin/dashboard}" class="nav-link">
+            <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </a>
+
+        <div class="nav-label">User Management</div>
+        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
+        <a th:href="@{/admin/farmers}" class="nav-link"><i class="fa-solid fa-tractor"></i> Farmers</a>
+        <a th:href="@{/admin/general-users}" class="nav-link"><i class="fa-solid fa-user"></i> General Users</a>
+        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
+        <a th:href="@{/admin/blocked-users}" class="nav-link"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+
+        <div class="nav-label">Agriculture Management</div>
+        <a th:href="@{/admin/crop-information}" class="nav-link"><i class="fa-solid fa-seedling"></i> Crop Information</a>
+        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-book-open"></i> Agricultural Content</a>
+        <a th:href="@{/admin/mandi-prices}" class="nav-link"><i class="fa-solid fa-indian-rupee-sign"></i> Mandi Prices</a>
+        <a th:href="@{/admin/disease-reports}" class="nav-link"><i class="fa-solid fa-virus"></i> Disease Reports</a>
+        <a th:href="@{/admin/soil-reports}" class="nav-link active"><i class="fa-solid fa-flask"></i> Soil Reports</a>
+
+        <div class="nav-label">Platform Management</div>
+        <a th:href="@{/admin/marketplace-management}" class="nav-link"><i class="fa-solid fa-store"></i> Marketplace Management</a>
+        <a th:href="@{/admin/government-schemes}" class="nav-link"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
+        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+        <a th:href="@{/admin/feedback-management}" class="nav-link"><i class="fa-solid fa-comments"></i> Feedback</a>
+
+        <div class="nav-label">Analytics & Reports</div>
+        <a th:href="@{/admin/platform-analytics}" class="nav-link"><i class="fa-solid fa-chart-line"></i> Platform Analytics</a>
+        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-robot"></i> AI Usage</a>
+        <a th:href="@{/admin/farmer-activity}" class="nav-link"><i class="fa-solid fa-chart-column"></i> Farmer Activity</a>
+
+        <div class="nav-label">System Management</div>
+        <a th:href="@{/admin/account-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> Account Settings</a>
+        <a th:href="@{/admin/admin-profile}" class="nav-link"><i class="fa-solid fa-id-card"></i> Admin Profile</a>
+    </div>
+
+    <div class="sidebar-bottom">
+        <div class="admin-mini">
+            <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
+            <div>
+                <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
+                <small>System Admin</small>
+            </div>
+        </div>
+
+        <a th:href="@{/admin/admin-profile}" class="nav-link">
+            <i class="fa-regular fa-user"></i> My Profile
+        </a>
+
+        <a th:href="@{/admin/account-settings}" class="nav-link">
+            <i class="fa-solid fa-sliders"></i> Account Settings
+        </a>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="nav-link"
+                    style="width:100%;border:0;background:transparent;cursor:pointer;text-align:left;">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </form>
+    </div>
+</aside>
+
+<div class="overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<main class="main">
+
+    <header class="topbar">
+        <div class="top-left">
+            <button class="menu-btn" onclick="toggleSidebar()" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="breadcrumb">
+                Agriculture Management <span>/</span> <strong>Soil Reports</strong>
+            </div>
+        </div>
+
+        <div class="top-right">
+            <span class="top-date" id="currentDate"></span>
+
+            <div class="top-icon">
+                <i class="fa-regular fa-bell"></i>
+                <span class="notification-dot"></span>
+            </div>
+
+            <div class="profile-menu">
+                <button class="profile-trigger" onclick="toggleProfileMenu()">
+                    <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
+                    <div>
+                        <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
+                        <small>Administrator</small>
+                    </div>
+                    <i class="fa-solid fa-chevron-down" style="font-size:10px;color:#8b988e;"></i>
+                </button>
+
+                <div class="dropdown" id="profileDropdown">
+                    <a th:href="@{/admin/admin-profile}">
+                        <i class="fa-regular fa-user"></i> Admin Profile
+                    </a>
+                    <a th:href="@{/admin/account-settings}">
+                        <i class="fa-solid fa-gear"></i> Account Settings
+                    </a>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="content">
+
+        <div class="page-heading">
+            <div>
+                <h1>Soil Reports</h1>
+                <p>Monitor farmer soil tests, soil health information and nutrient reports.</p>
+            </div>
+
+            <span class="heading-tag">
+                <i class="fa-solid fa-flask"></i> Soil Health Management
+            </span>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon green"><i class="fa-solid fa-file-lines"></i></div>
+                    <i class="fa-solid fa-chart-simple" style="color:#23834b;"></i>
+                </div>
+                <div class="stat-value" th:text="${totalReports != null ? totalReports : 0}">0</div>
+                <div class="stat-label">Total Soil Reports</div>
+                <div class="stat-note">All submitted soil reports</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon blue"><i class="fa-solid fa-circle-check"></i></div>
+                    <i class="fa-solid fa-check" style="color:#3976bd;"></i>
+                </div>
+                <div class="stat-value" th:text="${completedReports != null ? completedReports : 0}">0</div>
+                <div class="stat-label">Completed Reports</div>
+                <div class="stat-note" style="color:#3976bd;">Successfully processed</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div>
+                    <i class="fa-solid fa-hourglass-half" style="color:#dc8b32;"></i>
+                </div>
+                <div class="stat-value" th:text="${pendingReports != null ? pendingReports : 0}">0</div>
+                <div class="stat-label">Pending Reports</div>
+                <div class="stat-note" style="color:#dc8b32;">Awaiting processing</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+                    <i class="fa-solid fa-user-group" style="color:#8761c5;"></i>
+                </div>
+                <div class="stat-value" th:text="${farmersSubmitted != null ? farmersSubmitted : 0}">0</div>
+                <div class="stat-label">Farmers Submitted</div>
+                <div class="stat-note" style="color:#8761c5;">Unique farmer submissions</div>
+            </div>
+
+        </div>
+
+        <!-- Reports Table -->
+        <div class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>
+                        <i class="fa-solid fa-list-check" style="color:#23834b;margin-right:7px;"></i>
+                        Soil Report Records
+                    </h2>
+                    <p>View and manage soil reports submitted by farmers.</p>
+                </div>
+
+                <span class="heading-tag">
+                    <i class="fa-solid fa-database"></i>
+                    <span th:text="${totalReports != null ? totalReports : 0}">0</span> Records
+                </span>
+            </div>
+
+            <div class="filters">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput"
+                           placeholder="Search farmer, email, report ID...">
+                </div>
+
+                <div class="filter-group">
+                    <select class="filter-select" id="statusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="completed">Completed</option>
+                        <option value="pending">Pending</option>
+                        <option value="review">Under Review</option>
+                        <option value="failed">Failed</option>
+                    </select>
+
+                    <select class="filter-select" id="phFilter">
+                        <option value="">All pH Levels</option>
+                        <option value="acidic">Acidic</option>
+                        <option value="neutral">Neutral</option>
+                        <option value="alkaline">Alkaline</option>
+                        <option value="unknown">Not Available</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table id="reportsTable">
+                    <thead>
+                    <tr>
+                        <th>Farmer</th>
+                        <th>Report ID</th>
+                        <th>Soil Type</th>
+                        <th>pH Value</th>
+                        <th>NPK Values</th>
+                        <th>Submitted Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="reportsTableBody">
+
+                    <tr th:each="report : ${soilReports}"
+                        class="report-row"
+                        th:attr="data-search=${(report.farmerName != null ? report.farmerName : '') + ' ' + (report.farmerEmail != null ? report.farmerEmail : '') + ' ' + (report.id != null ? report.id : '') + ' ' + (report.soilType != null ? report.soilType : '')},
+                                 data-status=${report.status != null ? #strings.toLowerCase(report.status.toString()) : 'pending'},
+                                 data-ph=${report.ph != null ? (report.ph < 6.5 ? 'acidic' : (report.ph > 7.5 ? 'alkaline' : 'neutral')) : 'unknown'}">
+
+                        <td>
+                            <div class="farmer-cell">
+                                <div class="farmer-avatar"
+                                     th:text="${report.farmerName != null and !#strings.isEmpty(report.farmerName) ? #strings.substring(report.farmerName,0,1).toUpperCase() : 'F'}">F</div>
+                                <div>
+                                    <strong th:text="${report.farmerName != null ? report.farmerName : 'Unknown Farmer'}">Farmer Name</strong>
+                                    <small th:text="${report.farmerEmail != null ? report.farmerEmail : 'Email unavailable'}">farmer@email.com</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <strong th:text="${report.id != null ? 'SR-' + report.id : 'N/A'}">SR-001</strong>
+                        </td>
+
+                        <td th:text="${report.soilType != null ? report.soilType : 'Not specified'}">Black Soil</td>
+
+                        <td>
+                            <span class="nutrient"
+                                  th:text="${report.ph != null ? report.ph : 'N/A'}">6.5</span>
+                        </td>
+
+                        <td>
+                            <span class="nutrient"
+                                  th:text="${(report.nitrogen != null ? report.nitrogen : '—') + ' / ' + (report.phosphorus != null ? report.phosphorus : '—') + ' / ' + (report.potassium != null ? report.potassium : '—')}">
+                                120 / 45 / 60
+                            </span>
+                        </td>
+
+                        <td th:text="${report.createdAt != null ? #temporals.format(report.createdAt,'dd MMM yyyy') : 'N/A'}">
+                            10 Dec 2026
+                        </td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${report.status != null and #strings.toLowerCase(report.status.toString()) == 'completed' ? ' completed' :
+                                                   (report.status != null and #strings.toLowerCase(report.status.toString()) == 'failed' ? ' failed' :
+                                                   (report.status != null and #strings.toLowerCase(report.status.toString()) == 'review' ? ' review' : ' pending'))}"
+                                  th:text="${report.status != null ? report.status : 'Pending'}">
+                                Completed
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="action-group">
+                                <button type="button" class="action-btn"
+                                        title="View report"
+                                        th:attr="data-report-id=${report.id}"
+                                        onclick="viewReport(this.dataset.reportId)">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+
+                                <form th:if="${report.id != null}"
+                                      th:action="@{/admin/soil-reports/{id}/delete(id=${report.id})}"
+                                      method="post"
+                                      onsubmit="return confirm('Are you sure you want to delete this soil report?');">
+                                    <input type="hidden" th:if="${_csrf != null}"
+                                           th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                    <button type="submit" class="action-btn delete" title="Delete report">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+
+                <div class="empty-state" id="emptyState"
+                     th:if="${soilReports == null or #lists.isEmpty(soilReports)}">
+                    <i class="fa-solid fa-flask"></i>
+                    <h3>No Soil Reports Found</h3>
+                    <p>Soil report records will appear here when farmers submit them.</p>
+                </div>
+
+                <div class="empty-state" id="filterEmptyState" style="display:none;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <h3>No Matching Reports</h3>
+                    <p>Try changing your search or filter options.</p>
+                </div>
+            </div>
+
+            <div class="table-footer">
+                <span>
+                    Showing <strong id="visibleCount">0</strong> report(s)
+                </span>
+                <span>
+                    <i class="fa-solid fa-shield-halved" style="color:#39844d;"></i>
+                    Authorized admin access
+                </span>
+            </div>
+
+        </div>
+
+        <div class="page-footer">
+            © 2026 AGRON · Smart Agriculture · Admin Console
+        </div>
+
+    </section>
+</main>
+
+<!-- Report Details Modal -->
+<div class="modal-backdrop" id="reportModal" onclick="closeModalOutside(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h2><i class="fa-solid fa-flask" style="color:#23834b;margin-right:8px;"></i> Soil Report Details</h2>
+            <button class="modal-close" onclick="closeReportModal()" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span>Report ID</span>
+                    <strong id="detailId">—</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Farmer Name</span>
+                    <strong id="detailFarmer">—</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Email</span>
+                    <strong id="detailEmail">—</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Soil Type</span>
+                    <strong id="detailSoilType">—</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>pH Value</span>
+                    <strong id="detailPh">—</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Nitrogen (N)</span>
+                    <strong id="detailNitrogen">—</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Phosphorus (P)</span>
+                    <strong id="detailPhosphorus">—</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Potassium (K)</span>
+                    <strong id="detailPotassium">—</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Submitted Date</span>
+                    <strong id="detailDate">—</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Status</span>
+                    <strong id="detailStatus">—</strong>
+                </div>
+
+                <div class="detail-item full">
+                    <span>Additional Notes</span>
+                    <strong id="detailNotes">No additional notes available.</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeReportModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarOverlay').classList.toggle('show');
+    }
+
+    function toggleProfileMenu() {
+        document.getElementById('profileDropdown').classList.toggle('show');
+    }
+
+    document.addEventListener('click', function(event) {
+        const menu = document.getElementById('profileDropdown');
+        const trigger = document.querySelector('.profile-trigger');
+
+        if (menu && trigger &&
+            !menu.contains(event.target) &&
+            !trigger.contains(event.target)) {
+            menu.classList.remove('show');
+        }
+    });
+
+    document.getElementById('currentDate').textContent =
+        new Date().toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+
+    // Search and filters
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const phFilter = document.getElementById('phFilter');
+
+    function filterReports() {
+        const search = searchInput.value.toLowerCase().trim();
+        const status = statusFilter.value.toLowerCase();
+        const ph = phFilter.value.toLowerCase();
+
+        const rows = document.querySelectorAll('.report-row');
+        let visible = 0;
+
+        rows.forEach(row => {
+            const searchText = (row.dataset.search || '').toLowerCase();
+            const rowStatus = (row.dataset.status || '').toLowerCase();
+            const rowPh = (row.dataset.ph || '').toLowerCase();
+
+            const matchesSearch = searchText.includes(search);
+            const matchesStatus = !status || rowStatus === status;
+            const matchesPh = !ph || rowPh === ph;
+
+            const show = matchesSearch && matchesStatus && matchesPh;
+
+            row.style.display = show ? '' : 'none';
+
+            if (show) visible++;
+        });
+
+        document.getElementById('visibleCount').textContent = visible;
+
+        const hasRows = rows.length > 0;
+        document.getElementById('emptyState').style.display = hasRows ? 'none' : 'block';
+        document.getElementById('filterEmptyState').style.display =
+            hasRows && visible === 0 ? 'block' : 'none';
+    }
+
+    searchInput.addEventListener('input', filterReports);
+    statusFilter.addEventListener('change', filterReports);
+    phFilter.addEventListener('change', filterReports);
+
+    // Initialize count
+    filterReports();
+
+    // Report details modal
+    function setDetail(id, value) {
+        document.getElementById(id).textContent =
+            value === null || value === undefined || value === '' ? '—' : value;
+    }
+
+    async function viewReport(id) {
+        if (!id) return;
+
+        try {
+            const response = await fetch(
+                '/admin/soil-reports/' + encodeURIComponent(id) + '/data',
+                {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' },
+                    credentials: 'same-origin'
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('Unable to load report details.');
+            }
+
+            const report = await response.json();
+
+            setDetail('detailId', report.id ? 'SR-' + report.id : '—');
+            setDetail('detailFarmer', report.farmerName);
+            setDetail('detailEmail', report.farmerEmail);
+            setDetail('detailSoilType', report.soilType);
+            setDetail('detailPh', report.ph);
+            setDetail('detailNitrogen', report.nitrogen);
+            setDetail('detailPhosphorus', report.phosphorus);
+            setDetail('detailPotassium', report.potassium);
+            setDetail('detailDate', report.createdAt);
+            setDetail('detailStatus', report.status);
+            setDetail('detailNotes', report.notes || 'No additional notes available.');
+
+            document.getElementById('reportModal').classList.add('show');
+
+        } catch (error) {
+            alert(error.message || 'Could not load soil report details.');
+        }
+    }
+
+    function closeReportModal() {
+        document.getElementById('reportModal').classList.remove('show');
+    }
+
+    function closeModalOutside(event) {
+        if (event.target.id === 'reportModal') {
+            closeReportModal();
+        }
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeReportModal();
+        }
+    });
+</script>
+
+</body>
+</html>

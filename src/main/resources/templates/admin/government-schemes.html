@@ -1,0 +1,1367 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGRON | Government Schemes</title>
+
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_parameter" th:content="${_csrf.parameterName}">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+:root {
+    --sidebar-w: 272px;
+    --bg: #f5f8f5;
+    --surface: #ffffff;
+    --primary: #17643d;
+    --primary-dark: #14532d;
+    --green: #1f8a55;
+    --lime: #79ad36;
+    --text: #1d3025;
+    --muted: #829187;
+    --border: #e5ece6;
+    --shadow: 0 5px 20px rgba(25,70,43,.055);
+    --radius: 16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+a { text-decoration: none; color: inherit; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+
+.sidebar {
+    width: var(--sidebar-w);
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #fff;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    transition: transform .3s ease;
+}
+
+.brand {
+    height: 82px;
+    padding: 0 25px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    background: linear-gradient(135deg,#14532d,#1f8a55,#79ad36);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+
+.brand-name {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--primary-dark);
+}
+
+.brand-sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1.2px;
+    font-weight: 700;
+}
+
+.sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 19px 14px;
+}
+
+.nav-label {
+    padding: 13px 12px 8px;
+    color: #9aa79e;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.nav-link {
+    min-height: 43px;
+    padding: 11px 13px;
+    margin: 3px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 10px;
+    color: #65746a;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.nav-link i { width: 18px; text-align: center; font-size: 15px; }
+.nav-link:hover { background: #f0f7f1; color: var(--primary); }
+.nav-link.active { color: #17643d; background: #eaf5ec; font-weight: 800; }
+
+.sidebar-footer {
+    padding: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.admin-mini {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px;
+    margin-bottom: 10px;
+}
+
+.avatar {
+    width: 39px;
+    height: 39px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: #e8f4e9;
+    color: var(--primary);
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.admin-mini strong { display: block; font-size: 12px; }
+.admin-mini small { color: var(--muted); font-size: 11px; }
+
+.footer-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    color: #68766c;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 9px;
+}
+
+.footer-link:hover { background: #f1f7f1; color: var(--primary); }
+.footer-link.logout { color: #d14d4d; }
+
+.main { margin-left: var(--sidebar-w); min-height: 100vh; }
+
+.topbar {
+    height: 76px;
+    padding: 0 32px;
+    background: rgba(255,255,255,.95);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.top-left, .top-right { display: flex; align-items: center; gap: 18px; }
+
+.menu-btn {
+    display: none;
+    border: 0;
+    background: #f0f6f0;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    color: var(--primary);
+}
+
+.page-heading { font-size: 17px; font-weight: 800; }
+.page-subheading { color: var(--muted); font-size: 11px; margin-top: 3px; }
+
+.top-search {
+    width: 235px;
+    height: 39px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 12px;
+    background: #fbfdfb;
+    color: #95a198;
+}
+
+.top-search input {
+    width: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 12px;
+    color: var(--text);
+}
+
+.top-date { font-size: 11px; color: #758278; font-weight: 600; }
+.profile-wrap { position: relative; }
+
+.profile-btn {
+    border: 0;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-align: left;
+}
+
+.profile-btn .avatar { width: 36px; height: 36px; }
+.profile-btn strong { display: block; font-size: 12px; }
+.profile-btn small { color: var(--muted); font-size: 10px; }
+
+.dropdown {
+    display: none;
+    position: absolute;
+    top: 48px;
+    right: 0;
+    width: 190px;
+    background: #fff;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    border-radius: 12px;
+    padding: 7px;
+    z-index: 120;
+}
+
+.dropdown.show { display: block; }
+
+.dropdown a, .dropdown button {
+    display: flex;
+    width: 100%;
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    border: 0;
+    background: transparent;
+    color: #53645a;
+    font-size: 12px;
+    border-radius: 8px;
+    text-align: left;
+}
+
+.dropdown a:hover, .dropdown button:hover {
+    background: #f0f7f1;
+    color: var(--primary);
+}
+
+.content {
+    padding: 29px 32px 25px;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.breadcrumb {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 17px;
+}
+
+.breadcrumb span { color: var(--primary); font-weight: 700; }
+
+.heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.heading-row h1 {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.heading-row p { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+.btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.btn-primary {
+    color: #fff;
+    background: linear-gradient(110deg,#14532d,#1f8a55);
+    box-shadow: 0 4px 12px rgba(31,138,85,.16);
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(31,138,85,.23);
+}
+
+.btn-light {
+    background: #fff;
+    color: #526258;
+    border: 1px solid var(--border);
+}
+
+.btn-light:hover { background: #f3f8f3; color: var(--primary); }
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    padding: 19px;
+    border-radius: var(--radius);
+    background: #fff;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.stat-top { display: flex; align-items: center; justify-content: space-between; }
+
+.stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+}
+
+.stat-icon.green { background: #e8f5eb; color: #21834d; }
+.stat-icon.blue { background: #eaf2fc; color: #4b83c7; }
+.stat-icon.orange { background: #fff3e5; color: #d58b35; }
+.stat-icon.purple { background: #f2edfc; color: #8a69c2; }
+
+.stat-value { font-size: 26px; font-weight: 800; margin-top: 13px; }
+.stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+
+.panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.panel-header {
+    padding: 19px 21px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.panel-header h2 { font-size: 15px; font-weight: 800; }
+.panel-header p { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+.filter-bar {
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+}
+
+.filter-search {
+    height: 38px;
+    min-width: 220px;
+    flex: 1;
+    max-width: 350px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    padding: 0 11px;
+    gap: 9px;
+    color: #9aa69d;
+}
+
+.filter-search input {
+    width: 100%;
+    border: 0;
+    outline: none;
+    font-size: 12px;
+    background: transparent;
+}
+
+.filter-select {
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0 11px;
+    outline: none;
+    color: #59695e;
+    background: #fff;
+    font-size: 11px;
+    min-width: 145px;
+}
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+thead { background: #f8faf8; }
+
+th {
+    text-align: left;
+    padding: 13px 17px;
+    color: #839087;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+td {
+    padding: 14px 17px;
+    border-top: 1px solid #edf1ed;
+    font-size: 12px;
+    color: #506055;
+    vertical-align: middle;
+}
+
+tbody tr:hover { background: #fbfdfb; }
+
+.scheme-cell { display: flex; align-items: center; gap: 11px; }
+
+.scheme-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    background: #eaf4eb;
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.scheme-name { font-weight: 800; color: #263b2d; font-size: 12px; }
+.scheme-description { color: #91a096; font-size: 10px; margin-top: 3px; max-width: 230px; }
+
+.category-tag {
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: #f0f5f0;
+    color: #647568;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.status.active { color: #21834d; background: #e9f6ec; }
+.status.inactive { color: #b47720; background: #fff5e4; }
+.status.closed { color: #c14c4c; background: #fff0ef; }
+
+.action-group { display: flex; gap: 6px; }
+
+.action-btn {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: #718076;
+    font-size: 11px;
+}
+
+.action-btn:hover { background: #edf6ee; color: var(--primary); }
+.action-btn.delete:hover { background: #fff0ef; color: #d34d4d; }
+
+.empty-state { text-align: center; padding: 45px 15px; color: #8b9a90; }
+.empty-state i { font-size: 30px; margin-bottom: 12px; color: #b4c5b7; }
+.empty-state h3 { color: #4d5f52; font-size: 14px; margin-bottom: 5px; }
+.empty-state p { font-size: 11px; }
+
+.table-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.page-footer {
+    text-align: center;
+    color: #9aa69d;
+    font-size: 10px;
+    padding: 25px 0 5px;
+}
+
+/* Modal */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(18,37,24,.45);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal {
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 17px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.17);
+    animation: modalIn .2s ease;
+}
+
+@keyframes modalIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header {
+    padding: 19px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal-header h3 { font-size: 16px; font-weight: 800; }
+
+.close-btn {
+    width: 31px;
+    height: 31px;
+    border: 0;
+    border-radius: 8px;
+    background: #f1f5f1;
+    color: #68766d;
+}
+
+.modal-body { padding: 22px; }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.form-group { margin-bottom: 16px; }
+.form-group.full { grid-column: 1 / -1; }
+
+.form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #53645a;
+    margin-bottom: 7px;
+}
+
+.form-control {
+    width: 100%;
+    min-height: 41px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    background: #fff;
+    color: #34483a;
+    font-size: 12px;
+}
+
+.form-control:focus {
+    border-color: #6ba77b;
+    box-shadow: 0 0 0 3px rgba(31,138,85,.08);
+}
+
+textarea.form-control { min-height: 90px; resize: vertical; }
+
+.checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: #53645a;
+}
+
+.modal-footer {
+    padding: 15px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.mobile-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.35);
+    z-index: 90;
+}
+
+@media(max-width:1200px) {
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .content { padding: 25px 22px; }
+}
+
+@media(max-width:1000px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .mobile-overlay.show { display: block; }
+    .main { margin-left: 0; }
+    .menu-btn { display: grid; place-items: center; }
+    .topbar { padding: 0 20px; }
+}
+
+@media(max-width:650px) {
+    .top-search, .top-date, .profile-btn .profile-info { display: none; }
+    .topbar { height: 67px; }
+    .content { padding: 20px 14px; }
+    .heading-row { align-items: flex-start; flex-direction: column; }
+    .heading-row h1 { font-size: 22px; }
+    .stats-grid { gap: 10px; }
+    .stat-card { padding: 14px; }
+    .stat-value { font-size: 22px; }
+    .panel-header { padding: 16px; }
+    .filter-bar { padding: 13px; }
+    .filter-search { min-width: 100%; max-width: none; }
+    .filter-select { flex: 1; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: auto; }
+    .table-footer { gap: 8px; align-items: flex-start; flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+        <div>
+            <div class="brand-name">AGRON</div>
+            <div class="brand-sub">SMART AGRICULTURE</div>
+        </div>
+    </div>
+
+    <div class="sidebar-content">
+
+        <div class="nav-label">User Management</div>
+        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
+        <a th:href="@{/admin/farmers}" class="nav-link"><i class="fa-solid fa-tractor"></i> Farmers</a>
+        <a th:href="@{/admin/general-users}" class="nav-link"><i class="fa-solid fa-user"></i> General Users</a>
+        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
+        <a th:href="@{/admin/blocked-users}" class="nav-link"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+
+        <div class="nav-label">Agriculture Management</div>
+        <a th:href="@{/admin/crop-information}" class="nav-link"><i class="fa-solid fa-seedling"></i> Crop Information</a>
+        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-book-open"></i> Agricultural Content</a>
+        <a th:href="@{/admin/disease-reports}" class="nav-link"><i class="fa-solid fa-virus"></i> Disease Reports</a>
+        <a th:href="@{/admin/government-schemes}" class="nav-link active"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
+
+        <div class="nav-label">Platform Management</div>
+        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+        <a th:href="@{/admin/feedback-management}" class="nav-link"><i class="fa-solid fa-comment-dots"></i> Feedback Management</a>
+
+        <div class="nav-label">Analytics &amp; Reports</div>
+        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-chart-line"></i> AI Usage</a>
+        <a th:href="@{/admin/farmer-activity}" class="nav-link"><i class="fa-solid fa-chart-column"></i> Farmer Activity</a>
+
+        <div class="nav-label">System Management</div>
+        <a th:href="@{/admin/account-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> Account Settings</a>
+
+    </div>
+
+    <div class="sidebar-footer">
+
+        <div class="admin-mini">
+            <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
+            <div>
+                <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
+                <small>System Admin</small>
+            </div>
+        </div>
+
+        <a th:href="@{/admin/admin-profile}" class="footer-link">
+            <i class="fa-regular fa-user"></i> Admin Profile
+        </a>
+
+        <a th:href="@{/admin/account-settings}" class="footer-link">
+            <i class="fa-solid fa-sliders"></i> Account Settings
+        </a>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="footer-link logout"
+                    style="width:100%;border:0;background:transparent;text-align:left;">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </form>
+
+    </div>
+</aside>
+
+<div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
+
+<main class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+
+        <div class="top-left">
+            <button class="menu-btn" onclick="toggleSidebar()" aria-label="Toggle menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div>
+                <div class="page-heading">Government Schemes</div>
+                <div class="page-subheading">Manage agriculture schemes and farmer benefits</div>
+            </div>
+        </div>
+
+        <div class="top-right">
+
+            <div class="top-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="topSearch" placeholder="Search schemes...">
+            </div>
+
+            <div class="top-date" id="currentDate"></div>
+
+            <div class="profile-wrap">
+                <button class="profile-btn" onclick="toggleDropdown('profileDropdown')">
+                    <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
+                    <div class="profile-info">
+                        <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
+                        <small>Administrator</small>
+                    </div>
+                    <i class="fa-solid fa-chevron-down" style="font-size:10px;color:#89968d;"></i>
+                </button>
+
+                <div class="dropdown" id="profileDropdown">
+                    <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> My Profile</a>
+                    <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> Account Settings</a>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <section class="content">
+
+        <div class="breadcrumb">
+            Admin Console / Agriculture Management / <span>Government Schemes</span>
+        </div>
+
+        <div class="heading-row">
+            <div>
+                <h1>Government Schemes</h1>
+                <p>Manage government agriculture schemes, eligibility and benefits for farmers.</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="openAddModal()">
+                <i class="fa-solid fa-plus"></i> Add New Scheme
+            </button>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">Total Schemes</div>
+                    <div class="stat-icon green"><i class="fa-solid fa-landmark"></i></div>
+                </div>
+                <div class="stat-value"
+                     th:text="${totalSchemes != null ? totalSchemes : (schemes != null ? #lists.size(schemes) : 0)}">0</div>
+                <div class="stat-label">Listed government schemes</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">Active Schemes</div>
+                    <div class="stat-icon blue"><i class="fa-solid fa-circle-check"></i></div>
+                </div>
+                <div class="stat-value" th:text="${activeSchemes != null ? activeSchemes : 0}">0</div>
+                <div class="stat-label">Currently available schemes</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">Inactive Schemes</div>
+                    <div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div>
+                </div>
+                <div class="stat-value" th:text="${inactiveSchemes != null ? inactiveSchemes : 0}">0</div>
+                <div class="stat-label">Temporarily unavailable</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">Scheme Categories</div>
+                    <div class="stat-icon purple"><i class="fa-solid fa-layer-group"></i></div>
+                </div>
+                <div class="stat-value" th:text="${schemeCategories != null ? #lists.size(schemeCategories) : 0}">0</div>
+                <div class="stat-label">Different benefit categories</div>
+            </div>
+
+        </div>
+
+        <!-- Scheme Management -->
+        <div class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Scheme Directory</h2>
+                    <p>View, add, edit and manage government schemes.</p>
+                </div>
+                <span class="category-tag"><i class="fa-solid fa-shield-halved"></i> Admin View</span>
+            </div>
+
+            <div class="filter-bar">
+
+                <div class="filter-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="schemeSearch"
+                           placeholder="Search scheme name or department...">
+                </div>
+
+                <select class="filter-select" id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="financial">Financial Assistance</option>
+                    <option value="insurance">Crop Insurance</option>
+                    <option value="irrigation">Irrigation</option>
+                    <option value="equipment">Farm Equipment</option>
+                    <option value="subsidy">Subsidy</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <select class="filter-select" id="statusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="closed">Closed</option>
+                </select>
+
+                <button class="btn btn-light" onclick="resetFilters()">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Scheme Information</th>
+                        <th>Category</th>
+                        <th>Department</th>
+                        <th>Last Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="schemesTable">
+
+                    <tr th:each="scheme : ${schemes}"
+                        class="scheme-row"
+                        th:attr="data-id=${scheme.id},
+                                 data-name=${scheme.name},
+                                 data-description=${scheme.description},
+                                 data-category=${scheme.category},
+                                 data-department=${scheme.department},
+                                 data-benefit=${scheme.benefit},
+                                 data-eligibility=${scheme.eligibility},
+                                 data-lastdate=${scheme.lastDate},
+                                 data-link=${scheme.applicationLink},
+                                 data-status=${scheme.status}">
+
+                        <td>
+                            <div class="scheme-cell">
+                                <div class="scheme-icon">
+                                    <i class="fa-solid fa-seedling"></i>
+                                </div>
+                                <div>
+                                    <div class="scheme-name" th:text="${scheme.name}">Scheme Name</div>
+                                    <div class="scheme-description"
+                                         th:text="${scheme.description != null ? scheme.description : 'Government agriculture scheme'}">
+                                        Scheme description
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="category-tag"
+                                  th:text="${scheme.category != null ? #strings.replace(scheme.category,'_',' ') : 'Other'}">
+                                Financial
+                            </span>
+                        </td>
+
+                        <td th:text="${scheme.department != null ? scheme.department : '—'}">Department</td>
+
+                        <td th:text="${scheme.lastDate != null ? scheme.lastDate : '—'}">—</td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${scheme.status != null ? #strings.toLowerCase(scheme.status) : 'inactive'}"
+                                  th:text="${scheme.status != null ? #strings.toLowerCase(scheme.status) : 'inactive'}">
+                                Active
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="action-group">
+
+                                <button type="button" class="action-btn"
+                                        title="View details"
+                                        onclick="viewScheme(this.closest('tr'))">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+
+                                <button type="button" class="action-btn"
+                                        title="Edit scheme"
+                                        th:attr="onclick=|editScheme('${scheme.id}')|">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+
+                                <form th:action="@{/admin/government-schemes/{id}/delete(id=${scheme.id})}"
+                                      method="post"
+                                      style="display:inline;"
+                                      onsubmit="return confirm('Are you sure you want to delete this scheme?');">
+                                    <button type="submit" class="action-btn delete" title="Delete scheme">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${schemes == null or #lists.isEmpty(schemes)}">
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-landmark"></i>
+                                <h3>No government schemes found</h3>
+                                <p>Add a scheme to make it available on the AGRON platform.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div class="table-footer">
+                <span id="resultCount">Showing scheme records</span>
+                <span><i class="fa-solid fa-circle-info"></i> Keep scheme information updated.</span>
+            </div>
+
+        </div>
+
+        <div class="page-footer">
+            © 2026 AGRON · Smart Agriculture · Admin Console
+        </div>
+
+    </section>
+</main>
+
+<!-- Add / Edit Scheme Modal -->
+<div class="modal-overlay" id="schemeModal" onclick="closeModalOnOverlay(event)">
+    <div class="modal">
+
+        <div class="modal-header">
+            <h3 id="modalTitle">
+                <i class="fa-solid fa-plus" style="color:#1f8a55;margin-right:8px;"></i>
+                Add Government Scheme
+            </h3>
+            <button class="close-btn" onclick="closeModal()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="schemeForm" th:action="@{/admin/government-schemes/save}" method="post">
+
+            <div class="modal-body">
+
+                <input type="hidden" name="id" id="schemeId">
+
+                <div class="form-grid">
+
+                    <div class="form-group full">
+                        <label for="schemeName">Scheme Name *</label>
+                        <input class="form-control" type="text" name="name"
+                               id="schemeName" placeholder="Enter scheme name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="schemeCategory">Category *</label>
+                        <select class="form-control" name="category" id="schemeCategory" required>
+                            <option value="">Select category</option>
+                            <option value="financial">Financial Assistance</option>
+                            <option value="insurance">Crop Insurance</option>
+                            <option value="irrigation">Irrigation</option>
+                            <option value="equipment">Farm Equipment</option>
+                            <option value="subsidy">Subsidy</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="schemeDepartment">Department</label>
+                        <input class="form-control" type="text" name="department"
+                               id="schemeDepartment" placeholder="Department name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="schemeLastDate">Application Last Date</label>
+                        <input class="form-control" type="date" name="lastDate" id="schemeLastDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="schemeStatus">Status *</label>
+                        <select class="form-control" name="status" id="schemeStatus" required>
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                            <option value="CLOSED">Closed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="schemeBenefit">Benefits</label>
+                        <textarea class="form-control" name="benefit" id="schemeBenefit"
+                                  placeholder="Describe the benefits provided by this scheme"></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="schemeEligibility">Eligibility Criteria</label>
+                        <textarea class="form-control" name="eligibility" id="schemeEligibility"
+                                  placeholder="Enter eligibility requirements"></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="schemeDescription">Description *</label>
+                        <textarea class="form-control" name="description" id="schemeDescription"
+                                  placeholder="Enter scheme description" required></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="schemeLink">Official Application URL</label>
+                        <input class="form-control" type="url" name="applicationLink"
+                               id="schemeLink" placeholder="https://...">
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Scheme
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- Scheme Details Modal -->
+<div class="modal-overlay" id="detailsModal" onclick="closeDetailsOnOverlay(event)">
+    <div class="modal">
+
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-landmark" style="color:#1f8a55;margin-right:8px;"></i> Scheme Details</h3>
+            <button class="close-btn" onclick="closeDetails()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <div class="form-grid">
+
+                <div class="form-group full">
+                    <div class="detail-label">Scheme Name</div>
+                    <div class="detail-value" id="detailName">—</div>
+                </div>
+
+                <div class="form-group">
+                    <div class="detail-label">Category</div>
+                    <div class="detail-value" id="detailCategory">—</div>
+                </div>
+
+                <div class="form-group">
+                    <div class="detail-label">Department</div>
+                    <div class="detail-value" id="detailDepartment">—</div>
+                </div>
+
+                <div class="form-group">
+                    <div class="detail-label">Application Last Date</div>
+                    <div class="detail-value" id="detailLastDate">—</div>
+                </div>
+
+                <div class="form-group">
+                    <div class="detail-label">Status</div>
+                    <div class="detail-value" id="detailStatus">—</div>
+                </div>
+
+                <div class="form-group full">
+                    <div class="detail-label">Description</div>
+                    <div class="detail-value" id="detailDescription">—</div>
+                </div>
+
+                <div class="form-group full">
+                    <div class="detail-label">Benefits</div>
+                    <div class="detail-value" id="detailBenefit">—</div>
+                </div>
+
+                <div class="form-group full">
+                    <div class="detail-label">Eligibility Criteria</div>
+                    <div class="detail-value" id="detailEligibility">—</div>
+                </div>
+
+                <div class="form-group full">
+                    <div class="detail-label">Official Application URL</div>
+                    <a id="detailLink" href="#" target="_blank" rel="noopener noreferrer"
+                       style="font-size:12px;color:#1f8a55;overflow-wrap:anywhere;">Not provided</a>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-light" onclick="closeDetails()">Close</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('mobileOverlay').classList.toggle('show');
+}
+
+function toggleDropdown(id) {
+    document.querySelectorAll('.dropdown').forEach(dropdown => {
+        if (dropdown.id !== id) dropdown.classList.remove('show');
+    });
+    document.getElementById(id).classList.toggle('show');
+}
+
+document.addEventListener('click', function(event) {
+    if (!event.target.closest('.profile-wrap')) {
+        document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show'));
+    }
+});
+
+document.getElementById('currentDate').textContent =
+    new Intl.DateTimeFormat('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+    }).format(new Date());
+
+function openAddModal() {
+    document.getElementById('schemeForm').reset();
+    document.getElementById('schemeId').value = '';
+    document.getElementById('schemeForm').action = '/admin/government-schemes/save';
+    document.getElementById('modalTitle').innerHTML =
+        '<i class="fa-solid fa-plus" style="color:#1f8a55;margin-right:8px;"></i> Add Government Scheme';
+    document.getElementById('schemeModal').classList.add('show');
+}
+
+function closeModal() {
+    document.getElementById('schemeModal').classList.remove('show');
+}
+
+function closeModalOnOverlay(event) {
+    if (event.target.id === 'schemeModal') closeModal();
+}
+
+function closeDetails() {
+    document.getElementById('detailsModal').classList.remove('show');
+}
+
+function closeDetailsOnOverlay(event) {
+    if (event.target.id === 'detailsModal') closeDetails();
+}
+
+function viewScheme(row) {
+    if (!row) return;
+
+    const d = row.dataset;
+
+    document.getElementById('detailName').textContent = d.name || '—';
+    document.getElementById('detailCategory').textContent =
+        (d.category || 'Other').replaceAll('_', ' ');
+    document.getElementById('detailDepartment').textContent = d.department || '—';
+    document.getElementById('detailLastDate').textContent = d.lastdate || '—';
+    document.getElementById('detailStatus').textContent = d.status || 'Inactive';
+    document.getElementById('detailDescription').textContent = d.description || '—';
+    document.getElementById('detailBenefit').textContent = d.benefit || '—';
+    document.getElementById('detailEligibility').textContent = d.eligibility || '—';
+
+    const link = document.getElementById('detailLink');
+    const url = (d.link || '').trim();
+
+    link.textContent = url || 'Not provided';
+    link.href = url && /^https?:\/\//i.test(url) ? url : '#';
+
+    document.getElementById('detailsModal').classList.add('show');
+}
+
+async function editScheme(id) {
+    if (!id) return;
+
+    try {
+        const response = await fetch(
+            '/admin/government-schemes/' + encodeURIComponent(id) + '/data',
+            {
+                headers: { 'Accept': 'application/json' }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error('Unable to load scheme details.');
+        }
+
+        const scheme = await response.json();
+
+        document.getElementById('schemeId').value = scheme.id ?? id;
+        document.getElementById('schemeName').value = scheme.name ?? '';
+        document.getElementById('schemeCategory').value = (scheme.category ?? '').toLowerCase();
+        document.getElementById('schemeDepartment').value = scheme.department ?? '';
+        document.getElementById('schemeLastDate').value = scheme.lastDate ?? '';
+        document.getElementById('schemeStatus').value = (scheme.status ?? 'ACTIVE').toUpperCase();
+        document.getElementById('schemeBenefit').value = scheme.benefit ?? '';
+        document.getElementById('schemeEligibility').value = scheme.eligibility ?? '';
+        document.getElementById('schemeDescription').value = scheme.description ?? '';
+        document.getElementById('schemeLink').value = scheme.applicationLink ?? '';
+
+        document.getElementById('schemeForm').action = '/admin/government-schemes/save';
+        document.getElementById('modalTitle').innerHTML =
+            '<i class="fa-solid fa-pen-to-square" style="color:#1f8a55;margin-right:8px;"></i> Edit Government Scheme';
+
+        document.getElementById('schemeModal').classList.add('show');
+
+    } catch (error) {
+        alert(error.message || 'Unable to load scheme details.');
+    }
+}
+
+function applyFilters() {
+    const search = document.getElementById('schemeSearch').value.toLowerCase().trim();
+    const category = document.getElementById('categoryFilter').value.toLowerCase();
+    const status = document.getElementById('statusFilter').value.toLowerCase();
+
+    const rows = document.querySelectorAll('#schemesTable tr.scheme-row');
+    let visible = 0;
+
+    rows.forEach(row => {
+        const d = row.dataset;
+
+        const searchText = [
+            d.name,
+            d.description,
+            d.department,
+            d.category
+        ].join(' ').toLowerCase();
+
+        const matchesSearch = searchText.includes(search);
+        const matchesCategory = !category ||
+            (d.category || '').toLowerCase() === category;
+        const matchesStatus = !status ||
+            (d.status || '').toLowerCase() === status;
+
+        const show = matchesSearch && matchesCategory && matchesStatus;
+        row.style.display = show ? '' : 'none';
+
+        if (show) visible++;
+    });
+
+    document.getElementById('resultCount').textContent =
+        'Showing ' + visible + ' of ' + rows.length + ' schemes';
+}
+
+document.getElementById('schemeSearch').addEventListener('input', applyFilters);
+
+document.getElementById('topSearch').addEventListener('input', function() {
+    document.getElementById('schemeSearch').value = this.value;
+    applyFilters();
+});
+
+document.getElementById('categoryFilter').addEventListener('change', applyFilters);
+document.getElementById('statusFilter').addEventListener('change', applyFilters);
+
+function resetFilters() {
+    document.getElementById('schemeSearch').value = '';
+    document.getElementById('topSearch').value = '';
+    document.getElementById('categoryFilter').value = '';
+    document.getElementById('statusFilter').value = '';
+    applyFilters();
+}
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeModal();
+        closeDetails();
+    }
+});
+
+applyFilters();
+</script>
+
+</body>
+</html>

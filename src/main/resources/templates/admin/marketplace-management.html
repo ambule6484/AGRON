@@ -1,0 +1,927 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON | Marketplace Management</title>
+
+    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
+    <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --sidebar-w: 272px;
+            --bg: #f5f8f5;
+            --surface: #fff;
+            --primary: #166534;
+            --primary-dark: #14532d;
+            --green: #1f8a55;
+            --lime: #79ad36;
+            --text: #1d2b21;
+            --muted: #7b897e;
+            --border: #e5ece6;
+            --shadow: 0 5px 20px rgba(25,65,39,.055);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button, input, select, textarea { font: inherit; }
+        a { color: inherit; text-decoration: none; }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            height: 100vh;
+            position: fixed;
+            inset: 0 auto 0 0;
+            background: #fff;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            height: 82px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 25px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 21px;
+            background: linear-gradient(135deg,#14532d,#1f8a55,#79ad36);
+        }
+
+        .brand-name { font-size: 23px; font-weight: 800; letter-spacing: 1px; color: var(--primary-dark); }
+        .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; font-weight: 700; }
+
+        .side-scroll { flex: 1; overflow-y: auto; padding: 18px 14px; }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: #9aa69d;
+            letter-spacing: 1.2px;
+            padding: 15px 12px 8px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            border-radius: 10px;
+            color: #66756a;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 3px 0;
+            transition: .2s;
+        }
+
+        .nav-link i { width: 19px; text-align: center; font-size: 15px; }
+        .nav-link:hover { background: #f0f7f1; color: var(--primary); }
+        .nav-link.active { background: #eaf5ec; color: var(--primary); font-weight: 800; }
+
+        .sidebar-bottom { padding: 15px; border-top: 1px solid var(--border); }
+        .admin-mini { display: flex; align-items: center; gap: 10px; padding: 8px; }
+        .avatar {
+            width: 37px; height: 37px; border-radius: 50%;
+            background: linear-gradient(135deg,#14532d,#79ad36);
+            display: grid; place-items: center; color: white; font-weight: 800;
+        }
+        .admin-mini strong { display: block; font-size: 12px; }
+        .admin-mini small { color: var(--muted); font-size: 10px; }
+
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+
+        .topbar {
+            height: 76px;
+            background: rgba(255,255,255,.96);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 500;
+        }
+
+        .top-left { display: flex; align-items: center; gap: 15px; }
+        .menu-btn {
+            display: none; border: 0; background: #f0f5f0;
+            width: 39px; height: 39px; border-radius: 10px;
+            color: var(--primary); cursor: pointer;
+        }
+
+        .breadcrumb { font-size: 12px; color: var(--muted); }
+        .breadcrumb strong { color: var(--primary); }
+
+        .top-right { display: flex; align-items: center; gap: 18px; }
+        .top-date { font-size: 12px; color: var(--muted); }
+        .top-icon {
+            width: 38px; height: 38px; border-radius: 11px;
+            background: #f4f7f4; color: #607267;
+            display: grid; place-items: center; position: relative;
+        }
+        .notification-dot {
+            position: absolute; top: 8px; right: 8px;
+            width: 7px; height: 7px; background: #ef6464;
+            border-radius: 50%; border: 1px solid white;
+        }
+
+        .profile-menu { position: relative; }
+        .profile-trigger {
+            display: flex; align-items: center; gap: 9px;
+            border: 0; background: transparent; cursor: pointer; text-align: left;
+        }
+        .profile-trigger .avatar { width: 38px; height: 38px; }
+        .profile-trigger strong { display: block; font-size: 12px; }
+        .profile-trigger small { font-size: 10px; color: var(--muted); }
+
+        .dropdown {
+            display: none; position: absolute; right: 0; top: 50px;
+            width: 190px; padding: 8px; background: white;
+            border: 1px solid var(--border); border-radius: 12px;
+            box-shadow: var(--shadow); z-index: 100;
+        }
+        .dropdown.show { display: block; }
+        .dropdown a, .dropdown button {
+            display: flex; width: 100%; gap: 9px; align-items: center;
+            padding: 10px; border: 0; background: none; cursor: pointer;
+            border-radius: 8px; font-size: 12px; color: #526257;
+        }
+        .dropdown a:hover, .dropdown button:hover { background: #f0f7f1; color: var(--primary); }
+
+        .content { padding: 30px 32px; max-width: 1600px; margin: auto; }
+
+        .page-heading {
+            display: flex; justify-content: space-between;
+            align-items: center; gap: 15px; margin-bottom: 25px;
+        }
+        .page-heading h1 { font-size: 25px; font-weight: 800; letter-spacing: -.5px; }
+        .page-heading p { color: var(--muted); font-size: 13px; margin-top: 5px; }
+
+        .heading-tag {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 8px 12px; background: #eaf5ec; color: var(--primary);
+            border-radius: 9px; font-size: 11px; font-weight: 700;
+        }
+
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(4,1fr);
+            gap: 17px; margin-bottom: 23px;
+        }
+        .stat-card {
+            background: white; border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 19px; box-shadow: var(--shadow);
+        }
+        .stat-top { display: flex; align-items: center; justify-content: space-between; }
+        .stat-icon {
+            width: 42px; height: 42px; border-radius: 12px;
+            display: grid; place-items: center; font-size: 17px;
+        }
+        .stat-icon.green { background: #e8f5eb; color: #23834b; }
+        .stat-icon.blue { background: #eaf2fc; color: #3976bd; }
+        .stat-icon.orange { background: #fff3e5; color: #dc8b32; }
+        .stat-icon.purple { background: #f2edfc; color: #8761c5; }
+        .stat-value { font-size: 26px; font-weight: 800; margin-top: 13px; }
+        .stat-label { color: var(--muted); font-size: 12px; margin-top: 3px; }
+        .stat-note { font-size: 10px; color: #23834b; margin-top: 9px; font-weight: 700; }
+
+        .panel {
+            background: white; border: 1px solid var(--border);
+            border-radius: var(--radius); box-shadow: var(--shadow);
+            margin-bottom: 22px; overflow: hidden;
+        }
+        .panel-header {
+            padding: 19px 22px; display: flex; justify-content: space-between;
+            align-items: center; border-bottom: 1px solid var(--border); gap: 12px;
+        }
+        .panel-header h2 { font-size: 15px; font-weight: 800; }
+        .panel-header p { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+        .filters {
+            padding: 17px 22px; display: flex; align-items: center;
+            gap: 11px; flex-wrap: wrap;
+        }
+        .search-box { position: relative; flex: 1; min-width: 210px; }
+        .search-box i {
+            position: absolute; left: 13px; top: 50%;
+            transform: translateY(-50%); color: #99a69c; font-size: 13px;
+        }
+        .search-box input {
+            width: 100%; height: 40px; border: 1px solid var(--border);
+            border-radius: 9px; padding: 0 12px 0 37px;
+            outline: none; font-size: 12px; background: #fbfdfb;
+        }
+        .search-box input:focus, .filter-select:focus {
+            border-color: #65a879; box-shadow: 0 0 0 3px rgba(31,138,85,.08);
+        }
+        .filter-select {
+            height: 40px; min-width: 145px; padding: 0 12px;
+            border: 1px solid var(--border); border-radius: 9px;
+            background: #fbfdfb; color: #58685d; font-size: 12px; outline: none;
+        }
+
+        .btn {
+            border: 0; border-radius: 9px; padding: 11px 15px;
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 8px; cursor: pointer; font-size: 12px; font-weight: 700; transition: .2s;
+        }
+        .btn-primary { background: linear-gradient(120deg,#14532d,#1f8a55); color: white; }
+        .btn-primary:hover { box-shadow: 0 5px 13px rgba(31,138,85,.2); transform: translateY(-1px); }
+        .btn-light { background: #eff5ef; color: var(--primary); }
+        .btn-light:hover { background: #e4f0e5; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 930px; }
+        thead { background: #f8faf8; }
+        th {
+            padding: 13px 17px; text-align: left; color: #829087;
+            font-size: 10px; text-transform: uppercase; letter-spacing: .6px;
+            font-weight: 800; white-space: nowrap;
+        }
+        td {
+            padding: 14px 17px; border-top: 1px solid #edf1ed;
+            font-size: 12px; color: #526157; white-space: nowrap;
+        }
+        tbody tr:hover { background: #fbfdfb; }
+
+        .product-cell { display: flex; align-items: center; gap: 10px; }
+        .product-image {
+            width: 40px; height: 40px; border-radius: 10px;
+            background: #edf6ed; display: grid; place-items: center;
+            color: #4b8b43; font-size: 16px; overflow: hidden;
+        }
+        .product-image img { width: 100%; height: 100%; object-fit: cover; }
+        .product-cell strong { display: block; color: #27372b; font-size: 12px; }
+        .product-cell small { color: #96a198; font-size: 10px; }
+
+        .seller strong { display: block; color: #35463a; font-size: 11px; }
+        .seller small { color: #96a198; font-size: 10px; }
+        .product-price { font-weight: 800; color: #243a2b; }
+        .category-label {
+            display: inline-block; padding: 5px 9px; border-radius: 7px;
+            background: #eff5ef; color: #47734e; font-size: 10px; font-weight: 700;
+        }
+        .status {
+            padding: 5px 9px; border-radius: 20px;
+            font-size: 10px; font-weight: 800; display: inline-block;
+        }
+        .status.active { background: #e8f5eb; color: #23834b; }
+        .status.pending { background: #fff3e5; color: #c47b22; }
+        .status.rejected { background: #fdecec; color: #cb5151; }
+        .status.inactive { background: #f1f2f1; color: #7b857d; }
+
+        .action-group { display: flex; gap: 6px; }
+        .action-btn {
+            width: 30px; height: 30px; border: 1px solid var(--border);
+            border-radius: 8px; background: white; color: #718075; cursor: pointer;
+        }
+        .action-btn:hover { color: var(--primary); background: #edf6ee; }
+        .action-btn.delete:hover { color: #d34c4c; background: #fff0f0; }
+
+        .empty-state { text-align: center; padding: 45px 15px; color: var(--muted); }
+        .empty-state i { font-size: 30px; color: #b7c8ba; margin-bottom: 12px; }
+        .empty-state h3 { font-size: 14px; color: #526157; margin-bottom: 5px; }
+        .empty-state p { font-size: 12px; }
+
+        .table-footer {
+            padding: 14px 20px; display: flex; justify-content: space-between;
+            align-items: center; color: var(--muted); font-size: 11px;
+            border-top: 1px solid var(--border);
+        }
+
+        .modal-backdrop {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15,35,21,.48); z-index: 1500;
+            align-items: center; justify-content: center; padding: 18px;
+        }
+        .modal-backdrop.show { display: flex; }
+        .modal {
+            background: white; width: 100%; max-width: 570px;
+            border-radius: 17px; box-shadow: 0 20px 60px rgba(0,0,0,.18);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-header {
+            padding: 19px 22px; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .modal-header h3 { font-size: 16px; font-weight: 800; }
+        .close-btn {
+            width: 32px; height: 32px; border: 0; border-radius: 8px;
+            background: #f1f5f1; color: #607267; cursor: pointer;
+        }
+        .modal-body { padding: 22px; }
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .detail-item {
+            background: #f8faf8; padding: 13px; border-radius: 10px;
+            border: 1px solid #edf1ed;
+        }
+        .detail-item.full { grid-column: 1/-1; }
+        .detail-item small {
+            display: block; color: #8b988e; font-size: 10px;
+            text-transform: uppercase; font-weight: 800; margin-bottom: 6px;
+        }
+        .detail-item strong { color: #34483a; font-size: 13px; overflow-wrap: anywhere; }
+        .modal-actions {
+            display: flex; justify-content: flex-end; gap: 9px;
+            padding: 15px 22px; border-top: 1px solid var(--border);
+        }
+
+        .page-footer {
+            text-align: center; padding: 20px 10px 8px;
+            color: #9aa69d; font-size: 10px;
+        }
+
+        .overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15,35,21,.35); z-index: 900;
+        }
+        .overlay.show { display: block; }
+
+        @media(max-width:1200px) {
+            .stats-grid { grid-template-columns: repeat(2,1fr); }
+        }
+        @media(max-width:1000px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .menu-btn { display: grid; place-items: center; }
+        }
+        @media(max-width:650px) {
+            .topbar { padding: 0 15px; height: 66px; }
+            .content { padding: 22px 14px; }
+            .page-heading { align-items: flex-start; flex-direction: column; }
+            .stats-grid { gap: 10px; }
+            .stat-card { padding: 14px; }
+            .stat-value { font-size: 22px; }
+            .top-date, .profile-trigger div:not(.avatar), .profile-trigger > i { display: none; }
+            .filters { padding: 14px; }
+            .search-box { min-width: 100%; }
+            .filter-select { flex: 1; min-width: 120px; }
+            .panel-header { padding: 16px; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .detail-item.full { grid-column: auto; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+        <div>
+            <div class="brand-name">AGRON</div>
+            <div class="brand-sub">SMART AGRICULTURE</div>
+        </div>
+    </div>
+
+    <div class="side-scroll">
+        <div class="nav-label">Overview</div>
+        <a th:href="@{/admin/dashboard}" class="nav-link">
+            <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </a>
+
+        <div class="nav-label">User Management</div>
+        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
+        <a th:href="@{/admin/farmers}" class="nav-link"><i class="fa-solid fa-tractor"></i> Farmers</a>
+        <a th:href="@{/admin/general-users}" class="nav-link"><i class="fa-solid fa-user"></i> General Users</a>
+        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
+        <a th:href="@{/admin/blocked-users}" class="nav-link"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+
+        <div class="nav-label">Agriculture Management</div>
+        <a th:href="@{/admin/crop-information}" class="nav-link"><i class="fa-solid fa-seedling"></i> Crop Information</a>
+        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-book-open"></i> Agricultural Content</a>
+        <a th:href="@{/admin/mandi-prices}" class="nav-link"><i class="fa-solid fa-indian-rupee-sign"></i> Mandi Prices</a>
+        <a th:href="@{/admin/disease-reports}" class="nav-link"><i class="fa-solid fa-virus"></i> Disease Reports</a>
+
+        <div class="nav-label">Platform Management</div>
+        <a th:href="@{/admin/marketplace-management}" class="nav-link active"><i class="fa-solid fa-store"></i> Marketplace Management</a>
+        <a th:href="@{/admin/government-schemes}" class="nav-link"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
+        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+        <a th:href="@{/admin/feedback-management}" class="nav-link"><i class="fa-solid fa-comments"></i> Feedback</a>
+
+        <div class="nav-label">Analytics & Reports</div>
+        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-robot"></i> AI Usage</a>
+        <a th:href="@{/admin/farmer-activity}" class="nav-link"><i class="fa-solid fa-chart-line"></i> Farmer Activity</a>
+
+        <div class="nav-label">System Management</div>
+        <a th:href="@{/admin/account-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> Account Settings</a>
+        <a th:href="@{/admin/admin-profile}" class="nav-link"><i class="fa-solid fa-id-card"></i> Admin Profile</a>
+    </div>
+
+    <div class="sidebar-bottom">
+        <div class="admin-mini">
+            <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
+            <div>
+                <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
+                <small>System Admin</small>
+            </div>
+        </div>
+
+        <a th:href="@{/admin/admin-profile}" class="nav-link">
+            <i class="fa-regular fa-user"></i> My Profile
+        </a>
+        <a th:href="@{/admin/account-settings}" class="nav-link">
+            <i class="fa-solid fa-sliders"></i> Account Settings
+        </a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="nav-link" style="width:100%;border:0;background:transparent;cursor:pointer;text-align:left;">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </form>
+    </div>
+</aside>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<main class="main">
+    <header class="topbar">
+        <div class="top-left">
+            <button class="menu-btn" onclick="toggleSidebar()" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="breadcrumb">
+                Platform Management <span>/</span> <strong>Marketplace Management</strong>
+            </div>
+        </div>
+
+        <div class="top-right">
+            <span class="top-date" id="currentDate"></span>
+            <div class="top-icon">
+                <i class="fa-regular fa-bell"></i>
+                <span class="notification-dot"></span>
+            </div>
+
+            <div class="profile-menu">
+                <button class="profile-trigger" onclick="toggleProfileMenu()">
+                    <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
+                    <div>
+                        <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
+                        <small>Administrator</small>
+                    </div>
+                    <i class="fa-solid fa-chevron-down" style="font-size:10px;color:#8b988e;"></i>
+                </button>
+
+                <div class="dropdown" id="profileDropdown">
+                    <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> Admin Profile</a>
+                    <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> Account Settings</a>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="content">
+
+        <div class="page-heading">
+            <div>
+                <h1>Marketplace Management</h1>
+                <p>Manage agricultural products, seller listings and marketplace activity.</p>
+            </div>
+            <span class="heading-tag"><i class="fa-solid fa-store"></i> Marketplace Control</span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon green"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    <i class="fa-solid fa-layer-group" style="color:#23834b;"></i>
+                </div>
+                <div class="stat-value" th:text="${totalProducts != null ? totalProducts : 0}">0</div>
+                <div class="stat-label">Total Products</div>
+                <div class="stat-note">All marketplace listings</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon blue"><i class="fa-solid fa-circle-check"></i></div>
+                    <i class="fa-solid fa-check" style="color:#3976bd;"></i>
+                </div>
+                <div class="stat-value" th:text="${activeProducts != null ? activeProducts : 0}">0</div>
+                <div class="stat-label">Active Products</div>
+                <div class="stat-note" style="color:#3976bd;">Published listings</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div>
+                    <i class="fa-solid fa-hourglass-half" style="color:#dc8b32;"></i>
+                </div>
+                <div class="stat-value" th:text="${pendingProducts != null ? pendingProducts : 0}">0</div>
+                <div class="stat-label">Pending Products</div>
+                <div class="stat-note" style="color:#dc8b32;">Awaiting review</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+                    <i class="fa-solid fa-user-group" style="color:#8761c5;"></i>
+                </div>
+                <div class="stat-value" th:text="${totalSellers != null ? totalSellers : 0}">0</div>
+                <div class="stat-label">Total Sellers</div>
+                <div class="stat-note" style="color:#8761c5;">Registered sellers</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2><i class="fa-solid fa-box-open" style="color:#23834b;margin-right:7px;"></i> Product Listings</h2>
+                    <p>View and manage products listed by AGRON sellers.</p>
+                </div>
+                <button class="btn btn-light" onclick="exportProducts()">
+                    <i class="fa-solid fa-download"></i> Export CSV
+                </button>
+            </div>
+
+            <div class="filters">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput"
+                           placeholder="Search product, seller or category..."
+                           oninput="filterProducts()">
+                </div>
+
+                <select class="filter-select" id="categoryFilter" onchange="filterProducts()">
+                    <option value="">All Categories</option>
+                    <option th:each="category : ${productCategories}"
+                            th:if="${productCategories != null}"
+                            th:value="${category}"
+                            th:text="${category}">Seeds</option>
+                </select>
+
+                <select class="filter-select" id="statusFilter" onchange="filterProducts()">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="pending">Pending</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+
+                <button class="btn btn-light" onclick="resetFilters()">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+            </div>
+
+            <div class="table-wrap">
+                <table id="productTable">
+                    <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Seller</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Listed Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="productTableBody">
+                    <tr th:each="product : ${products}"
+                        th:attr="data-name=${product.name},
+                                 data-seller=${product.seller != null ? product.seller.name : ''},
+                                 data-category=${product.category},
+                                 data-status=${product.status}">
+
+                        <td>
+                            <div class="product-cell">
+                                <div class="product-image">
+                                    <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                                         th:src="${product.imageUrl}" alt="Product image">
+                                    <i th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                                       class="fa-solid fa-seedling"></i>
+                                </div>
+                                <div>
+                                    <strong th:text="${product.name}">Product Name</strong>
+                                    <small th:text="${product.id != null ? 'ID: ' + product.id : 'Product listing'}">Product listing</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="seller">
+                                <strong th:text="${product.seller != null ? product.seller.name : 'Unknown Seller'}">Seller</strong>
+                                <small th:text="${product.seller != null ? product.seller.email : 'No seller information'}">seller@email.com</small>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="category-label"
+                                  th:text="${product.category != null ? product.category : 'Other'}">Seeds</span>
+                        </td>
+
+                        <td>
+                            <span class="product-price">
+                                ₹<span th:text="${product.price != null ? #numbers.formatDecimal(product.price,1,2) : '0.00'}">0.00</span>
+                            </span>
+                        </td>
+
+                        <td th:text="${product.stock != null ? product.stock : 'N/A'}">0</td>
+
+                        <td th:text="${product.createdAt != null ? #temporals.format(product.createdAt,'dd MMM yyyy') : 'N/A'}">10 Dec 2026</td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${product.status != null ? #strings.toLowerCase(product.status) : 'inactive'}"
+                                  th:text="${product.status != null ? product.status : 'Inactive'}">Active</span>
+                        </td>
+
+                        <td>
+                            <div class="action-group">
+                                <button type="button" class="action-btn"
+                                        title="View product"
+                                        th:attr="data-product-id=${product.id}"
+                                        onclick="viewProduct(this.dataset.productId)">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+
+                                <form th:if="${product.id != null}"
+                                      th:action="@{/admin/marketplace-management/{id}/status(id=${product.id})}"
+                                      method="post"
+                                      style="display:inline;">
+                                    <input type="hidden" name="status"
+                                           th:value="${product.status != null and #strings.toLowerCase(product.status) == 'active' ? 'INACTIVE' : 'ACTIVE'}">
+                                    <button type="submit" class="action-btn"
+                                            th:title="${product.status != null and #strings.toLowerCase(product.status) == 'active' ? 'Deactivate product' : 'Activate product'}"
+                                            onclick="return confirm('Are you sure you want to change this product status?')">
+                                        <i class="fa-solid fa-power-off"></i>
+                                    </button>
+                                </form>
+
+                                <form th:if="${product.id != null}"
+                                      th:action="@{/admin/marketplace-management/{id}/delete(id=${product.id})}"
+                                      method="post"
+                                      style="display:inline;"
+                                      onsubmit="return confirm('Are you sure you want to delete this product listing? This action cannot be undone.');">
+                                    <button type="submit" class="action-btn delete" title="Delete product">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${products == null or #lists.isEmpty(products)}">
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-store"></i>
+                                <h3>No Products Found</h3>
+                                <p>Marketplace product listings will appear here when sellers add products.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                <span id="recordCount">Showing available products</span>
+                <span><i class="fa-solid fa-circle-check" style="color:#239452;"></i> Marketplace Management</span>
+            </div>
+        </div>
+
+        <div class="page-footer">
+            © 2026 AGRON · Smart Agriculture · Admin Console
+        </div>
+    </section>
+</main>
+
+<!-- Product Details Modal -->
+<div class="modal-backdrop" id="productModal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-box-open" style="color:#23834b;margin-right:7px;"></i> Product Details</h3>
+            <button class="close-btn" onclick="closeProductModal()" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <small>Product Name</small>
+                    <strong id="detailName">-</strong>
+                </div>
+                <div class="detail-item">
+                    <small>Category</small>
+                    <strong id="detailCategory">-</strong>
+                </div>
+                <div class="detail-item">
+                    <small>Seller</small>
+                    <strong id="detailSeller">-</strong>
+                </div>
+                <div class="detail-item">
+                    <small>Price</small>
+                    <strong id="detailPrice">-</strong>
+                </div>
+                <div class="detail-item">
+                    <small>Stock</small>
+                    <strong id="detailStock">-</strong>
+                </div>
+                <div class="detail-item">
+                    <small>Status</small>
+                    <strong id="detailStatus">-</strong>
+                </div>
+                <div class="detail-item full">
+                    <small>Description</small>
+                    <strong id="detailDescription">No description available.</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-light" onclick="closeProductModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarOverlay').classList.toggle('show');
+    }
+
+    function toggleProfileMenu() {
+        document.getElementById('profileDropdown').classList.toggle('show');
+    }
+
+    document.addEventListener('click', function(event) {
+        const menu = document.getElementById('profileDropdown');
+        const trigger = document.querySelector('.profile-trigger');
+
+        if (menu && trigger && !menu.contains(event.target) && !trigger.contains(event.target)) {
+            menu.classList.remove('show');
+        }
+    });
+
+    document.getElementById('currentDate').textContent =
+        new Date().toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+
+    function filterProducts() {
+        const search = document.getElementById('searchInput').value.toLowerCase().trim();
+        const category = document.getElementById('categoryFilter').value.toLowerCase();
+        const status = document.getElementById('statusFilter').value.toLowerCase();
+
+        const rows = document.querySelectorAll('#productTableBody tr[data-name]');
+        let visible = 0;
+
+        rows.forEach(row => {
+            const name = (row.dataset.name || '').toLowerCase();
+            const seller = (row.dataset.seller || '').toLowerCase();
+            const rowCategory = (row.dataset.category || '').toLowerCase();
+            const rowStatus = (row.dataset.status || '').toLowerCase();
+
+            const matchesSearch =
+                name.includes(search) ||
+                seller.includes(search) ||
+                rowCategory.includes(search);
+
+            const matchesCategory = !category || rowCategory === category;
+            const matchesStatus = !status || rowStatus === status;
+
+            const show = matchesSearch && matchesCategory && matchesStatus;
+            row.style.display = show ? '' : 'none';
+
+            if (show) visible++;
+        });
+
+        document.getElementById('recordCount').textContent =
+            `Showing ${visible} of ${rows.length} products`;
+    }
+
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('categoryFilter').value = '';
+        document.getElementById('statusFilter').value = '';
+        filterProducts();
+    }
+
+    function viewProduct(id) {
+        const rows = document.querySelectorAll('#productTableBody tr[data-name]');
+        let selectedRow = null;
+
+        rows.forEach(row => {
+            const button = row.querySelector('[data-product-id]');
+            if (button && String(button.dataset.productId) === String(id)) {
+                selectedRow = row;
+            }
+        });
+
+        if (!selectedRow) {
+            alert('Product details could not be found.');
+            return;
+        }
+
+        const cells = selectedRow.querySelectorAll('td');
+        const productName = cells[0].querySelector('strong')?.textContent.trim() || '-';
+        const sellerName = cells[1].querySelector('strong')?.textContent.trim() || '-';
+        const category = cells[2].textContent.trim() || '-';
+        const price = cells[3].textContent.trim() || '-';
+        const stock = cells[4].textContent.trim() || '-';
+        const status = cells[6].textContent.trim() || '-';
+
+        document.getElementById('detailName').textContent = productName;
+        document.getElementById('detailSeller').textContent = sellerName;
+        document.getElementById('detailCategory').textContent = category;
+        document.getElementById('detailPrice').textContent = price;
+        document.getElementById('detailStock').textContent = stock;
+        document.getElementById('detailStatus').textContent = status;
+        document.getElementById('detailDescription').textContent = 'Description is not available in this listing view.';
+
+        document.getElementById('productModal').classList.add('show');
+    }
+
+    function closeProductModal() {
+        document.getElementById('productModal').classList.remove('show');
+    }
+
+    function closeModalOnBackdrop(event) {
+        if (event.target.id === 'productModal') {
+            closeProductModal();
+        }
+    }
+
+    function exportProducts() {
+        const rows = [...document.querySelectorAll('#productTableBody tr[data-name]')]
+            .filter(row => row.style.display !== 'none');
+
+        if (!rows.length) {
+            alert('No products available to export.');
+            return;
+        }
+
+        const headers = ['Product', 'Seller', 'Category', 'Price', 'Stock', 'Listed Date', 'Status'];
+
+        const data = rows.map(row => {
+            const cells = row.querySelectorAll('td');
+            return [
+                cells[0].querySelector('strong')?.textContent.trim() || '',
+                cells[1].querySelector('strong')?.textContent.trim() || '',
+                cells[2].textContent.trim(),
+                cells[3].textContent.trim(),
+                cells[4].textContent.trim(),
+                cells[5].textContent.trim(),
+                cells[6].textContent.trim()
+            ];
+        });
+
+        const escapeCSV = value => `"${String(value).replace(/"/g, '""')}"`;
+        const csv = [headers, ...data]
+            .map(row => row.map(escapeCSV).join(','))
+            .join('\r\n');
+
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = 'agron-marketplace-products.csv';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    filterProducts();
+</script>
+
+</body>
+</html>
