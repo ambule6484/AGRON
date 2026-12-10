@@ -1,0 +1,2315 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AGRON | Crop Advisory</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+
+        :root {
+            --green: #23834c;
+            --dark-green: #155b35;
+            --light-green: #eaf6ee;
+            --background: #f5f8f5;
+            --white: #ffffff;
+            --text: #1d3024;
+            --muted: #849087;
+            --border: #e8eee9;
+            --orange: #e99a35;
+            --red: #dc6262;
+            --blue: #5287d9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        button, input, select, textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 25px 17px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: .3s;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 10px 28px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            background: var(--light-green);
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .brand-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--dark-green);
+            letter-spacing: 1px;
+        }
+
+        .brand-name span {
+            color: var(--green);
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            color: var(--muted);
+            font-weight: 700;
+            letter-spacing: 1.3px;
+        }
+
+        .menu-label {
+            font-size: 10px;
+            color: #a3ada5;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            padding: 15px 12px 10px;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 13px;
+            border-radius: 9px;
+            color: #69776d;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .nav-link i {
+            width: 19px;
+            text-align: center;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--light-green);
+            color: var(--dark-green);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .expert-mini {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 9px;
+            border-top: 1px solid var(--border);
+            margin-top: 15px;
+        }
+
+        .avatar {
+            width: 39px;
+            height: 39px;
+            border-radius: 50%;
+            background: #e3f2e7;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .expert-mini h4 {
+            font-size: 12px;
+        }
+
+        .expert-mini p {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 260px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 76px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .breadcrumb {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .icon-btn {
+            width: 37px;
+            height: 37px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 9px;
+            color: #65766a;
+        }
+
+        .mobile-toggle {
+            display: none;
+            border: none;
+            background: transparent;
+            color: var(--green);
+            font-size: 20px;
+        }
+
+        /* CONTENT */
+
+        .content {
+            max-width: 1600px;
+            margin: auto;
+            padding: 30px 35px 50px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .primary-btn {
+            background: var(--green);
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .primary-btn:hover {
+            background: var(--dark-green);
+            transform: translateY(-1px);
+        }
+
+        /* HERO */
+
+        .hero {
+            background: linear-gradient(110deg, #155b35, #27834d 65%, #55a86c);
+            border-radius: 14px;
+            padding: 27px 30px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            overflow: hidden;
+            position: relative;
+            min-height: 145px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.15);
+            font-size: 10px;
+            margin-bottom: 12px;
+        }
+
+        .hero h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            font-size: 12px;
+            opacity: .85;
+            max-width: 500px;
+            line-height: 1.7;
+        }
+
+        .hero-icon {
+            font-size: 75px;
+            padding-right: 35px;
+            opacity: .8;
+        }
+
+        /* STATS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 19px;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        .green { background: #e9f6ec; color: #28834b; }
+        .orange { background: #fff3e5; color: #e79a36; }
+        .blue { background: #eaf1ff; color: #5484d5; }
+        .purple { background: #f2edff; color: #9273ce; }
+
+        .stat-number {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .stat-title {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        /* TOOLBAR */
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 19px;
+        }
+
+        .search-box {
+            width: 270px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: white;
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: var(--muted);
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 11px;
+            color: var(--text);
+        }
+
+        .filters {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            border: 1px solid var(--border);
+            background: white;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            color: #647267;
+            outline: none;
+        }
+
+        /* CATEGORY */
+
+        .category-list {
+            display: flex;
+            gap: 9px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        .category-btn {
+            border: 1px solid var(--border);
+            background: white;
+            color: #647267;
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 11px;
+            white-space: nowrap;
+            font-weight: 600;
+        }
+
+        .category-btn.active,
+        .category-btn:hover {
+            background: var(--green);
+            color: white;
+            border-color: var(--green);
+        }
+
+        /* ADVISORY GRID */
+
+        .advisory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+        }
+
+        .advisory-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: .25s;
+        }
+
+        .advisory-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 28px rgba(30,75,40,.07);
+        }
+
+        .card-banner {
+            height: 135px;
+            background: linear-gradient(135deg, #e8f4e9, #cfe8d3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .card-banner i {
+            font-size: 53px;
+            color: #31814c;
+        }
+
+        .category-tag {
+            position: absolute;
+            left: 13px;
+            top: 13px;
+            background: white;
+            color: var(--green);
+            border-radius: 20px;
+            padding: 5px 10px;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .card-body {
+            padding: 18px;
+        }
+
+        .card-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 9px;
+        }
+
+        .card-title-row h3 {
+            font-size: 15px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .card-description {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+            min-height: 55px;
+            margin-bottom: 14px;
+        }
+
+        .crop-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 11px;
+            padding: 13px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-item i {
+            color: var(--green);
+            font-size: 13px;
+        }
+
+        .info-item span {
+            display: block;
+            font-size: 9px;
+            color: var(--muted);
+        }
+
+        .info-item strong {
+            display: block;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 14px;
+        }
+
+        .card-footer small {
+            color: var(--muted);
+            font-size: 9px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .view-btn {
+            background: var(--light-green);
+            color: var(--green);
+        }
+
+        .edit-btn {
+            background: #edf2ff;
+            color: #5281cf;
+        }
+
+        .delete-btn {
+            background: #fff0ef;
+            color: #d35b55;
+        }
+
+        .empty-state {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 50px 15px;
+            text-align: center;
+            color: var(--muted);
+            display: none;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state i {
+            font-size: 35px;
+            color: #a2bca6;
+            margin-bottom: 12px;
+        }
+
+        /* MODAL */
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15,35,20,.55);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            animation: modalIn .2s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 17px;
+        }
+
+        .close-btn {
+            border: none;
+            background: #f0f4f0;
+            border-radius: 7px;
+            width: 32px;
+            height: 32px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group label {
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            font-size: 11px;
+            color: var(--text);
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--green);
+        }
+
+        .form-group textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .secondary-btn {
+            background: white;
+            border: 1px solid var(--border);
+            color: #647267;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+
+        /* TOAST */
+
+        .toast {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            background: #185c36;
+            color: white;
+            padding: 13px 18px;
+            border-radius: 9px;
+            font-size: 12px;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: .3s;
+            pointer-events: none;
+            z-index: 300;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1150px) {
+            .advisory-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 10px 0 40px rgba(0,0,0,.1);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            .content {
+                padding: 23px 20px;
+            }
+        }
+
+        @media(max-width: 560px) {
+            .content {
+                padding: 19px 13px;
+            }
+
+            .topbar {
+                padding: 0 13px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-heading h1 {
+                font-size: 20px;
+            }
+
+            .hero {
+                padding: 22px 18px;
+            }
+
+            .hero h2 {
+                font-size: 17px;
+            }
+
+            .hero-icon {
+                font-size: 40px;
+                padding: 0;
+            }
+
+            .advisory-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+
+            .stat-number {
+                font-size: 22px;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .filters {
+                width: 100%;
+            }
+
+            .filter-select {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">
+            <i class="fa-solid fa-seedling"></i>
+        </div>
+
+        <div>
+            <div class="brand-name">AGR<span>ON</span></div>
+            <div class="brand-subtitle">SMART AGRICULTURE</div>
+        </div>
+    </div>
+
+    <div class="menu-label">MAIN MENU</div>
+
+    <nav class="nav-menu">
+
+        <a class="nav-link" th:href="@{/expert/dashboard}"
+           href="/expert/dashboard">
+            <i class="fa-solid fa-chart-pie"></i>
+            Dashboard
+        </a>
+
+        <a class="nav-link" th:href="@{/expert/queries}"
+           href="/expert/queries">
+            <i class="fa-solid fa-comments"></i>
+            Farmer Queries
+        </a>
+
+        <a class="nav-link active"
+           th:href="@{/expert/crop-advisory}"
+           href="/expert/crop-advisory">
+            <i class="fa-solid fa-leaf"></i>
+            Crop Advisory
+        </a>
+
+        <a class="nav-link" th:href="@{/expert/soil-reports}"
+           href="/expert/soil-reports">
+            <i class="fa-solid fa-flask"></i>
+            Soil Reports
+        </a>
+
+        <a class="nav-link" th:href="@{/expert/disease-analysis}"
+           href="/expert/disease-analysis">
+            <i class="fa-solid fa-bug"></i>
+            Disease Analysis
+        </a>
+
+        <div class="menu-label">MANAGEMENT</div>
+
+        <a class="nav-link" th:href="@{/expert/history}"
+           href="/expert/history">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Consultation History
+        </a>
+
+        <a class="nav-link" th:href="@{/expert/profile}"
+           href="/expert/profile">
+            <i class="fa-solid fa-user-doctor"></i>
+            Expert Profile
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <a class="nav-link" th:href="@{/logout}" href="/logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </a>
+
+        <div class="expert-mini">
+            <div class="avatar">AE</div>
+            <div>
+                <h4>Agriculture Expert</h4>
+                <p>Expert Account</p>
+            </div>
+        </div>
+
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+    <header class="topbar">
+
+        <div style="display:flex;align-items:center;gap:14px">
+
+            <button class="mobile-toggle" id="mobileToggle">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div>
+                <div class="topbar-heading">Crop Advisory</div>
+                <div class="breadcrumb">AGRON / Expert / Crop Advisory</div>
+            </div>
+
+        </div>
+
+        <div class="topbar-right">
+            <button class="icon-btn" id="notificationBtn">
+                <i class="fa-regular fa-bell"></i>
+            </button>
+            <div class="avatar">AE</div>
+        </div>
+
+    </header>
+
+
+    <div class="content">
+
+        <!-- PAGE HEADING -->
+
+        <div class="page-heading">
+
+            <div>
+                <h1>Crop Advisory Management 🌱</h1>
+                <p>Create, manage and share agricultural recommendations with farmers.</p>
+            </div>
+
+            <button class="primary-btn" id="addAdvisoryBtn">
+                <i class="fa-solid fa-plus"></i>
+                Create New Advisory
+            </button>
+
+        </div>
+
+
+        <!-- HERO -->
+
+        <div class="hero">
+
+            <div class="hero-content">
+
+                <span class="hero-tag">
+                    <i class="fa-solid fa-seedling"></i>
+                    AGRON AGRICULTURE EXPERT
+                </span>
+
+                <h2>Smart Crop Recommendations for Better Farming</h2>
+
+                <p>
+                    Help farmers select suitable crops, understand cultivation
+                    practices, manage nutrients and improve agricultural productivity.
+                </p>
+
+            </div>
+
+            <div class="hero-icon">
+                <i class="fa-solid fa-wheat-awn"></i>
+            </div>
+
+        </div>
+
+
+        <!-- STATISTICS -->
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon green">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                </div>
+                <div class="stat-number" id="totalAdvisories">6</div>
+                <div class="stat-title">Total Crop Advisories</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon orange">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                </div>
+                <div class="stat-number" id="totalCrops">6</div>
+                <div class="stat-title">Crop Types Covered</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+                <div class="stat-number">128</div>
+                <div class="stat-title">Farmers Consulted</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon purple">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                </div>
+                <div class="stat-number" id="publishedCount">6</div>
+                <div class="stat-title">Published Advisories</div>
+            </div>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTER -->
+
+        <div class="toolbar">
+
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput"
+                       placeholder="Search crop or advisory...">
+            </div>
+
+            <div class="filters">
+
+                <select class="filter-select" id="categoryFilter">
+                    <option value="all">All Categories</option>
+                    <option value="cereals">Cereals</option>
+                    <option value="pulses">Pulses</option>
+                    <option value="vegetables">Vegetables</option>
+                    <option value="fruits">Fruits</option>
+                    <option value="cash crops">Cash Crops</option>
+                </select>
+
+                <select class="filter-select" id="seasonFilter">
+                    <option value="all">All Seasons</option>
+                    <option value="kharif">Kharif</option>
+                    <option value="rabi">Rabi</option>
+                    <option value="zaid">Zaid</option>
+                    <option value="year-round">Year Round</option>
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- CATEGORIES -->
+
+        <div class="category-list">
+
+            <button class="category-btn active" data-category="all">
+                All Crops
+            </button>
+
+            <button class="category-btn" data-category="cereals">
+                <i class="fa-solid fa-wheat-awn"></i> Cereals
+            </button>
+
+            <button class="category-btn" data-category="pulses">
+                <i class="fa-solid fa-seedling"></i> Pulses
+            </button>
+
+            <button class="category-btn" data-category="vegetables">
+                <i class="fa-solid fa-carrot"></i> Vegetables
+            </button>
+
+            <button class="category-btn" data-category="fruits">
+                <i class="fa-solid fa-apple-whole"></i> Fruits
+            </button>
+
+            <button class="category-btn" data-category="cash crops">
+                <i class="fa-solid fa-industry"></i> Cash Crops
+            </button>
+
+        </div>
+
+
+        <!-- ADVISORY CARDS -->
+
+        <div class="advisory-grid" id="advisoryGrid">
+
+            <!-- WHEAT -->
+
+            <article class="advisory-card"
+                     data-category="cereals"
+                     data-season="rabi">
+
+                <div class="card-banner">
+                    <span class="category-tag">CEREALS</span>
+                    <i class="fa-solid fa-wheat-awn"></i>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="card-title-row">
+                        <h3>Wheat Cultivation</h3>
+                    </div>
+
+                    <p class="card-description">
+                        Guidance on wheat cultivation, seed selection,
+                        sowing practices and crop nutrient management.
+                    </p>
+
+                    <div class="crop-info">
+
+                        <div class="info-item">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div>
+                                <span>Season</span>
+                                <strong>Rabi</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-mountain"></i>
+                            <div>
+                                <span>Soil</span>
+                                <strong>Well-drained loamy</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-droplet"></i>
+                            <div>
+                                <span>Irrigation</span>
+                                <strong>As per crop stage</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-seedling"></i>
+                            <div>
+                                <span>Duration</span>
+                                <strong>Variety dependent</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer">
+                        <small>Expert recommendation</small>
+                        <div class="card-actions">
+                            <button class="action-btn view-btn view-advisory">View</button>
+                            <button class="action-btn edit-btn edit-advisory">Edit</button>
+                            <button class="action-btn delete-btn delete-advisory">Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="extra-info" hidden>
+                        Follow locally recommended wheat varieties and sowing windows. Apply fertilizers according to soil test results. Monitor irrigation and weeds at important crop growth stages.
+                    </div>
+
+                </div>
+            </article>
+
+
+            <!-- SOYBEAN -->
+
+            <article class="advisory-card"
+                     data-category="pulses"
+                     data-season="kharif">
+
+                <div class="card-banner">
+                    <span class="category-tag">PULSES</span>
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="card-title-row">
+                        <h3>Soybean Cultivation</h3>
+                    </div>
+
+                    <p class="card-description">
+                        Scientific guidance for soybean seed treatment,
+                        sowing, nutrient management and pest monitoring.
+                    </p>
+
+                    <div class="crop-info">
+
+                        <div class="info-item">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div>
+                                <span>Season</span>
+                                <strong>Kharif</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-mountain"></i>
+                            <div>
+                                <span>Soil</span>
+                                <strong>Well-drained soil</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-droplet"></i>
+                            <div>
+                                <span>Irrigation</span>
+                                <strong>Rainfall dependent</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-seedling"></i>
+                            <div>
+                                <span>Duration</span>
+                                <strong>Variety dependent</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer">
+                        <small>Expert recommendation</small>
+                        <div class="card-actions">
+                            <button class="action-btn view-btn view-advisory">View</button>
+                            <button class="action-btn edit-btn edit-advisory">Edit</button>
+                            <button class="action-btn delete-btn delete-advisory">Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="extra-info" hidden>
+                        Use suitable certified seed and recommended seed treatment. Maintain proper drainage. Monitor insects and diseases regularly and follow local agricultural university recommendations.
+                    </div>
+
+                </div>
+            </article>
+
+
+            <!-- TOMATO -->
+
+            <article class="advisory-card"
+                     data-category="vegetables"
+                     data-season="year-round">
+
+                <div class="card-banner">
+                    <span class="category-tag">VEGETABLES</span>
+                    <i class="fa-solid fa-apple-whole"></i>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="card-title-row">
+                        <h3>Tomato Cultivation</h3>
+                    </div>
+
+                    <p class="card-description">
+                        Recommendations for tomato nursery management,
+                        transplanting, irrigation and disease monitoring.
+                    </p>
+
+                    <div class="crop-info">
+
+                        <div class="info-item">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div>
+                                <span>Season</span>
+                                <strong>Region dependent</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-mountain"></i>
+                            <div>
+                                <span>Soil</span>
+                                <strong>Well-drained loamy</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-droplet"></i>
+                            <div>
+                                <span>Irrigation</span>
+                                <strong>Regular and balanced</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-seedling"></i>
+                            <div>
+                                <span>Duration</span>
+                                <strong>Variety dependent</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer">
+                        <small>Expert recommendation</small>
+                        <div class="card-actions">
+                            <button class="action-btn view-btn view-advisory">View</button>
+                            <button class="action-btn edit-btn edit-advisory">Edit</button>
+                            <button class="action-btn delete-btn delete-advisory">Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="extra-info" hidden>
+                        Use healthy seedlings, maintain appropriate plant spacing and avoid waterlogging. Monitor leaf symptoms and manage pests using integrated pest management practices.
+                    </div>
+
+                </div>
+            </article>
+
+
+            <!-- COTTON -->
+
+            <article class="advisory-card"
+                     data-category="cash crops"
+                     data-season="kharif">
+
+                <div class="card-banner">
+                    <span class="category-tag">CASH CROPS</span>
+                    <i class="fa-solid fa-cloud"></i>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="card-title-row">
+                        <h3>Cotton Cultivation</h3>
+                    </div>
+
+                    <p class="card-description">
+                        Cotton crop guidance covering variety selection,
+                        field preparation and pest management.
+                    </p>
+
+                    <div class="crop-info">
+
+                        <div class="info-item">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div>
+                                <span>Season</span>
+                                <strong>Kharif</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-mountain"></i>
+                            <div>
+                                <span>Soil</span>
+                                <strong>Suitable black soil</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-droplet"></i>
+                            <div>
+                                <span>Irrigation</span>
+                                <strong>As per soil moisture</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-seedling"></i>
+                            <div>
+                                <span>Duration</span>
+                                <strong>Variety dependent</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer">
+                        <small>Expert recommendation</small>
+                        <div class="card-actions">
+                            <button class="action-btn view-btn view-advisory">View</button>
+                            <button class="action-btn edit-btn edit-advisory">Edit</button>
+                            <button class="action-btn delete-btn delete-advisory">Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="extra-info" hidden>
+                        Select regionally recommended varieties. Monitor sucking pests and bollworms using field scouting and follow integrated pest management recommendations.
+                    </div>
+
+                </div>
+            </article>
+
+
+            <!-- SUGARCANE -->
+
+            <article class="advisory-card"
+                     data-category="cash crops"
+                     data-season="year-round">
+
+                <div class="card-banner">
+                    <span class="category-tag">CASH CROPS</span>
+                    <i class="fa-solid fa-cannabis"></i>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="card-title-row">
+                        <h3>Sugarcane Cultivation</h3>
+                    </div>
+
+                    <p class="card-description">
+                        Advice on sugarcane planting, setts, nutrient
+                        requirements, irrigation and crop maintenance.
+                    </p>
+
+                    <div class="crop-info">
+
+                        <div class="info-item">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div>
+                                <span>Season</span>
+                                <strong>Regional planting seasons</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-mountain"></i>
+                            <div>
+                                <span>Soil</span>
+                                <strong>Deep fertile soil</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-droplet"></i>
+                            <div>
+                                <span>Irrigation</span>
+                                <strong>Scheduled irrigation</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-seedling"></i>
+                            <div>
+                                <span>Duration</span>
+                                <strong>Variety dependent</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer">
+                        <small>Expert recommendation</small>
+                        <div class="card-actions">
+                            <button class="action-btn view-btn view-advisory">View</button>
+                            <button class="action-btn edit-btn edit-advisory">Edit</button>
+                            <button class="action-btn delete-btn delete-advisory">Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="extra-info" hidden>
+                        Use healthy planting material and recommended varieties. Maintain soil moisture, drainage and nutrient management according to soil test results and local recommendations.
+                    </div>
+
+                </div>
+            </article>
+
+
+            <!-- GRAM -->
+
+            <article class="advisory-card"
+                     data-category="pulses"
+                     data-season="rabi">
+
+                <div class="card-banner">
+                    <span class="category-tag">PULSES</span>
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="card-title-row">
+                        <h3>Chickpea Cultivation</h3>
+                    </div>
+
+                    <p class="card-description">
+                        Expert guidance on chickpea cultivation,
+                        seed selection and pod development.
+                    </p>
+
+                    <div class="crop-info">
+
+                        <div class="info-item">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div>
+                                <span>Season</span>
+                                <strong>Rabi</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-mountain"></i>
+                            <div>
+                                <span>Soil</span>
+                                <strong>Well-drained soil</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-droplet"></i>
+                            <div>
+                                <span>Irrigation</span>
+                                <strong>Critical stages</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fa-solid fa-seedling"></i>
+                            <div>
+                                <span>Duration</span>
+                                <strong>Variety dependent</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer">
+                        <small>Expert recommendation</small>
+                        <div class="card-actions">
+                            <button class="action-btn view-btn view-advisory">View</button>
+                            <button class="action-btn edit-btn edit-advisory">Edit</button>
+                            <button class="action-btn delete-btn delete-advisory">Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="extra-info" hidden>
+                        Use suitable varieties and healthy seed. Maintain proper crop spacing and monitor pod borer incidence. Follow local recommendations for nutrient and water management.
+                    </div>
+
+                </div>
+            </article>
+
+
+            <div class="empty-state" id="emptyState">
+                <i class="fa-solid fa-seedling"></i>
+                <h3>No Crop Advisory Found</h3>
+                <p>Try another search or category.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- CREATE / EDIT MODAL -->
+
+<div class="modal-overlay" id="advisoryModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <h2 id="modalTitle">Create Crop Advisory</h2>
+
+            <button class="close-btn" id="closeModal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <form id="advisoryForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Crop Name *</label>
+                    <input type="text" id="cropName"
+                           placeholder="Example: Wheat" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Crop Category *</label>
+                    <select id="cropCategory" required>
+                        <option value="">Select category</option>
+                        <option value="cereals">Cereals</option>
+                        <option value="pulses">Pulses</option>
+                        <option value="vegetables">Vegetables</option>
+                        <option value="fruits">Fruits</option>
+                        <option value="cash crops">Cash Crops</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Season *</label>
+                    <select id="cropSeason" required>
+                        <option value="">Select season</option>
+                        <option value="kharif">Kharif</option>
+                        <option value="rabi">Rabi</option>
+                        <option value="zaid">Zaid</option>
+                        <option value="year-round">Year Round</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Suitable Soil *</label>
+                    <input type="text" id="cropSoil"
+                           placeholder="Example: Black soil" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Irrigation Requirements</label>
+                    <input type="text" id="cropWater"
+                           placeholder="Example: Drip irrigation">
+                </div>
+
+                <div class="form-group">
+                    <label>Crop Duration</label>
+                    <input type="text" id="cropDuration"
+                           placeholder="Example: 120-150 days">
+                </div>
+
+                <div class="form-group full">
+                    <label>Advisory Description *</label>
+                    <textarea id="cropDescription"
+                              placeholder="Write crop cultivation guidance..."
+                              required></textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label>Fertilizer Recommendations</label>
+                    <textarea id="cropFertilizer"
+                              placeholder="Enter fertilizer and nutrient management guidance..."></textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label>Pest and Disease Management</label>
+                    <textarea id="cropPest"
+                              placeholder="Enter pest and disease prevention guidance..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" class="secondary-btn" id="cancelModal">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary-btn">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Save Advisory
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- VIEW DETAILS MODAL -->
+
+<div class="modal-overlay" id="viewModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+            <h2 id="viewTitle">Crop Details</h2>
+            <button class="close-btn" id="closeViewModal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="viewContent"
+             style="font-size:12px;line-height:1.9;color:#647267">
+        </div>
+
+        <div class="modal-footer">
+            <button class="primary-btn" id="closeViewButton">Close</button>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- TOAST -->
+
+<div class="toast" id="toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toastMessage">Success</span>
+</div>
+
+
+<script>
+
+    // ELEMENTS
+
+    const sidebar = document.getElementById("sidebar");
+
+    const advisoryModal = document.getElementById("advisoryModal");
+
+    const viewModal = document.getElementById("viewModal");
+
+    const advisoryGrid = document.getElementById("advisoryGrid");
+
+    let editingCard = null;
+
+
+    // TOAST
+
+    let toastTimer;
+
+    function showToast(message) {
+
+        const toast = document.getElementById("toast");
+
+        document.getElementById("toastMessage").textContent = message;
+
+        toast.classList.add("show");
+
+        clearTimeout(toastTimer);
+
+        toastTimer = setTimeout(() => {
+            toast.classList.remove("show");
+        }, 2800);
+
+    }
+
+
+    // MOBILE SIDEBAR
+
+    document.getElementById("mobileToggle").addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+
+
+    // OPEN CREATE MODAL
+
+    document.getElementById("addAdvisoryBtn").addEventListener("click", () => {
+
+        editingCard = null;
+
+        document.getElementById("advisoryForm").reset();
+
+        document.getElementById("modalTitle").textContent =
+            "Create Crop Advisory";
+
+        advisoryModal.classList.add("show");
+
+    });
+
+
+    // CLOSE CREATE MODAL
+
+    function closeAdvisoryModal() {
+        advisoryModal.classList.remove("show");
+    }
+
+    document.getElementById("closeModal").addEventListener("click", closeAdvisoryModal);
+
+    document.getElementById("cancelModal").addEventListener("click", closeAdvisoryModal);
+
+
+    // CREATE OR UPDATE ADVISORY
+
+    document.getElementById("advisoryForm").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const cropName = document.getElementById("cropName").value.trim();
+
+        const category = document.getElementById("cropCategory").value;
+
+        const season = document.getElementById("cropSeason").value;
+
+        const soil = document.getElementById("cropSoil").value.trim();
+
+        const water = document.getElementById("cropWater").value.trim();
+
+        const duration = document.getElementById("cropDuration").value.trim();
+
+        const description = document.getElementById("cropDescription").value.trim();
+
+        const fertilizer = document.getElementById("cropFertilizer").value.trim();
+
+        const pest = document.getElementById("cropPest").value.trim();
+
+        const values = {
+            cropName,
+            category,
+            season,
+            soil,
+            water,
+            duration,
+            description,
+            fertilizer,
+            pest
+        };
+
+        if (editingCard) {
+
+            updateCard(editingCard, values);
+
+            showToast("Crop advisory updated successfully.");
+
+        } else {
+
+            const card = createCard(values);
+
+            advisoryGrid.insertBefore(card,
+                document.getElementById("emptyState"));
+
+            showToast("New crop advisory added.");
+
+        }
+
+        closeAdvisoryModal();
+
+        document.getElementById("advisoryForm").reset();
+
+        updateStats();
+
+        applyFilters();
+
+    });
+
+
+    // CREATE CARD
+
+    function createCard(data) {
+
+        const card = document.createElement("article");
+
+        card.className = "advisory-card";
+
+        card.dataset.category = data.category;
+
+        card.dataset.season = data.season;
+
+        card.innerHTML = `
+            <div class="card-banner">
+                <span class="category-tag"></span>
+                <i class="fa-solid fa-seedling"></i>
+            </div>
+
+            <div class="card-body">
+
+                <div class="card-title-row">
+                    <h3></h3>
+                </div>
+
+                <p class="card-description"></p>
+
+                <div class="crop-info">
+
+                    <div class="info-item">
+                        <i class="fa-regular fa-calendar"></i>
+                        <div><span>Season</span><strong class="season-value"></strong></div>
+                    </div>
+
+                    <div class="info-item">
+                        <i class="fa-solid fa-mountain"></i>
+                        <div><span>Soil</span><strong class="soil-value"></strong></div>
+                    </div>
+
+                    <div class="info-item">
+                        <i class="fa-solid fa-droplet"></i>
+                        <div><span>Irrigation</span><strong class="water-value"></strong></div>
+                    </div>
+
+                    <div class="info-item">
+                        <i class="fa-solid fa-seedling"></i>
+                        <div><span>Duration</span><strong class="duration-value"></strong></div>
+                    </div>
+
+                </div>
+
+                <div class="card-footer">
+                    <small>Expert recommendation</small>
+
+                    <div class="card-actions">
+                        <button class="action-btn view-btn view-advisory">View</button>
+                        <button class="action-btn edit-btn edit-advisory">Edit</button>
+                        <button class="action-btn delete-btn delete-advisory">Delete</button>
+                    </div>
+                </div>
+
+                <div class="extra-info" hidden></div>
+                <div class="fertilizer-info" hidden></div>
+                <div class="pest-info" hidden></div>
+
+            </div>
+        `;
+
+        updateCard(card, data);
+
+        return card;
+
+    }
+
+
+    // UPDATE CARD
+
+    function updateCard(card, data) {
+
+        card.dataset.category = data.category;
+
+        card.dataset.season = data.season;
+
+        card.querySelector(".category-tag").textContent =
+            data.category.toUpperCase();
+
+        card.querySelector(".card-title-row h3").textContent =
+            data.cropName;
+
+        card.querySelector(".card-description").textContent =
+            data.description;
+
+        card.querySelector(".season-value").textContent =
+            data.season.toUpperCase();
+
+        card.querySelector(".soil-value").textContent =
+            data.soil;
+
+        card.querySelector(".water-value").textContent =
+            data.water || "Not specified";
+
+        card.querySelector(".duration-value").textContent =
+            data.duration || "Not specified";
+
+        card.querySelector(".extra-info").textContent =
+            data.description;
+
+        card.querySelector(".fertilizer-info").textContent =
+            data.fertilizer;
+
+        card.querySelector(".pest-info").textContent =
+            data.pest;
+
+    }
+
+
+    // EDIT ADVISORY
+
+    function editCard(card) {
+
+        editingCard = card;
+
+        document.getElementById("modalTitle").textContent =
+            "Edit Crop Advisory";
+
+        document.getElementById("cropName").value =
+            card.querySelector("h3").textContent;
+
+        document.getElementById("cropCategory").value =
+            card.dataset.category;
+
+        document.getElementById("cropSeason").value =
+            card.dataset.season;
+
+        document.getElementById("cropSoil").value =
+            card.querySelector(".soil-value").textContent;
+
+        document.getElementById("cropWater").value =
+            card.querySelector(".water-value").textContent;
+
+        document.getElementById("cropDuration").value =
+            card.querySelector(".duration-value").textContent;
+
+        document.getElementById("cropDescription").value =
+            card.querySelector(".extra-info").textContent;
+
+        document.getElementById("cropFertilizer").value =
+            card.querySelector(".fertilizer-info")?.textContent || "";
+
+        document.getElementById("cropPest").value =
+            card.querySelector(".pest-info")?.textContent || "";
+
+        advisoryModal.classList.add("show");
+
+    }
+
+
+    // VIEW ADVISORY
+
+    function viewCard(card) {
+
+        const title = card.querySelector("h3").textContent;
+
+        const description = card.querySelector(".extra-info").textContent;
+
+        const fertilizer = card.querySelector(".fertilizer-info").textContent;
+
+        const pest = card.querySelector(".pest-info").textContent;
+
+        document.getElementById("viewTitle").textContent = title;
+
+        const content = document.getElementById("viewContent");
+
+        content.replaceChildren();
+
+        function addDetail(label, value) {
+
+            const paragraph = document.createElement("p");
+
+            const strong = document.createElement("strong");
+
+            strong.textContent = label + ": ";
+
+            paragraph.append(strong, document.createTextNode(value || "Not specified"));
+
+            content.appendChild(paragraph);
+
+        }
+
+        addDetail("Description", description);
+
+        addDetail("Season", card.dataset.season);
+
+        addDetail("Soil", card.querySelector(".soil-value").textContent);
+
+        addDetail("Irrigation", card.querySelector(".water-value").textContent);
+
+        addDetail("Duration", card.querySelector(".duration-value").textContent);
+
+        addDetail("Fertilizer", fertilizer);
+
+        addDetail("Pest Management", pest);
+
+        viewModal.classList.add("show");
+
+    }
+
+
+    // DELETE ADVISORY
+
+    function deleteCard(card) {
+
+        const cropName = card.querySelector("h3").textContent;
+
+        if (!confirm("Are you sure you want to delete " + cropName + "?")) {
+            return;
+        }
+
+        card.remove();
+
+        updateStats();
+
+        applyFilters();
+
+        showToast("Crop advisory deleted.");
+
+    }
+
+
+    // CARD BUTTON EVENTS
+
+    advisoryGrid.addEventListener("click", event => {
+
+        const button = event.target.closest("button");
+
+        if (!button) return;
+
+        const card = button.closest(".advisory-card");
+
+        if (!card) return;
+
+        if (button.classList.contains("view-advisory")) {
+            viewCard(card);
+        }
+
+        if (button.classList.contains("edit-advisory")) {
+            editCard(card);
+        }
+
+        if (button.classList.contains("delete-advisory")) {
+            deleteCard(card);
+        }
+
+    });
+
+
+    // VIEW MODAL CLOSE
+
+    function closeViewModal() {
+        viewModal.classList.remove("show");
+    }
+
+    document.getElementById("closeViewModal").addEventListener("click", closeViewModal);
+
+    document.getElementById("closeViewButton").addEventListener("click", closeViewModal);
+
+
+    // CATEGORY FILTER
+
+    let selectedCategory = "all";
+
+    document.querySelectorAll(".category-btn").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            document.querySelectorAll(".category-btn").forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+            selectedCategory = button.dataset.category;
+
+            document.getElementById("categoryFilter").value =
+                selectedCategory;
+
+            applyFilters();
+
+        });
+
+    });
+
+
+    // SEARCH AND FILTER
+
+    const searchInput = document.getElementById("searchInput");
+
+    const categoryFilter = document.getElementById("categoryFilter");
+
+    const seasonFilter = document.getElementById("seasonFilter");
+
+    function applyFilters() {
+
+        const search = searchInput.value.toLowerCase().trim();
+
+        const category = categoryFilter.value;
+
+        const season = seasonFilter.value;
+
+        let visibleCount = 0;
+
+        document.querySelectorAll(".advisory-card").forEach(card => {
+
+            const text = card.textContent.toLowerCase();
+
+            const categoryMatch =
+                category === "all" || card.dataset.category === category;
+
+            const seasonMatch =
+                season === "all" || card.dataset.season === season;
+
+            const searchMatch = text.includes(search);
+
+            const visible =
+                categoryMatch && seasonMatch && searchMatch;
+
+            card.style.display = visible ? "" : "none";
+
+            if (visible) visibleCount++;
+
+        });
+
+        document.getElementById("emptyState").style.display =
+            visibleCount === 0 ? "block" : "none";
+
+    }
+
+    searchInput.addEventListener("input", applyFilters);
+
+    categoryFilter.addEventListener("change", () => {
+
+        selectedCategory = categoryFilter.value;
+
+        document.querySelectorAll(".category-btn").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.category === selectedCategory
+            );
+        });
+
+        applyFilters();
+
+    });
+
+    seasonFilter.addEventListener("change", applyFilters);
+
+
+    // UPDATE STATISTICS
+
+    function updateStats() {
+
+        const cards = document.querySelectorAll(".advisory-card");
+
+        const categories = new Set();
+
+        cards.forEach(card => {
+            categories.add(card.dataset.category);
+        });
+
+        document.getElementById("totalAdvisories").textContent =
+            cards.length;
+
+        document.getElementById("totalCrops").textContent =
+            categories.size;
+
+        document.getElementById("publishedCount").textContent =
+            cards.length;
+
+    }
+
+
+    // NOTIFICATIONS
+
+    document.getElementById("notificationBtn").addEventListener("click", () => {
+        showToast("No new notifications.");
+    });
+
+
+    // ESCAPE
+
+    document.addEventListener("keydown", event => {
+
+        if (event.key === "Escape") {
+
+            closeAdvisoryModal();
+
+            closeViewModal();
+
+            sidebar.classList.remove("open");
+
+        }
+
+    });
+
+
+    // MODAL OUTSIDE CLICK
+
+    advisoryModal.addEventListener("click", event => {
+        if (event.target === advisoryModal) closeAdvisoryModal();
+    });
+
+    viewModal.addEventListener("click", event => {
+        if (event.target === viewModal) closeViewModal();
+    });
+
+
+    updateStats();
+
+</script>
+
+</body>
+</html>

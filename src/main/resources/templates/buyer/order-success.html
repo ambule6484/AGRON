@@ -1,0 +1,1132 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Successful | AGRON</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --green: #218838;
+            --dark-green: #176b32;
+            --light-green: #eaf6ed;
+            --bg: #f5f8f5;
+            --text: #26352a;
+            --muted: #718076;
+            --white: #ffffff;
+            --border: #e3ebe5;
+            --shadow: 0 5px 20px rgba(23,107,50,.08);
+            --radius: 15px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 24px 16px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transition: transform .3s;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 10px 26px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--green);
+            color: white;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+        }
+
+        .brand h2 {
+            color: var(--dark-green);
+            font-size: 25px;
+            letter-spacing: 1px;
+        }
+
+        .brand small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        .menu-title {
+            color: #8c998f;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 12px;
+            letter-spacing: 1.2px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            margin-bottom: 4px;
+            color: #55645a;
+            border-radius: 10px;
+            transition: .2s;
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--light-green);
+            color: var(--dark-green);
+            font-weight: 600;
+        }
+
+        .sidebar-divider {
+            border: 0;
+            border-top: 1px solid var(--border);
+            margin: 16px 10px;
+        }
+
+        .sidebar-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 10px;
+            background: #f7faf7;
+            border-radius: 10px;
+        }
+
+        .sidebar-avatar,
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #d9eddd;
+            color: var(--dark-green);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .sidebar-user {
+            min-width: 0;
+        }
+
+        .sidebar-user strong,
+        .sidebar-user small {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sidebar-user strong {
+            font-size: 13px;
+        }
+
+        .sidebar-user small {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 16px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            background: transparent;
+            color: #c93d3d;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+
+        .logout-btn:hover {
+            background: #fff0f0;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(20,35,25,.45);
+            z-index: 90;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 260px;
+            padding: 24px 32px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            color: var(--dark-green);
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .profile-info small {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .mobile-menu {
+            display: none;
+            width: 44px;
+            height: 44px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--dark-green);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* SUCCESS CONTENT */
+
+        .success-wrapper {
+            max-width: 950px;
+            margin: 25px auto;
+        }
+
+        .success-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .success-banner {
+            text-align: center;
+            padding: 40px 20px 30px;
+            background: linear-gradient(180deg,#e8f7eb,#f7fcf8);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .success-icon {
+            width: 86px;
+            height: 86px;
+            margin: 0 auto 18px;
+            background: var(--green);
+            color: white;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 38px;
+            box-shadow: 0 8px 20px rgba(33,136,56,.22);
+        }
+
+        .success-banner h2 {
+            color: var(--dark-green);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .success-banner p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .success-banner .highlight {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        /* ORDER SUMMARY */
+
+        .order-summary {
+            padding: 25px 30px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h3 {
+            font-size: 17px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .order-id {
+            background: var(--light-green);
+            color: var(--dark-green);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+
+        .summary-box {
+            background: #f8faf8;
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 11px;
+        }
+
+        .summary-box small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .summary-box strong {
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-box strong.amount {
+            color: var(--dark-green);
+            font-size: 20px;
+        }
+
+        /* PRODUCT LIST */
+
+        .product-section {
+            border-top: 1px solid var(--border);
+            padding-top: 23px;
+        }
+
+        .product-section h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .product-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .product-row:last-child {
+            border-bottom: none;
+        }
+
+        .product-image {
+            width: 58px;
+            height: 58px;
+            background: var(--light-green);
+            color: var(--green);
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .product-info strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .product-info small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .product-total {
+            font-weight: 700;
+            color: var(--dark-green);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .empty-products {
+            color: var(--muted);
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+        }
+
+        /* DELIVERY */
+
+        .delivery-box {
+            margin-top: 22px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .delivery-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--light-green);
+            color: var(--green);
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .delivery-info strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .delivery-info p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        /* PAYMENT */
+
+        .payment-box {
+            margin-top: 16px;
+            padding: 17px;
+            background: #f8faf8;
+            border-radius: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .payment-info strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .payment-info small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .payment-status {
+            padding: 7px 11px;
+            background: #e7f6eb;
+            color: #176b32;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* ACTIONS */
+
+        .success-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 25px 30px 30px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            min-height: 44px;
+            padding: 12px 20px;
+            border-radius: 9px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: white;
+            border: 1px solid var(--green);
+        }
+
+        .btn-primary:hover {
+            background: var(--dark-green);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--green);
+            border: 1px solid var(--green);
+        }
+
+        .btn-outline:hover {
+            background: var(--light-green);
+        }
+
+        .help-text {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        .help-text a {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8a958d;
+            font-size: 12px;
+            padding: 25px 0 8px;
+        }
+
+        /* PRINT */
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .sidebar, .topbar, .success-actions,
+            .footer, .mobile-menu, .help-text {
+                display: none !important;
+            }
+
+            .main {
+                margin: 0;
+                padding: 0;
+            }
+
+            .success-wrapper {
+                max-width: 100%;
+                margin: 0;
+            }
+
+            .success-card {
+                box-shadow: none;
+            }
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width:850px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .mobile-menu {
+                display: grid;
+                place-items: center;
+            }
+        }
+
+        @media(max-width:600px) {
+            .main {
+                padding: 14px;
+            }
+
+            .page-heading h1 {
+                font-size: 20px;
+            }
+
+            .profile-info {
+                display: none;
+            }
+
+            .success-wrapper {
+                margin: 10px auto;
+            }
+
+            .success-banner {
+                padding: 32px 16px 25px;
+            }
+
+            .success-banner h2 {
+                font-size: 23px;
+            }
+
+            .success-icon {
+                width: 72px;
+                height: 72px;
+                font-size: 30px;
+            }
+
+            .order-summary {
+                padding: 20px 16px;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2,1fr);
+            }
+
+            .summary-box:last-child {
+                grid-column: 1/-1;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .success-actions {
+                padding: 20px 16px;
+                flex-direction: column;
+            }
+
+            .success-actions .btn {
+                width: 100%;
+            }
+
+            .payment-box {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+
+            <div>
+                <h2>AGRON</h2>
+                <small>SMART AGRICULTURE</small>
+            </div>
+        </div>
+
+        <nav>
+            <p class="menu-title">MAIN MENU</p>
+
+            <a th:href="@{/buyer/dashboard}" class="nav-link">
+                <i class="fa-solid fa-house"></i>
+                Dashboard
+            </a>
+
+            <a th:href="@{/buyer/marketplace}" class="nav-link">
+                <i class="fa-solid fa-store"></i>
+                Marketplace
+            </a>
+
+            <a th:href="@{/buyer/cart}" class="nav-link">
+                <i class="fa-solid fa-cart-shopping"></i>
+                My Cart
+            </a>
+
+            <a th:href="@{/buyer/orders}" class="nav-link active">
+                <i class="fa-solid fa-box"></i>
+                My Orders
+            </a>
+
+            <p class="menu-title">ACCOUNT</p>
+
+            <a th:href="@{/buyer/profile}" class="nav-link">
+                <i class="fa-solid fa-user"></i>
+                My Profile
+            </a>
+
+            <a th:href="@{/contact}" class="nav-link">
+                <i class="fa-solid fa-headset"></i>
+                Help &amp; Support
+            </a>
+        </nav>
+
+        <hr class="sidebar-divider">
+
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar">
+                <span th:text="${buyer != null and buyer.fullName != null and !#strings.isEmpty(buyer.fullName)
+                    ? #strings.substring(buyer.fullName,0,1).toUpperCase() : 'B'}">B</span>
+            </div>
+
+            <div class="sidebar-user">
+                <strong th:text="${buyer != null ? buyer.fullName : 'Buyer Account'}">
+                    Buyer Account
+                </strong>
+                <small>Buyer Account</small>
+            </div>
+        </div>
+
+        <div class="sidebar-bottom">
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit" class="logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="mobile-menu" id="menuButton"
+                        type="button" aria-label="Open menu"
+                        aria-controls="sidebar" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="page-heading">
+                    <h1>Order Confirmation</h1>
+                    <p>Your AGRON purchase confirmation.</p>
+                </div>
+
+            </div>
+
+            <div class="top-actions">
+
+                <a th:href="@{/buyer/cart}" class="icon-btn"
+                   aria-label="Shopping cart">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </a>
+
+                <div class="profile">
+                    <div class="avatar">
+                        <span th:text="${buyer != null and buyer.fullName != null and !#strings.isEmpty(buyer.fullName)
+                            ? #strings.substring(buyer.fullName,0,1).toUpperCase() : 'B'}">B</span>
+                    </div>
+
+                    <div class="profile-info">
+                        <strong th:text="${buyer != null ? buyer.fullName : 'Buyer Account'}">
+                            Buyer Account
+                        </strong>
+                        <small>Buyer Account</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- SUCCESS CARD -->
+        <div class="success-wrapper">
+
+            <section class="success-card">
+
+                <!-- SUCCESS BANNER -->
+                <div class="success-banner">
+
+                    <div class="success-icon">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+
+                    <h2>Order Placed Successfully!</h2>
+
+                    <p>
+                        Thank you for shopping with AGRON.
+                        Your order has been received successfully.
+                        <br>
+                        We will keep you updated about your delivery.
+                    </p>
+
+                </div>
+
+                <!-- ORDER SUMMARY -->
+                <div class="order-summary">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h3>Order Summary</h3>
+                            <p>Here are the details of your purchase.</p>
+                        </div>
+
+                        <div class="order-id">
+                            <i class="fa-solid fa-receipt"></i>
+                            Order #
+                            <span th:text="${order != null ? order.id : 'N/A'}">1001</span>
+                        </div>
+
+                    </div>
+
+                    <!-- SUMMARY GRID -->
+                    <div class="summary-grid">
+
+                        <div class="summary-box">
+                            <small>Order Date</small>
+
+                            <strong th:text="${order != null and order.orderDate != null
+                                ? #temporals.format(order.orderDate,'dd MMM yyyy')
+                                : 'Not available'}">
+                                08 Dec 2026
+                            </strong>
+                        </div>
+
+                        <div class="summary-box">
+                            <small>Order Status</small>
+
+                            <strong style="color:#218838;"
+                                    th:text="${order != null ? order.orderStatus : 'Pending'}">
+                                Pending
+                            </strong>
+                        </div>
+
+                        <div class="summary-box">
+                            <small>Total Amount</small>
+
+                            <strong class="amount">
+                                ₹<span th:text="${order != null ? order.totalAmount : 0}">
+                                    1,250
+                                </span>
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <!-- PRODUCTS -->
+                    <div class="product-section">
+
+                        <h3>
+                            <i class="fa-solid fa-basket-shopping"
+                               style="color:#218838;"></i>
+                            Purchased Products
+                        </h3>
+
+                        <div th:if="${orderItems != null and !#lists.isEmpty(orderItems)}">
+
+                            <div class="product-row"
+                                 th:each="item : ${orderItems}">
+
+                                <div class="product-image">
+
+                                    <img th:if="${item.product != null
+                                        and item.product.imageUrl != null
+                                        and !#strings.isEmpty(item.product.imageUrl)}"
+                                         th:src="${item.product.imageUrl}"
+                                         th:alt="${item.product.name}">
+
+                                    <i th:unless="${item.product != null
+                                        and item.product.imageUrl != null
+                                        and !#strings.isEmpty(item.product.imageUrl)}"
+                                       class="fa-solid fa-leaf"></i>
+
+                                </div>
+
+                                <div class="product-info">
+
+                                    <strong th:text="${item.product != null
+                                        ? item.product.name : 'Product'}">
+                                        Product Name
+                                    </strong>
+
+                                    <small>
+                                        Quantity:
+                                        <span th:text="${item.quantity}">2</span>
+                                        &nbsp; | &nbsp;
+                                        Price: ₹<span th:text="${item.price}">250</span>
+                                    </small>
+
+                                </div>
+
+                                <div class="product-total">
+                                    ₹<span th:text="${item.price * item.quantity}">500</span>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="empty-products"
+                             th:if="${orderItems == null or #lists.isEmpty(orderItems)}">
+                            <i class="fa-solid fa-box-open"
+                               style="font-size:25px;margin-bottom:8px;"></i>
+                            <p>Product details are not available.</p>
+                        </div>
+
+                    </div>
+
+                    <!-- DELIVERY ADDRESS -->
+                    <div class="delivery-box">
+
+                        <div class="delivery-icon">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+
+                        <div class="delivery-info">
+
+                            <strong>Delivery Address</strong>
+
+                            <p th:text="${order != null and order.deliveryAddress != null
+                                ? order.deliveryAddress : 'Delivery address not available'}">
+                                Delivery Address
+                            </p>
+
+                            <p th:if="${order != null and order.deliveryPhone != null}">
+                                <i class="fa-solid fa-phone"></i>
+                                <span th:text="${order.deliveryPhone}">9876543210</span>
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PAYMENT DETAILS -->
+                    <div class="payment-box">
+
+                        <div class="payment-info">
+
+                            <strong>
+                                <i class="fa-solid fa-credit-card"
+                                   style="color:#218838;"></i>
+                                Payment Information
+                            </strong>
+
+                            <small>
+                                Method:
+                                <span th:text="${order != null and order.paymentMethod != null
+                                    ? order.paymentMethod : 'Not available'}">
+                                    Cash on Delivery
+                                </span>
+                            </small>
+
+                        </div>
+
+                        <span class="payment-status"
+                              th:text="${order != null and order.paymentStatus != null
+                                  ? order.paymentStatus : 'Pending'}">
+                            Pending
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="success-actions">
+
+                    <a th:if="${order != null}"
+                       th:href="@{/buyer/orders/{id}(id=${order.id})}"
+                       class="btn btn-primary">
+
+                        <i class="fa-solid fa-eye"></i>
+                        View Order Details
+
+                    </a>
+
+                    <a th:href="@{/buyer/marketplace}"
+                       class="btn btn-outline">
+
+                        <i class="fa-solid fa-store"></i>
+                        Continue Shopping
+
+                    </a>
+
+                    <button type="button"
+                            class="btn btn-outline"
+                            onclick="window.print()">
+
+                        <i class="fa-solid fa-print"></i>
+                        Print Confirmation
+
+                    </button>
+
+                </div>
+
+            </section>
+
+            <div class="help-text">
+                Need help with your order?
+                <a th:href="@{/contact}">Contact AGRON Support</a>
+            </div>
+
+        </div>
+
+        <footer class="footer">
+            © 2026 AGRON. Smart Agriculture. Smarter Decisions. Better Farming.
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+(function () {
+
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+    const menuButton = document.getElementById("menuButton");
+
+    function setSidebar(open) {
+        sidebar.classList.toggle("open", open);
+        overlay.classList.toggle("show", open);
+        menuButton.setAttribute("aria-expanded", String(open));
+    }
+
+    menuButton.addEventListener("click", function () {
+        setSidebar(!sidebar.classList.contains("open"));
+    });
+
+    overlay.addEventListener("click", function () {
+        setSidebar(false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            setSidebar(false);
+        }
+    });
+
+    window.addEventListener("resize", function () {
+        if (window.innerWidth > 850) {
+            setSidebar(false);
+        }
+    });
+
+})();
+</script>
+
+</body>
+</html>

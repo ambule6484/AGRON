@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AGRON | Loading</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background: #071c12;
+            color: #ffffff;
+        }
+
+        /* Background */
+        .background {
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(
+                    rgba(3, 25, 14, 0.82),
+                    rgba(3, 25, 14, 0.90)
+                ),
+                url('/images/agron-login-bg.jpeg') center/cover no-repeat;
+            transform: scale(1.04);
+            z-index: -2;
+        }
+
+        .background::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                circle,
+                rgba(34, 197, 94, 0.15),
+                transparent 65%
+            );
+        }
+
+        /* Loader container */
+        .loader-container {
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            padding: 35px 25px;
+            animation: fadeIn 1s ease;
+        }
+
+        /* Logo */
+        .logo-wrapper {
+            position: relative;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-glow {
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: rgba(34, 197, 94, 0.20);
+            filter: blur(35px);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .logo {
+            position: relative;
+            width: 145px;
+            height: 145px;
+            object-fit: contain;
+            animation: logoFloat 2.5s ease-in-out infinite;
+            filter: drop-shadow(0 0 18px rgba(74, 222, 128, 0.35));
+        }
+
+        /* Brand name */
+        .brand-name {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 5px;
+            color: #86efac;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 13px;
+            letter-spacing: 1.5px;
+            color: #d1fae5;
+            margin-bottom: 38px;
+        }
+
+        /* Animated ring */
+        .ring-wrapper {
+            position: relative;
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 25px;
+        }
+
+        .ring {
+            width: 75px;
+            height: 75px;
+            border: 4px solid rgba(255, 255, 255, 0.12);
+            border-top-color: #4ade80;
+            border-right-color: #22c55e;
+            border-radius: 50%;
+            animation: rotate 1s linear infinite;
+        }
+
+        .ring-dot {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #86efac;
+            border-radius: 50%;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 15px #4ade80;
+        }
+
+        /* Loading text */
+        .loading-text {
+            font-size: 14px;
+            color: #dcfce7;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+        }
+
+        /* Progress bar */
+        .progress-container {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                #16a34a,
+                #4ade80,
+                #bbf7d0
+            );
+            border-radius: 20px;
+            box-shadow: 0 0 12px rgba(74, 222, 128, 0.7);
+            transition: width 0.08s linear;
+        }
+
+        .percentage {
+            font-size: 12px;
+            color: #bbf7d0;
+            letter-spacing: 1px;
+        }
+
+        .footer-text {
+            position: fixed;
+            bottom: 25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.55);
+            letter-spacing: 1px;
+        }
+
+        /* Animations */
+        @keyframes rotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes logoFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes glow {
+            from {
+                opacity: 0.5;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                width: 120px;
+                height: 120px;
+            }
+
+            .brand-name {
+                font-size: 27px;
+            }
+
+            .tagline {
+                font-size: 11px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="background"></div>
+
+    <main class="loader-container">
+
+        <div class="logo-wrapper">
+            <div class="logo-glow"></div>
+
+            <img
+                src="/images/agron-logo.png"
+                alt="AGRON Logo"
+                class="logo"
+            >
+        </div>
+
+        <h1 class="brand-name">AGRON</h1>
+
+        <p class="tagline">
+            SMART AGRICULTURE. SMARTER DECISIONS.
+        </p>
+
+        <div class="ring-wrapper">
+            <div class="ring"></div>
+            <div class="ring-dot"></div>
+        </div>
+
+        <p class="loading-text" id="loadingText">
+            Preparing your agricultural workspace...
+        </p>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <p class="percentage" id="percentage">0%</p>
+
+    </main>
+
+    <div class="footer-text">
+        © AGRON | SMART FARMING SOLUTIONS
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const progressBar =
+                document.getElementById("progressBar");
+
+            const percentage =
+                document.getElementById("percentage");
+
+            const loadingText =
+                document.getElementById("loadingText");
+
+            const duration = 2500;
+            const startTime = performance.now();
+
+            const messages = [
+                "Preparing your agricultural workspace...",
+                "Loading smart farming solutions...",
+                "Connecting agricultural services...",
+                "Almost ready..."
+            ];
+
+            function updateLoader(currentTime) {
+
+                const elapsed = currentTime - startTime;
+
+                const progress = Math.min(
+                    (elapsed / duration) * 100,
+                    100
+                );
+
+                const roundedProgress = Math.floor(progress);
+
+                progressBar.style.width = roundedProgress + "%";
+                percentage.textContent = roundedProgress + "%";
+
+                if (progress < 30) {
+                    loadingText.textContent = messages[0];
+                } else if (progress < 55) {
+                    loadingText.textContent = messages[1];
+                } else if (progress < 85) {
+                    loadingText.textContent = messages[2];
+                } else {
+                    loadingText.textContent = messages[3];
+                }
+
+                if (progress < 100) {
+                    requestAnimationFrame(updateLoader);
+                } else {
+                    loadingText.textContent = "Welcome to AGRON!";
+
+                    setTimeout(function () {
+                        window.location.replace("/login");
+                    }, 300);
+                }
+            }
+
+            requestAnimationFrame(updateLoader);
+
+        })();
+    </script>
+
+</body>
+</html>

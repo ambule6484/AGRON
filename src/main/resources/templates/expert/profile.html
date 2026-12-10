@@ -1,0 +1,1477 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON | Expert Profile</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root {
+            --green: #16834a;
+            --green-dark: #11663a;
+            --green-light: #eaf7ef;
+            --bg: #f5f8f5;
+            --white: #ffffff;
+            --text: #1e3025;
+            --muted: #829087;
+            --border: #e7eee8;
+            --shadow: 0 8px 28px rgba(31, 75, 45, .06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        button, input, select, textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            padding: 25px 17px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 5px 10px 30px;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--green-dark);
+        }
+
+        .expert-label {
+            margin: 0 10px 22px;
+            padding: 11px 12px;
+            background: var(--green-light);
+            border-radius: 10px;
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .nav-title {
+            color: #a1ada4;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin: 12px 0 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 13px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #66756b;
+            transition: .2s;
+        }
+
+        .nav-links a i {
+            width: 18px;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: var(--green-light);
+            color: var(--green-dark);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .sidebar-bottom a {
+            color: #69776d;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            display: none;
+            border: none;
+            background: transparent;
+            font-size: 19px;
+            color: var(--text);
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .breadcrumb strong {
+            color: var(--green-dark);
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 19px;
+        }
+
+        .notification {
+            width: 37px;
+            height: 37px;
+            background: #f4f7f4;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #64756a;
+            position: relative;
+        }
+
+        .notification::after {
+            content: "";
+            width: 7px;
+            height: 7px;
+            background: #ef6666;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 6px;
+            right: 6px;
+        }
+
+        .top-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--green-light);
+            display: grid;
+            place-items: center;
+            color: var(--green-dark);
+            font-weight: 800;
+        }
+
+        /* CONTENT */
+
+        .content {
+            max-width: 1450px;
+            margin: auto;
+            padding: 32px 35px 45px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -.6px;
+        }
+
+        .page-heading p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 7px;
+        }
+
+        /* PROFILE HERO */
+
+        .profile-hero {
+            background: linear-gradient(115deg, #12683b, #21965a);
+            border-radius: 16px;
+            padding: 28px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .profile-hero::before {
+            content: "";
+            width: 260px;
+            height: 260px;
+            position: absolute;
+            right: 10%;
+            top: -150px;
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 50%;
+            box-shadow: 0 0 0 35px rgba(255,255,255,.04),
+                        0 0 0 70px rgba(255,255,255,.03);
+        }
+
+        .hero-info {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-avatar {
+            width: 94px;
+            height: 94px;
+            border-radius: 22px;
+            border: 3px solid rgba(255,255,255,.45);
+            background: rgba(255,255,255,.17);
+            display: grid;
+            place-items: center;
+            font-size: 33px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .hero-text h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .hero-text p {
+            color: rgba(255,255,255,.82);
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .verified {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+            background: rgba(255,255,255,.17);
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .edit-profile-btn {
+            position: relative;
+            z-index: 1;
+            background: white;
+            border: none;
+            color: var(--green-dark);
+            padding: 11px 17px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .edit-profile-btn:hover {
+            background: #eaf7ef;
+        }
+
+        /* PROFILE STATS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--green-light);
+            color: var(--green);
+        }
+
+        .stat-number {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            margin-top: 13px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* GRID */
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .left-column,
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 19px 21px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-header h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .panel-header i {
+            color: var(--green);
+            margin-right: 7px;
+        }
+
+        .panel-body {
+            padding: 21px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px 18px;
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 10px;
+            color: var(--muted);
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
+
+        .info-item strong {
+            font-size: 12px;
+            font-weight: 700;
+            color: #34493a;
+            word-break: break-word;
+        }
+
+        .about-text {
+            font-size: 12px;
+            color: #75847a;
+            line-height: 1.8;
+        }
+
+        /* EXPERTISE */
+
+        .expertise-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .expertise-tag {
+            padding: 8px 12px;
+            background: #edf7ef;
+            border: 1px solid #dcefe1;
+            border-radius: 8px;
+            color: #267347;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        /* ACCOUNT */
+
+        .account-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #edf1ed;
+        }
+
+        .account-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .account-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .account-icon {
+            width: 34px;
+            height: 34px;
+            background: #f0f6f1;
+            color: var(--green);
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+        }
+
+        .account-info strong {
+            display: block;
+            font-size: 11px;
+        }
+
+        .account-info span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .account-status {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        /* ACTIVITY */
+
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf1ed;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .activity-icon {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            background: var(--green-light);
+            color: var(--green);
+        }
+
+        .activity-text strong {
+            display: block;
+            font-size: 11px;
+        }
+
+        .activity-text span {
+            display: block;
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        /* MODAL */
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(16,35,23,.55);
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 650px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 70px rgba(0,0,0,.2);
+        }
+
+        .modal-header {
+            padding: 20px 23px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 17px;
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            background: #f1f5f1;
+            color: #64736a;
+        }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            min-width: 0;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #506257;
+            margin-bottom: 7px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 11px 12px;
+            outline: none;
+            font-size: 12px;
+            color: var(--text);
+            background: white;
+        }
+
+        .form-group textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--green);
+        }
+
+        .modal-footer {
+            padding: 17px 22px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .btn-cancel {
+            background: #f0f4f0;
+            color: #617067;
+        }
+
+        .btn-save {
+            background: var(--green);
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: var(--green-dark);
+        }
+
+        .toast {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            background: #1e3828;
+            color: white;
+            padding: 13px 18px;
+            border-radius: 9px;
+            font-size: 12px;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: .3s;
+            pointer-events: none;
+            z-index: 500;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1100px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 760px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 10px 0 35px rgba(0,0,0,.12);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 17px;
+            }
+
+            .content {
+                padding: 24px 17px 35px;
+            }
+
+            .profile-hero {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .hero-info {
+                gap: 15px;
+            }
+
+            .profile-avatar {
+                width: 72px;
+                height: 72px;
+                border-radius: 17px;
+                font-size: 26px;
+            }
+
+            .hero-text h2 {
+                font-size: 19px;
+            }
+
+            .profile-hero {
+                padding: 22px;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+
+            .stat-number {
+                font-size: 22px;
+            }
+
+            .info-grid,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .profile-avatar {
+                width: 62px;
+                height: 62px;
+                font-size: 22px;
+            }
+
+            .hero-text h2 {
+                font-size: 17px;
+            }
+
+            .content {
+                padding-left: 13px;
+                padding-right: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <img th:src="@{/images/agron-logo.png}" src="/images/agron-logo.png" alt="AGRON Logo">
+            <span class="brand-name">AGRON</span>
+        </div>
+
+        <div class="expert-label">
+            <i class="fa-solid fa-user-doctor"></i>
+            AGRICULTURE EXPERT
+        </div>
+
+        <div class="nav-title">MAIN MENU</div>
+
+        <nav class="nav-links">
+
+            <a th:href="@{/expert/dashboard}" href="/expert/dashboard">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard
+            </a>
+
+            <a th:href="@{/expert/farmer-queries}" href="/expert/farmer-queries">
+                <i class="fa-solid fa-comments"></i> Farmer Queries
+            </a>
+
+            <a th:href="@{/expert/crop-advisory}" href="/expert/crop-advisory">
+                <i class="fa-solid fa-seedling"></i> Crop Advisory
+            </a>
+
+            <a th:href="@{/expert/disease-queries}" href="/expert/disease-queries">
+                <i class="fa-solid fa-bug"></i> Disease Queries
+            </a>
+
+            <a th:href="@{/expert/soil-reports}" href="/expert/soil-reports">
+                <i class="fa-solid fa-flask"></i> Soil Reports
+            </a>
+
+            <a th:href="@{/expert/disease-analysis}" href="/expert/disease-analysis">
+                <i class="fa-solid fa-microscope"></i> Disease Analysis
+            </a>
+
+            <a th:href="@{/expert/expert-history}" href="/expert/expert-history">
+                <i class="fa-solid fa-clock-rotate-left"></i> Activity History
+            </a>
+
+            <a th:href="@{/expert/profile}" href="/expert/profile" class="active">
+                <i class="fa-solid fa-user"></i> My Profile
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a th:href="@{/logout}" href="/logout">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="top-left">
+                <button class="menu-btn" onclick="toggleSidebar()" aria-label="Toggle menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="breadcrumb">
+                    Expert Panel &nbsp;/&nbsp; <strong>My Profile</strong>
+                </div>
+            </div>
+
+            <div class="top-right">
+                <div class="notification" title="Notifications">
+                    <i class="fa-regular fa-bell"></i>
+                </div>
+
+                <div class="top-avatar" id="topAvatar">AE</div>
+            </div>
+
+        </header>
+
+        <section class="content">
+
+            <div class="page-heading">
+                <h1>My Profile</h1>
+                <p>Manage your professional information and AGRON expert account.</p>
+            </div>
+
+            <!-- PROFILE HERO -->
+            <section class="profile-hero">
+
+                <div class="hero-info">
+
+                    <div class="profile-avatar" id="heroAvatar">AE</div>
+
+                    <div class="hero-text">
+                        <h2 id="heroName">Agriculture Expert</h2>
+                        <p id="heroDesignation">Agriculture Specialist · AGRON Expert Panel</p>
+
+                        <div class="verified">
+                            <i class="fa-solid fa-circle-check"></i>
+                            Expert Account
+                        </div>
+                    </div>
+
+                </div>
+
+                <button class="edit-profile-btn" onclick="openEditModal()">
+                    <i class="fa-solid fa-pen"></i> Edit Profile
+                </button>
+
+            </section>
+
+            <!-- STATS -->
+            <div class="stats">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-icon"><i class="fa-solid fa-comments"></i></span>
+                    </div>
+                    <div class="stat-number">128</div>
+                    <div class="stat-label">Farmer Queries Handled</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span>
+                    </div>
+                    <div class="stat-number">112</div>
+                    <div class="stat-label">Queries Resolved</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-icon"><i class="fa-solid fa-seedling"></i></span>
+                    </div>
+                    <div class="stat-number">24</div>
+                    <div class="stat-label">Crop Advisories Published</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-icon"><i class="fa-solid fa-calendar-check"></i></span>
+                    </div>
+                    <div class="stat-number">2 Years</div>
+                    <div class="stat-label">Professional Experience</div>
+                </div>
+
+            </div>
+
+            <!-- PROFILE GRID -->
+            <div class="profile-grid">
+
+                <div class="left-column">
+
+                    <!-- PERSONAL INFORMATION -->
+                    <section class="panel">
+
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-user"></i> Personal Information</h3>
+                        </div>
+
+                        <div class="panel-body">
+
+                            <div class="info-grid">
+
+                                <div class="info-item">
+                                    <label>Full Name</label>
+                                    <strong id="displayName">Agriculture Expert</strong>
+                                </div>
+
+                                <div class="info-item">
+                                    <label>Email Address</label>
+                                    <strong id="displayEmail">expert@agron.com</strong>
+                                </div>
+
+                                <div class="info-item">
+                                    <label>Phone Number</label>
+                                    <strong id="displayPhone">+91 98765 43210</strong>
+                                </div>
+
+                                <div class="info-item">
+                                    <label>Gender</label>
+                                    <strong id="displayGender">Not specified</strong>
+                                </div>
+
+                                <div class="info-item">
+                                    <label>Location</label>
+                                    <strong id="displayLocation">Maharashtra, India</strong>
+                                </div>
+
+                                <div class="info-item">
+                                    <label>Date of Birth</label>
+                                    <strong id="displayDob">Not specified</strong>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- PROFESSIONAL INFORMATION -->
+                    <section class="panel">
+
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-briefcase"></i> Professional Information</h3>
+                        </div>
+
+                        <div class="panel-body">
+
+                            <div class="info-grid">
+
+                                <div class="info-item">
+                                    <label>Designation</label>
+                                    <strong id="displayDesignation">Agriculture Specialist</strong>
+                                </div>
+
+                                <div class="info-item">
+                                    <label>Qualification</label>
+                                    <strong id="displayQualification">B.Sc. Agriculture</strong>
+                                </div>
+
+                                <div class="info-item">
+                                    <label>Experience</label>
+                                    <strong id="displayExperience">2 Years</strong>
+                                </div>
+
+                                <div class="info-item">
+                                    <label>Organization</label>
+                                    <strong id="displayOrganization">AGRON</strong>
+                                </div>
+
+                                <div class="info-item">
+                                    <label>Specialization</label>
+                                    <strong id="displaySpecialization">Crop Management</strong>
+                                </div>
+
+                                <div class="info-item">
+                                    <label>Expert ID</label>
+                                    <strong id="displayExpertId">AGR-EXP-001</strong>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- ABOUT -->
+                    <section class="panel">
+
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-circle-info"></i> About Me</h3>
+                        </div>
+
+                        <div class="panel-body">
+                            <p class="about-text" id="displayAbout">
+                                I am an agriculture specialist focused on helping farmers improve crop
+                                productivity through practical agricultural guidance, better crop management,
+                                soil health awareness and sustainable farming practices.
+                            </p>
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <div class="right-column">
+
+                    <!-- EXPERTISE -->
+                    <section class="panel">
+
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-award"></i> Areas of Expertise</h3>
+                        </div>
+
+                        <div class="panel-body">
+
+                            <div class="expertise-list" id="expertiseList">
+                                <span class="expertise-tag">Crop Management</span>
+                                <span class="expertise-tag">Soil Health</span>
+                                <span class="expertise-tag">Pest Management</span>
+                                <span class="expertise-tag">Irrigation</span>
+                                <span class="expertise-tag">Organic Farming</span>
+                                <span class="expertise-tag">Fertilizer Guidance</span>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- ACCOUNT INFORMATION -->
+                    <section class="panel">
+
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-shield-halved"></i> Account Information</h3>
+                        </div>
+
+                        <div class="panel-body">
+
+                            <div class="account-row">
+                                <div class="account-left">
+                                    <div class="account-icon"><i class="fa-solid fa-user-check"></i></div>
+                                    <div class="account-info">
+                                        <strong>Account Role</strong>
+                                        <span>Agriculture Expert</span>
+                                    </div>
+                                </div>
+                                <span class="account-status">Active</span>
+                            </div>
+
+                            <div class="account-row">
+                                <div class="account-left">
+                                    <div class="account-icon"><i class="fa-solid fa-envelope-circle-check"></i></div>
+                                    <div class="account-info">
+                                        <strong>Email Verification</strong>
+                                        <span>Account email status</span>
+                                    </div>
+                                </div>
+                                <span class="account-status">Verified</span>
+                            </div>
+
+                            <div class="account-row">
+                                <div class="account-left">
+                                    <div class="account-icon"><i class="fa-solid fa-calendar"></i></div>
+                                    <div class="account-info">
+                                        <strong>Member Since</strong>
+                                        <span id="memberSince">2026</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- RECENT ACTIVITY -->
+                    <section class="panel">
+
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity</h3>
+                        </div>
+
+                        <div class="panel-body">
+
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fa-solid fa-comment-dots"></i>
+                                </div>
+                                <div class="activity-text">
+                                    <strong>Farmer query reviewed</strong>
+                                    <span>Recently · Farmer Support</span>
+                                </div>
+                            </div>
+
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fa-solid fa-seedling"></i>
+                                </div>
+                                <div class="activity-text">
+                                    <strong>Crop advisory updated</strong>
+                                    <span>Recently · Crop Advisory</span>
+                                </div>
+                            </div>
+
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fa-solid fa-flask"></i>
+                                </div>
+                                <div class="activity-text">
+                                    <strong>Soil report reviewed</strong>
+                                    <span>Recently · Soil Analysis</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="editModal" onclick="outsideClose(event)">
+
+    <div class="modal">
+
+        <div class="modal-header">
+            <h2>Edit Expert Profile</h2>
+
+            <button class="close-btn" onclick="closeEditModal()" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="profileForm" onsubmit="saveProfile(event)">
+
+            <div class="modal-body">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" required maxlength="80">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" required maxlength="120">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" maxlength="20">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender">
+                            <option value="Not specified">Prefer not to say</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" maxlength="120">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <input type="date" id="dob">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="designation">Designation</label>
+                        <input type="text" id="designation" maxlength="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="qualification">Qualification</label>
+                        <input type="text" id="qualification" maxlength="120">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="experience">Experience</label>
+                        <input type="text" id="experience" maxlength="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="specialization">Specialization</label>
+                        <input type="text" id="specialization" maxlength="120">
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="about">About Me</label>
+                        <textarea id="about" maxlength="1000"
+                                  placeholder="Write a short introduction about your agricultural experience..."></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="expertise">Areas of Expertise</label>
+                        <input type="text" id="expertise"
+                               placeholder="Crop Management, Soil Health, Irrigation">
+                        <small style="display:block;color:#829087;font-size:10px;margin-top:6px;">
+                            Separate each expertise area with a comma.
+                        </small>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="btn btn-save">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const profileFields = [
+        "fullName",
+        "email",
+        "phone",
+        "gender",
+        "location",
+        "dob",
+        "designation",
+        "qualification",
+        "experience",
+        "specialization",
+        "about",
+        "expertise"
+    ];
+
+    function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function getInitials(name) {
+        return name.trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(word => word.charAt(0).toUpperCase())
+            .join("") || "AE";
+    }
+
+    function openEditModal() {
+        const values = {
+            fullName: document.getElementById("displayName").textContent,
+            email: document.getElementById("displayEmail").textContent,
+            phone: document.getElementById("displayPhone").textContent,
+            gender: document.getElementById("displayGender").textContent,
+            location: document.getElementById("displayLocation").textContent,
+            dob: "",
+            designation: document.getElementById("displayDesignation").textContent,
+            qualification: document.getElementById("displayQualification").textContent,
+            experience: document.getElementById("displayExperience").textContent,
+            specialization: document.getElementById("displaySpecialization").textContent,
+            about: document.getElementById("displayAbout").textContent,
+            expertise: [...document.querySelectorAll(".expertise-tag")]
+                .map(tag => tag.textContent).join(", ")
+        };
+
+        profileFields.forEach(field => {
+            document.getElementById(field).value = values[field] || "";
+        });
+
+        document.getElementById("editModal").classList.add("show");
+    }
+
+    function closeEditModal() {
+        document.getElementById("editModal").classList.remove("show");
+    }
+
+    function outsideClose(event) {
+        if (event.target.id === "editModal") {
+            closeEditModal();
+        }
+    }
+
+    function saveProfile(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("fullName").value.trim();
+        const email = document.getElementById("email").value.trim();
+
+        if (!name || !email) {
+            showToast("Please enter your name and email.");
+            return;
+        }
+
+        const values = {};
+        profileFields.forEach(field => {
+            values[field] = document.getElementById(field).value.trim();
+        });
+
+        document.getElementById("displayName").textContent = values.fullName;
+        document.getElementById("displayEmail").textContent = values.email;
+        document.getElementById("displayPhone").textContent = values.phone || "Not specified";
+        document.getElementById("displayGender").textContent = values.gender;
+        document.getElementById("displayLocation").textContent = values.location || "Not specified";
+        document.getElementById("displayDob").textContent = values.dob || "Not specified";
+
+        document.getElementById("displayDesignation").textContent = values.designation || "Not specified";
+        document.getElementById("displayQualification").textContent = values.qualification || "Not specified";
+        document.getElementById("displayExperience").textContent = values.experience || "Not specified";
+        document.getElementById("displaySpecialization").textContent = values.specialization || "Not specified";
+        document.getElementById("displayAbout").textContent = values.about || "No introduction added.";
+
+        document.getElementById("heroName").textContent = values.fullName;
+        document.getElementById("heroDesignation").textContent =
+            (values.designation || "Agriculture Expert") + " · AGRON Expert Panel";
+
+        const initials = getInitials(values.fullName);
+        document.getElementById("heroAvatar").textContent = initials;
+        document.getElementById("topAvatar").textContent = initials;
+
+        const expertiseList = document.getElementById("expertiseList");
+        expertiseList.replaceChildren();
+
+        values.expertise.split(",")
+            .map(item => item.trim())
+            .filter(Boolean)
+            .forEach(item => {
+                const tag = document.createElement("span");
+                tag.className = "expertise-tag";
+                tag.textContent = item;
+                expertiseList.appendChild(tag);
+            });
+
+        closeEditModal();
+        showToast("Profile updated successfully.");
+
+        // Demo only: changes are currently displayed in this browser page.
+        // Connect this form to a Spring Boot profile endpoint to persist
+        // changes in the database.
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        setTimeout(() => {
+            toast.classList.remove("show");
+        }, 2600);
+    }
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeEditModal();
+            document.getElementById("sidebar").classList.remove("open");
+        }
+    });
+</script>
+
+</body>
+</html>

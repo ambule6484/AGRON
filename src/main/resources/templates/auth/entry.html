@@ -1,0 +1,31 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON</title>
+</head>
+<body>
+
+<script>
+(function () {
+    "use strict";
+
+    const KEY = "agron_loading_shown";
+
+    try {
+        if (sessionStorage.getItem(KEY) === "true") {
+            window.location.replace("/login");
+        } else {
+            sessionStorage.setItem(KEY, "true");
+            window.location.replace("/loading");
+        }
+    } catch (error) {
+        window.location.replace("/login");
+    }
+})();
+</script>
+
+</body>
+</html>

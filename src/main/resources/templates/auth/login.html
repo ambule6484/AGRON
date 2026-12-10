@@ -1,0 +1,1339 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>Login | AGRON</title>
+    <meta name="description" content="Sign in to AGRON, your smart agriculture platform.">
+    <meta name="theme-color" content="#0a4a2a">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AGRON">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --login-background: url('/images/agron-login-bg.jpeg');
+
+            --green: #1f9d57;
+            --green-bright: #34c46f;
+            --green-dark: #0a4a2a;
+            --green-deep: #052e1a;
+            --accent: #c2f0b0;
+
+            --text: #ffffff;
+            --text-soft: rgba(255,255,255,.82);
+            --text-muted: rgba(255,255,255,.62);
+
+            --glass: rgba(255,255,255,.10);
+            --glass-focus: rgba(255,255,255,.17);
+            --glass-border: rgba(255,255,255,.24);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            background: var(--green-deep);
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            background: var(--green-deep);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* BACKGROUND */
+
+        .bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-color: var(--green-dark);
+            background-image: var(--login-background);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transform: scale(1.04);
+            opacity: 0;
+            animation: bgIn 1.6s ease .2s forwards;
+        }
+
+        .bg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(
+                    ellipse at 15% 30%,
+                    rgba(52,196,111,.28),
+                    transparent 55%
+                ),
+                linear-gradient(
+                    100deg,
+                    rgba(6,52,29,.93) 0%,
+                    rgba(10,74,42,.84) 40%,
+                    rgba(15,107,58,.45) 72%,
+                    rgba(20,130,70,.30) 100%
+                ),
+                linear-gradient(
+                    0deg,
+                    rgba(5,40,22,.55),
+                    transparent 45%
+                );
+        }
+
+        @keyframes bgIn {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* LANGUAGE SELECTOR */
+
+        .language-box {
+            position: absolute;
+            z-index: 5;
+            top: max(24px, env(safe-area-inset-top));
+            right: max(28px, env(safe-area-inset-right));
+        }
+
+        .language-select {
+            min-width: 145px;
+            height: 42px;
+            padding: 0 34px 0 13px;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 10px;
+            background: rgba(255,255,255,.13);
+            color: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .language-select option {
+            color: #123c25;
+            background: #fff;
+        }
+
+        .language-select:focus {
+            border-color: var(--green-bright);
+            box-shadow: 0 0 0 3px rgba(52,196,111,.22);
+        }
+
+        /* MAIN LAYOUT */
+
+        .stage {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+
+            padding:
+                max(32px, env(safe-area-inset-top))
+                max(24px, env(safe-area-inset-right))
+                max(32px, env(safe-area-inset-bottom))
+                max(24px, env(safe-area-inset-left));
+        }
+
+        .content {
+            width: 100%;
+            max-width: 440px;
+            margin-left: clamp(0px, 8vw, 130px);
+        }
+
+        .reveal {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* BRAND */
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 3px;
+            margin-bottom: 34px;
+            max-width: 100%;
+        }
+
+        .brand-logo {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            min-width: 0;
+            gap: 4px;
+        }
+
+        .brand-name {
+            font-family: 'DM Sans', sans-serif;
+            font-size: clamp(35px, 4.5vw, 48px);
+            font-weight: 800;
+            letter-spacing: 5px;
+            line-height: 1;
+            color: #ffffff;
+            white-space: nowrap;
+            text-shadow: 0 3px 15px rgba(0,0,0,.25);
+        }
+
+        .brand-tagline {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        /* WELCOME HEADING */
+
+        .heading {
+            margin-bottom: 28px;
+        }
+
+        .heading h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(34px, 4.4vw, 48px);
+            line-height: 1.12;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .heading h1 span {
+            color: var(--accent);
+        }
+
+        .subtitle {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            color: var(--accent);
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .description {
+            font-size: 14.5px;
+            line-height: 1.75;
+            color: var(--text-soft);
+        }
+
+        /* ALERTS */
+
+        .alert {
+            padding: 13px 16px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .alert-error {
+            background: rgba(200,48,36,.30);
+            border: 1px solid rgba(255,140,130,.45);
+            color: #ffe3e0;
+        }
+
+        .alert-success {
+            background: rgba(63,191,114,.24);
+            border: 1px solid rgba(160,235,185,.45);
+            color: #e6ffee;
+        }
+
+        /* FORM */
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-soft);
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            height: 54px;
+            padding: 0 16px;
+            font-family: inherit;
+            font-size: 16px;
+            color: var(--text);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            outline: none;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition:
+                background .25s,
+                border-color .25s,
+                box-shadow .25s,
+                transform .25s;
+        }
+
+        .input-wrapper input::placeholder {
+            color: rgba(255,255,255,.50);
+        }
+
+        .input-wrapper input:focus {
+            background: var(--glass-focus);
+            border-color: var(--green-bright);
+            box-shadow: 0 0 0 4px rgba(52,196,111,.22);
+            transform: translateY(-1px);
+        }
+
+        .input-wrapper input:-webkit-autofill {
+            -webkit-text-fill-color: #fff;
+            transition: background-color 9999s ease-in-out 0s;
+            box-shadow: 0 0 0 1000px rgba(15,100,55,.92) inset;
+        }
+
+        .password-input {
+            padding-right: 78px !important;
+        }
+
+        /* PASSWORD TOGGLE */
+
+        .toggle-password {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            min-width: 64px;
+            height: 44px;
+            border: none;
+            background: none;
+            color: var(--accent);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+
+        .toggle-password:hover {
+            color: #fff;
+        }
+
+        /* FORM OPTIONS */
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 4px 0 24px;
+            font-size: 13px;
+        }
+
+        .remember {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--text-soft);
+            cursor: pointer;
+            min-height: 32px;
+        }
+
+        .remember input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--green-bright);
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: var(--accent);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+            color: #fff;
+        }
+
+        /* LOGIN BUTTON */
+
+        .login-btn {
+            width: 100%;
+            height: 56px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+
+            background: linear-gradient(
+                135deg,
+                var(--green-bright),
+                var(--green)
+            );
+
+            box-shadow: 0 10px 28px rgba(20,140,70,.40);
+
+            transition:
+                transform .25s,
+                box-shadow .25s,
+                filter .25s;
+        }
+
+        .login-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 14px 34px rgba(20,140,70,.55);
+        }
+
+        .login-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .login-btn:disabled {
+            opacity: .8;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,.35);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+        }
+
+        .login-btn.is-loading .spinner {
+            display: inline-block;
+        }
+
+        .login-btn.is-loading .arrow {
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* REGISTER AND FOOTER */
+
+        .register-text {
+            text-align: center;
+            margin-top: 26px;
+            font-size: 14px;
+            color: var(--text-soft);
+            line-height: 1.8;
+        }
+
+        .register-text a {
+            color: #fff;
+            font-weight: 700;
+            text-decoration: none;
+            border-bottom: 1px solid var(--green-bright);
+            padding-bottom: 1px;
+        }
+
+        .register-text a:hover {
+            color: var(--accent);
+        }
+
+        .security-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 26px;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.7;
+        }
+
+        .security-note svg {
+            flex: none;
+        }
+
+        .copyright {
+            margin-top: 22px;
+            font-size: 11.5px;
+            text-align: center;
+            color: rgba(255,255,255,.45);
+        }
+
+        /* ACCESSIBILITY */
+
+        a:focus-visible,
+        button:focus-visible,
+        .remember input:focus-visible {
+            outline: 3px solid rgba(194,240,176,.70);
+            outline-offset: 3px;
+        }
+
+        /* TABLET */
+
+        @media (max-width: 900px) {
+
+            .bg::after {
+                background:
+                    radial-gradient(
+                        ellipse at 50% 0%,
+                        rgba(52,196,111,.25),
+                        transparent 60%
+                    ),
+                    linear-gradient(
+                        180deg,
+                        rgba(6,52,29,.86) 0%,
+                        rgba(10,74,42,.80) 50%,
+                        rgba(6,46,26,.93) 100%
+                    );
+            }
+
+            .content {
+                margin: 0 auto;
+                max-width: 460px;
+            }
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 480px) {
+
+            .stage {
+                align-items: flex-start;
+
+                padding-top: max(
+                    90px,
+                    env(safe-area-inset-top)
+                );
+            }
+
+            .language-box {
+                top: max(18px, env(safe-area-inset-top));
+                right: 18px;
+            }
+
+            .language-select {
+                height: 38px;
+                min-width: 130px;
+            }
+
+            .brand {
+                gap: 2px;
+                margin-bottom: 26px;
+            }
+
+            .brand-logo {
+                width: 76px;
+                height: 76px;
+            }
+
+            .brand-name {
+                font-size: 34px;
+                letter-spacing: 3px;
+            }
+
+            .brand-tagline {
+                font-size: 8px;
+                letter-spacing: 1.8px;
+            }
+
+            .heading {
+                margin-bottom: 22px;
+            }
+
+            .description {
+                font-size: 14px;
+            }
+        }
+
+        /* LANDSCAPE */
+
+        @media (max-height: 640px) and (orientation: landscape) {
+
+            .stage {
+                align-items: flex-start;
+            }
+
+            .brand {
+                margin-bottom: 18px;
+            }
+        }
+
+        /* REDUCED MOTION */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+
+            .bg {
+                opacity: 1;
+                transform: none;
+                animation: none;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- BACKGROUND -->
+
+    <div class="bg" aria-hidden="true"></div>
+
+    <!-- LANGUAGE SELECTOR -->
+
+    <div class="language-box">
+
+        <select id="languageSelect"
+                class="language-select"
+                aria-label="Select language">
+
+            <option value="en">🌐 English</option>
+            <option value="hi">🌐 हिंदी</option>
+            <option value="mr">🌐 मराठी</option>
+
+        </select>
+
+    </div>
+
+    <!-- LOGIN SCREEN -->
+
+    <main class="stage">
+
+        <div class="content">
+
+            <!-- AGRON BRAND -->
+
+            <header class="brand reveal">
+
+                <img th:src="@{/images/agron-logo.png}"
+                     src="/images/agron-logo.png"
+                     alt="AGRON Logo"
+                     class="brand-logo">
+
+                <div class="brand-text">
+
+                    <span class="brand-name">AGRON</span>
+
+                    <span class="brand-tagline">
+                        SMART AGRICULTURE
+                    </span>
+
+                </div>
+
+            </header>
+
+            <!-- WELCOME -->
+
+            <section class="heading reveal">
+
+                <h1>
+                    <span data-i18n="welcome">Welcome to</span>
+                    <span>AGRON</span>
+                </h1>
+
+                <p class="subtitle" data-i18n="tagline">
+                    Smart Agriculture. Smarter Decisions. Better Farming.
+                </p>
+
+                <p class="description" data-i18n="description">
+                    Access intelligent agricultural solutions, monitor your
+                    farming activities and make better decisions with AGRON.
+                </p>
+
+            </section>
+
+            <!-- LOGIN ERROR -->
+
+            <div th:if="${param.error}"
+                 class="alert alert-error reveal"
+                 role="alert"
+                 data-i18n="loginError">
+
+                Invalid email or password. Please try again.
+
+            </div>
+
+            <!-- LOGOUT MESSAGE -->
+
+            <div th:if="${param.logout}"
+                 class="alert alert-success reveal"
+                 role="status"
+                 data-i18n="logoutMessage">
+
+                You have successfully logged out.
+
+            </div>
+
+            <!-- GENERAL SUCCESS -->
+
+            <div th:if="${success}"
+                 class="alert alert-success reveal"
+                 th:text="${success}"
+                 role="status">
+            </div>
+
+            <!-- REGISTRATION SUCCESS -->
+
+            <div th:if="${registrationSuccess}"
+                 class="alert alert-success reveal"
+                 th:text="${registrationSuccess}"
+                 role="status">
+            </div>
+
+            <!-- LOGIN FORM -->
+
+            <form th:action="@{/login}"
+                  method="post"
+                  id="loginForm"
+                  class="reveal">
+
+                <!-- EMAIL -->
+
+                <div class="form-group">
+
+                    <label for="email" data-i18n="emailLabel">
+                        Email Address
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email address"
+                            data-i18n-placeholder="emailPlaceholder"
+                            autocomplete="username"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            maxlength="254"
+                            required>
+
+                    </div>
+
+                </div>
+
+                <!-- PASSWORD -->
+
+                <div class="form-group">
+
+                    <label for="password" data-i18n="passwordLabel">
+                        Password
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="password-input"
+                            placeholder="Enter your password"
+                            data-i18n-placeholder="passwordPlaceholder"
+                            autocomplete="current-password"
+                            required>
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            id="togglePassword"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                            data-i18n="showPassword">
+
+                            Show
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- REMEMBER ME AND FORGOT PASSWORD -->
+
+                <div class="form-options">
+
+                    <label class="remember">
+
+                        <input
+                            type="checkbox"
+                            name="remember-me"
+                            value="true">
+
+                        <span data-i18n="rememberMe">
+                            Remember me
+                        </span>
+
+                    </label>
+
+                    <a th:href="@{/forgot-password}"
+                       class="forgot-link"
+                       data-i18n="forgotPassword">
+
+                        Forgot password?
+
+                    </a>
+
+                </div>
+
+                <!-- SIGN IN BUTTON -->
+
+                <button
+                    type="submit"
+                    class="login-btn"
+                    id="loginButton">
+
+                    <span class="spinner" aria-hidden="true"></span>
+
+                    <span id="loginLabel" data-i18n="signIn">
+                        Sign In
+                    </span>
+
+                    <span class="arrow" aria-hidden="true">→</span>
+
+                </button>
+
+            </form>
+
+            <!-- REGISTER -->
+
+            <p class="register-text reveal">
+
+                <span data-i18n="noAccount">
+                    Don't have an account?
+                </span>
+
+                <a th:href="@{/register}"
+                   data-i18n="createAccount">
+
+                    Create Account
+
+                </a>
+
+            </p>
+
+            <!-- SECURITY MESSAGE -->
+
+            <p class="security-note reveal">
+
+                <svg width="14"
+                     height="14"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+
+                </svg>
+
+                <span data-i18n="securityMessage">
+                    Your account is protected with secure authentication.
+                </span>
+
+            </p>
+
+            <!-- COPYRIGHT -->
+
+            <p class="copyright reveal" data-i18n="copyright">
+                © 2026 AGRON. All rights reserved.
+            </p>
+
+        </div>
+
+    </main>
+
+    <!-- MULTILINGUAL AND LOGIN JAVASCRIPT -->
+
+    <script>
+
+        (function () {
+
+            "use strict";
+
+            /* =====================================
+               LANGUAGE TRANSLATIONS
+            ===================================== */
+
+            var translations = {
+
+                en: {
+
+                    welcome: "Welcome to",
+
+                    tagline: "Smart Agriculture. Smarter Decisions. Better Farming.",
+
+                    description: "Access intelligent agricultural solutions, monitor your farming activities and make better decisions with AGRON.",
+
+                    loginError: "Invalid email or password. Please try again.",
+
+                    logoutMessage: "You have successfully logged out.",
+
+                    emailLabel: "Email Address",
+
+                    emailPlaceholder: "Enter your email address",
+
+                    passwordLabel: "Password",
+
+                    passwordPlaceholder: "Enter your password",
+
+                    showPassword: "Show",
+
+                    hidePassword: "Hide",
+
+                    rememberMe: "Remember me",
+
+                    forgotPassword: "Forgot password?",
+
+                    signIn: "Sign In",
+
+                    signingIn: "Signing in...",
+
+                    noAccount: "Don't have an account?",
+
+                    createAccount: "Create Account",
+
+                    securityMessage: "Your account is protected with secure authentication.",
+
+                    copyright: "© 2026 AGRON. All rights reserved."
+
+                },
+
+                hi: {
+
+                    welcome: "AGRON में आपका स्वागत है",
+
+                    tagline: "स्मार्ट खेती। बेहतर निर्णय। बेहतर भविष्य।",
+
+                    description: "AGRON के साथ खेती से जुड़ी स्मार्ट सुविधाओं का उपयोग करें, अपनी खेती की गतिविधियों पर नज़र रखें और बेहतर निर्णय लें।",
+
+                    loginError: "ईमेल या पासवर्ड गलत है। कृपया दोबारा प्रयास करें।",
+
+                    logoutMessage: "आप सफलतापूर्वक लॉग आउट हो गए हैं।",
+
+                    emailLabel: "ईमेल पता",
+
+                    emailPlaceholder: "अपना ईमेल पता दर्ज करें",
+
+                    passwordLabel: "पासवर्ड",
+
+                    passwordPlaceholder: "अपना पासवर्ड दर्ज करें",
+
+                    showPassword: "दिखाएँ",
+
+                    hidePassword: "छिपाएँ",
+
+                    rememberMe: "मुझे याद रखें",
+
+                    forgotPassword: "पासवर्ड भूल गए?",
+
+                    signIn: "लॉग इन करें",
+
+                    signingIn: "लॉग इन हो रहा है...",
+
+                    noAccount: "क्या आपका खाता नहीं है?",
+
+                    createAccount: "नया खाता बनाएँ",
+
+                    securityMessage: "आपका खाता सुरक्षित प्रमाणीकरण से सुरक्षित है।",
+
+                    copyright: "© 2026 AGRON. सर्वाधिकार सुरक्षित।"
+
+                },
+
+                mr: {
+
+                    welcome: "AGRON मध्ये आपले स्वागत आहे",
+
+                    tagline: "स्मार्ट शेती. योग्य निर्णय. उत्तम भविष्य.",
+
+                    description: "AGRON च्या स्मार्ट शेती सुविधांचा वापर करा, आपल्या शेतीच्या कामांवर लक्ष ठेवा आणि योग्य निर्णय घ्या.",
+
+                    loginError: "ईमेल किंवा पासवर्ड चुकीचा आहे. कृपया पुन्हा प्रयत्न करा.",
+
+                    logoutMessage: "आपण यशस्वीरित्या लॉग आउट झाला आहात.",
+
+                    emailLabel: "ईमेल पत्ता",
+
+                    emailPlaceholder: "आपला ईमेल पत्ता टाका",
+
+                    passwordLabel: "पासवर्ड",
+
+                    passwordPlaceholder: "आपला पासवर्ड टाका",
+
+                    showPassword: "दाखवा",
+
+                    hidePassword: "लपवा",
+
+                    rememberMe: "मला लक्षात ठेवा",
+
+                    forgotPassword: "पासवर्ड विसरलात?",
+
+                    signIn: "लॉग इन करा",
+
+                    signingIn: "लॉग इन होत आहे...",
+
+                    noAccount: "आपले खाते नाही का?",
+
+                    createAccount: "नवीन खाते तयार करा",
+
+                    securityMessage: "आपले खाते सुरक्षित प्रमाणीकरणाने संरक्षित आहे.",
+
+                    copyright: "© 2026 AGRON. सर्व हक्क राखीव."
+
+                }
+
+            };
+
+            /* =====================================
+               DOM ELEMENTS
+            ===================================== */
+
+            var languageSelect =
+                document.getElementById("languageSelect");
+
+            var toggle =
+                document.getElementById("togglePassword");
+
+            var passwordInput =
+                document.getElementById("password");
+
+            var form =
+                document.getElementById("loginForm");
+
+            var button =
+                document.getElementById("loginButton");
+
+            var label =
+                document.getElementById("loginLabel");
+
+            var currentLanguage = "en";
+
+            /* =====================================
+               SAVED LANGUAGE
+            ===================================== */
+
+            function getSavedLanguage() {
+
+                try {
+
+                    var saved = localStorage.getItem("agron-language");
+
+                    if (saved && translations[saved]) {
+                        return saved;
+                    }
+
+                } catch (error) {
+
+                    // English is used if storage is unavailable.
+
+                }
+
+                return "en";
+            }
+
+            /* =====================================
+               PASSWORD TOGGLE TEXT
+            ===================================== */
+
+            function updatePasswordToggle() {
+
+                if (!toggle || !passwordInput) {
+                    return;
+                }
+
+                var isVisible =
+                    passwordInput.type === "text";
+
+                var dictionary =
+                    translations[currentLanguage];
+
+                toggle.textContent = isVisible
+                    ? dictionary.hidePassword
+                    : dictionary.showPassword;
+
+                toggle.setAttribute(
+                    "aria-label",
+                    dictionary[
+                        isVisible
+                            ? "hidePassword"
+                            : "showPassword"
+                    ]
+                );
+
+                toggle.setAttribute(
+                    "aria-pressed",
+                    String(isVisible)
+                );
+
+            }
+
+            /* =====================================
+               TRANSLATE PAGE
+            ===================================== */
+
+            function translatePage(language) {
+
+                if (!translations[language]) {
+                    language = "en";
+                }
+
+                currentLanguage = language;
+
+                var dictionary = translations[language];
+
+                /* Translate normal text */
+
+                document.querySelectorAll("[data-i18n]")
+                    .forEach(function (element) {
+
+                        var key =
+                            element.getAttribute("data-i18n");
+
+                        if (
+                            Object.prototype.hasOwnProperty.call(
+                                dictionary,
+                                key
+                            )
+                        ) {
+
+                            element.textContent =
+                                dictionary[key];
+
+                        }
+
+                    });
+
+                /* Translate placeholders */
+
+                document.querySelectorAll("[data-i18n-placeholder]")
+                    .forEach(function (element) {
+
+                        var key =
+                            element.getAttribute(
+                                "data-i18n-placeholder"
+                            );
+
+                        if (
+                            Object.prototype.hasOwnProperty.call(
+                                dictionary,
+                                key
+                            )
+                        ) {
+
+                            element.placeholder =
+                                dictionary[key];
+
+                        }
+
+                    });
+
+                /* Update document language */
+
+                document.documentElement.lang = language;
+
+                /* Update password toggle */
+
+                updatePasswordToggle();
+
+                /* Update login button */
+
+                if (
+                    button &&
+                    label &&
+                    !button.classList.contains("is-loading")
+                ) {
+
+                    label.textContent = dictionary.signIn;
+
+                }
+
+                /* Save language */
+
+                try {
+
+                    localStorage.setItem(
+                        "agron-language",
+                        language
+                    );
+
+                } catch (error) {
+
+                    // Translation still works without localStorage.
+
+                }
+
+            }
+
+            /* =====================================
+               INITIALIZE LANGUAGE
+            ===================================== */
+
+            if (languageSelect) {
+
+                var savedLanguage = getSavedLanguage();
+
+                languageSelect.value = savedLanguage;
+
+                translatePage(savedLanguage);
+
+                languageSelect.addEventListener(
+                    "change",
+                    function () {
+
+                        translatePage(this.value);
+
+                    }
+                );
+
+            }
+
+            /* =====================================
+               SHOW / HIDE PASSWORD
+            ===================================== */
+
+            if (toggle && passwordInput) {
+
+                toggle.addEventListener(
+                    "click",
+                    function () {
+
+                        var isPassword =
+                            passwordInput.type === "password";
+
+                        passwordInput.type =
+                            isPassword ? "text" : "password";
+
+                        updatePasswordToggle();
+
+                    }
+                );
+
+            }
+
+            /* =====================================
+               LOGIN BUTTON STATE
+            ===================================== */
+
+            if (form && button && label) {
+
+                function resetButton() {
+
+                    button.disabled = false;
+
+                    button.classList.remove("is-loading");
+
+                    label.textContent =
+                        translations[currentLanguage].signIn;
+
+                }
+
+                form.addEventListener(
+                    "submit",
+                    function (event) {
+
+                        if (!form.checkValidity()) {
+
+                            event.preventDefault();
+
+                            form.reportValidity();
+
+                            return;
+
+                        }
+
+                        button.classList.add("is-loading");
+
+                        label.textContent =
+                            translations[currentLanguage].signingIn;
+
+                        button.disabled = true;
+
+                    }
+                );
+
+                /* Reset button when returning to login page */
+
+                window.addEventListener(
+                    "pageshow",
+                    function () {
+
+                        resetButton();
+
+                    }
+                );
+
+            }
+
+        })();
+
+    </script>
+
+</body>
+</html>

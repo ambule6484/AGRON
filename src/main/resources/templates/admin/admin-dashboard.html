@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGRON | Admin Dashboard</title>
+
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_parameter" th:content="${_csrf.parameterName}">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+<style>
+/* =========================================================
+   THEME TOKENS (white theme, shared with Account Settings)
+   ========================================================= */
+:root{
+ --sidebar-w:272px;
+
+ --bg:#f5f8f5;
+ --sidebar:#ffffff;
+ --surface:#ffffff;
+ --surface-hover:#f0f7f1;
+ --border:#e5ece6;
+
+ --text:#17251c;
+ --text-soft:#425348;
+ --muted:#849187;
+
+ --lime:#79ad36;
+ --lime-soft:#eff7e7;
+ --green:#29945e;
+ --green-deep:#176b43;
+
+ --success:#29945e;
+ --warning:#bd8527;
+ --danger:#d94d4d;
+ --danger-bg:#fff3f2;
+ --danger-border:#f4ceca;
+ --blue:#3b82f6;
+
+ --radius:16px;
+ --shadow:0 4px 20px rgba(29,67,39,.055);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+ font-family:'DM Sans',system-ui,sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden;
+ background:radial-gradient(circle at 90% 0%,rgba(100,170,95,.055),transparent 30%),var(--bg)
+}
+body.no-scroll{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#d5e0d7;border-radius:10px}
+
+.glass{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--radius);box-shadow:var(--shadow)
+}
+
+/* =========================================================
+   SIDEBAR
+   ========================================================= */
+.sidebar{
+ position:fixed;top:0;bottom:0;left:0;width:var(--sidebar-w);
+ display:flex;flex-direction:column;background:var(--sidebar);
+ border-right:1px solid var(--border);z-index:1000;transition:transform .3s ease
+}
+.sidebar-brand{display:flex;align-items:center;gap:14px;flex-shrink:0;padding:24px 20px 16px}
+.brand-icon{
+ width:46px;height:46px;flex-shrink:0;display:grid;place-items:center;border-radius:14px;
+ font-size:21px;color:#fff;background:linear-gradient(145deg,#59b982,var(--green-deep));
+ box-shadow:0 4px 12px rgba(47,126,89,.18)
+}
+.brand-name{font-size:26px;font-weight:800;letter-spacing:1.5px;line-height:1.05;color:#1d3325}
+.brand-tagline{display:block;margin-top:3px;font-size:13px;font-weight:600;color:var(--green)}
+
+.sidebar-scroll{
+ flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 14px;
+ scrollbar-width:thin;scrollbar-color:#d5e0d7 transparent
+}
+.sidebar-scroll::-webkit-scrollbar{width:5px}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:#d5e0d7;border-radius:6px}
+
+.nav-group{margin-top:6px}
+.nav-group-toggle{
+ width:100%;display:flex;align-items:center;gap:14px;padding:14px 14px 10px;
+ background:none;border:0;border-radius:10px;color:var(--muted);text-align:left
+}
+.nav-group-toggle:hover{color:var(--green-deep)}
+.nav-group-icon{width:20px;text-align:center;font-size:14px}
+.nav-group-label{flex:1;font-size:11.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;line-height:1.35}
+.nav-chevron{font-size:11px;transition:transform .25s ease}
+.nav-group.collapsed .nav-chevron{transform:rotate(-90deg)}
+.nav-group-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s ease}
+.nav-group.collapsed .nav-group-body{grid-template-rows:0fr}
+.nav-group-inner{min-height:0;overflow:hidden}
+.nav-group.collapsed .nav-group-inner{visibility:hidden}
+
+.nav-link{
+ display:flex;align-items:center;gap:14px;padding:11px 14px;margin:2px 0;
+ border:1px solid transparent;border-radius:10px;font-size:13.5px;font-weight:600;
+ color:#58695e;transition:background .2s,color .2s
+}
+.nav-link i{width:20px;text-align:center;font-size:14px;color:#84948a}
+.nav-link:hover{background:#f1f7f2;color:var(--green-deep)}
+.nav-link.active{color:#237d4d;border-color:#d9ebd9;background:#edf7ed;font-weight:700}
+.nav-link.active i{color:var(--green)}
+
+.sidebar-footer{flex-shrink:0;padding:14px 14px 16px;border-top:1px solid var(--border);background:#fff}
+.sidebar-user{display:flex;align-items:center;gap:14px;padding:6px 14px 12px}
+.avatar{
+ width:42px;height:42px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;
+ font-size:18px;font-weight:800;color:#185b37;background:linear-gradient(135deg,#d6edb8,#9dd4ad)
+}
+.sidebar-user-text{min-width:0}
+.sidebar-user-text strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#24362a}
+.sidebar-user-text small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.logout-btn{
+ width:100%;display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 14px;
+ border:1px solid var(--danger-border);border-radius:10px;background:var(--danger-bg);
+ color:var(--danger);font-size:13.5px;font-weight:700;transition:background .2s
+}
+.logout-btn:hover{background:#ffe9e7}
+.logout-btn:disabled{opacity:.7;cursor:wait}
+
+.sidebar-overlay{
+ position:fixed;inset:0;z-index:900;background:rgba(15,30,20,.42);
+ opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s
+}
+.sidebar-overlay.show{opacity:1;visibility:visible}
+
+/* =========================================================
+   MAIN + TOPBAR
+   ========================================================= */
+.main{margin-left:var(--sidebar-w);min-width:0;min-height:100vh;padding:0 32px 26px;transition:margin-left .3s ease}
+.topbar{
+ position:sticky;top:12px;z-index:60;display:flex;align-items:center;gap:13px;
+ padding:12px 15px;margin:14px 0 25px
+}
+.icon-btn{
+ width:40px;height:40px;display:grid;place-items:center;border-radius:10px;
+ border:1px solid var(--border);background:#fff;color:var(--text-soft);flex-shrink:0
+}
+.icon-btn:hover{background:var(--surface-hover);color:var(--green-deep)}
+.page-title{min-width:175px}
+.page-title h1{font-size:19px;font-weight:800;color:#20382a}
+.breadcrumb{font-size:11px;color:var(--muted);margin-top:3px}
+.search{position:relative;flex:1;max-width:350px;margin-left:auto}
+.search i{position:absolute;left:13px;top:13px;color:var(--muted);font-size:13px}
+.search input{
+ width:100%;height:40px;padding:0 12px 0 37px;background:#f9fbf9;
+ border:1px solid #dfe8e0;border-radius:10px;font-size:12px;outline:none;
+ transition:border-color .2s,box-shadow .2s
+}
+.search input::placeholder{color:#a0aca3}
+.search input:focus{border-color:#76b783;background:#fff;box-shadow:0 0 0 3px rgba(78,160,95,.10)}
+.date{font-size:11px;color:var(--muted);white-space:nowrap}
+.dd{position:relative}
+.dd-menu{
+ display:none;position:absolute;right:0;top:49px;width:250px;padding:10px;background:#fff;
+ border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 40px rgba(29,67,39,.14)
+}
+.dd.open .dd-menu{display:block}
+.dd-menu h4{padding:8px;color:var(--muted);font-size:11px;text-transform:uppercase}
+.dd-menu a,.dd-menu button{
+ display:block;width:100%;padding:11px;border:0;background:none;text-align:left;
+ border-radius:8px;font-size:12px;font-weight:600;color:var(--text-soft)
+}
+.dd-menu a i{width:16px;color:var(--green);margin-right:4px}
+.dd-menu a:hover,.dd-menu button:hover{background:var(--surface-hover);color:var(--green-deep)}
+.user-btn{
+ display:flex;align-items:center;gap:9px;padding:4px 10px 4px 4px;border-radius:30px;
+ background:#fff;border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--text-soft)
+}
+.user-btn:hover{background:var(--surface-hover)}
+.user-btn .avatar{width:32px;height:32px;font-size:14px}
+
+/* =========================================================
+   HERO, SECTIONS, STATS
+   ========================================================= */
+.hero{
+ position:relative;overflow:hidden;padding:30px 32px;margin-bottom:24px;border-radius:20px;
+ background:linear-gradient(115deg,#14532d,#1f8a55 58%,#79ad36);
+ box-shadow:0 10px 30px rgba(31,138,85,.20);color:#fff
+}
+.hero:after{
+ content:"";position:absolute;right:-70px;top:-100px;width:330px;height:330px;border-radius:50%;
+ background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%);pointer-events:none
+}
+.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#dcf5a8}
+.hero h2{font-size:27px;margin:9px 0 7px;font-weight:800}
+.hero p{font-size:13px;color:#e8f5ec;max-width:580px;line-height:1.6}
+
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 2px 14px}
+.section-title h3{font-size:16px;font-weight:800;color:#20382a}
+.section-title span{font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:27px}
+.stat{padding:18px;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.stat:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(29,67,39,.10)}
+.stat:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent)}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-icon{
+ width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--accent);
+ background:#f1f6f2;background:color-mix(in srgb,var(--accent) 13%,#fff)
+}
+.trend{padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eaf7ed;color:#26814b}
+.stat-value{font-size:29px;font-weight:800;margin-top:17px;color:#1b2f22}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px;font-weight:500}
+.emerald{--accent:#10b981}.lime{--accent:#79ad36}.blue{--accent:#3b82f6}
+.amber{--accent:#f59e0b}.rose{--accent:#f43f5e}.violet{--accent:#8b5cf6}
+.orange{--accent:#f97316}.teal{--accent:#14b8a6}
+
+/* =========================================================
+   PANELS, CHARTS, QUICK ACTIONS
+   ========================================================= */
+.grid{display:grid;gap:17px;margin-bottom:20px}
+.two-one{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.panel{padding:20px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px}
+.panel-head h3{font-size:14px;font-weight:700;color:#263d2d}
+.panel-head h3 i{color:var(--green);margin-right:4px}
+.panel-head span{font-size:11px;color:var(--muted)}
+.chart-box{height:275px;position:relative;width:100%}
+.chart-box.small{height:245px}
+.chart-box canvas{max-width:100%}
+
+.quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.action{
+ display:block;padding:15px 12px;border:1px solid var(--border);background:#fafcfa;
+ border-radius:12px;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s
+}
+.action:hover{transform:translateY(-3px);background:#fff;border-color:var(--accent);box-shadow:0 8px 20px rgba(29,67,39,.08)}
+.action i{
+ width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:10px;
+ color:var(--accent);background:#f1f6f2;background:color-mix(in srgb,var(--accent) 13%,#fff)
+}
+.action strong{font-size:12px;display:block;color:#263d2d}
+.action small{font-size:10px;color:var(--muted)}
+
+/* TABLE, ACTIVITY, HEALTH */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:11px 9px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px;font-weight:700}
+td{padding:12px 9px;border-top:1px solid #edf1ed;color:var(--text-soft)}
+td strong{color:#1f3426}
+tr:hover td{background:#f8fbf8}
+.pill{display:inline-block;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.ok{color:#1f8a55;background:#e8f6ee}
+.warn{color:#a8741a;background:#fff5e0}
+.bad{color:#cf4242;background:#fdecec}
+
+.activity{list-style:none}
+.activity li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf1ed}
+.activity li:last-child{border:0}
+.activity-icon{
+ width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;border-radius:11px;
+ background:var(--lime-soft);color:var(--green)
+}
+.activity-body{flex:1;min-width:0}
+.activity-body strong{display:block;font-size:12px;color:#263d2d}
+.activity-body small{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+
+.health{
+ display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;
+ border-bottom:1px solid #edf1ed;font-size:12px;color:var(--text-soft)
+}
+.health:last-child{border:0}
+.health strong{color:#1f3426}
+.dot{
+ width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px;
+ background:var(--success);box-shadow:0 0 0 3px rgba(41,148,94,.14)
+}
+.footer{text-align:center;padding:20px 0 5px;color:#9aa69d;font-size:11px}
+
+/* TOAST */
+.toasts{position:fixed;right:20px;bottom:20px;z-index:1200;display:grid;gap:10px}
+.toast{
+ background:#fff;border:1px solid var(--border);border-left:4px solid var(--green);
+ border-radius:12px;padding:13px 17px;font-size:12px;font-weight:600;color:var(--text-soft);
+ box-shadow:0 10px 30px rgba(29,67,39,.16);animation:appear .3s
+}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}}
+
+/* CONFIRM DIALOG */
+.btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;
+ border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;
+ transition:transform .2s,filter .2s
+}
+.btn:hover{transform:translateY(-2px);filter:brightness(.97)}
+.btn-secondary{background:#f7f9f7;color:#536357}
+.btn-primary{border:0;background:linear-gradient(135deg,#78b83e,#329b61);color:#fff;box-shadow:0 4px 10px rgba(49,144,79,.15)}
+.confirm-dialog{
+ width:min(420px,calc(100% - 32px));margin:auto;padding:0;border:1px solid var(--border);
+ border-radius:var(--radius);background:#fff;color:var(--text);box-shadow:0 25px 70px rgba(0,0,0,.18)
+}
+.confirm-dialog::backdrop{background:rgba(20,40,25,.40);backdrop-filter:blur(3px)}
+.confirm-box{padding:26px}
+.confirm-box h3{margin-bottom:8px;font-size:18px}
+.confirm-box p{font-size:13.5px;line-height:1.65;color:var(--muted)}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media(min-width:1001px){
+ body.sidebar-hidden .sidebar{transform:translateX(-100%)}
+ body.sidebar-hidden .main{margin-left:0}
+}
+@media(max-width:1250px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .three{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:1000px){
+ .sidebar{transform:translateX(-100%);width:min(300px,86vw)}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0;padding:0 16px 22px}
+ .two-one,.two{grid-template-columns:minmax(0,1fr)}
+ .date{display:none}
+}
+@media(max-width:640px){
+ .topbar{flex-wrap:wrap;margin:8px 0 18px;top:7px}
+ .page-title{flex:1;min-width:0}
+ .page-title h1{font-size:16px}
+ .breadcrumb{display:none}
+ .search{order:5;flex-basis:100%;max-width:none;margin:0}
+ .user-btn span:not(.avatar){display:none}
+ .stats{gap:10px}
+ .stat{padding:13px}
+ .stat-value{font-size:23px}
+ .three,.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{padding:23px 20px}
+ .hero h2{font-size:22px}
+ .chart-box{height:240px}
+ .confirm-actions{flex-direction:column-reverse}
+ .confirm-actions .btn{width:100%}
+}
+@media(max-width:380px){
+ .stats,.three,.quick-actions{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:700px){
+ .sidebar-brand{padding-top:16px;padding-bottom:8px}
+ .sidebar-user{padding-bottom:6px}
+ .nav-link{padding-top:9px;padding-bottom:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Single logout form. th:action adds the CSRF hidden field automatically. -->
+<form id="logoutForm" th:action="@{/logout}" method="post" hidden></form>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- =========================================================
+     SIDEBAR
+     ========================================================= -->
+<aside class="sidebar" id="sidebar" aria-label="Admin sidebar">
+
+    <a th:href="@{/admin/dashboard}" class="sidebar-brand"
+       aria-label="AGRON dashboard">
+
+        <div class="brand-icon">
+            <i class="fa-solid fa-leaf"></i>
+        </div>
+
+        <div>
+            <div class="brand-name">AGRON</div>
+            <span class="brand-tagline">Smart Agriculture</span>
+        </div>
+
+    </a>
+
+    <nav class="sidebar-scroll" aria-label="Main navigation">
+
+        <a th:href="@{/admin/dashboard}" class="nav-link">
+            <i class="fa-solid fa-chart-pie"></i>
+            Dashboard Overview
+        </a>
+
+        <!-- USER MANAGEMENT -->
+
+        <div class="nav-group" data-group="user-management">
+
+            <button type="button" class="nav-group-toggle"
+                    aria-expanded="true" aria-controls="grp-user-management">
+
+                <i class="fa-solid fa-users nav-group-icon"></i>
+                <span class="nav-group-label">User Management</span>
+                <i class="fa-solid fa-chevron-down nav-chevron"></i>
+
+            </button>
+
+            <div class="nav-group-body" id="grp-user-management">
+                <div class="nav-group-inner">
+
+                    <a th:href="@{/admin/all-users}" class="nav-link">
+                        <i class="fa-solid fa-users"></i> All Users
+                    </a>
+
+                    <a th:href="@{/admin/farmers}" class="nav-link">
+                        <i class="fa-solid fa-tractor"></i> Manage Farmers
+                    </a>
+
+                    <a th:href="@{/admin/general-users}" class="nav-link">
+                        <i class="fa-solid fa-user"></i> General Users
+                    </a>
+
+                    <a th:href="@{/admin/administrators}" class="nav-link">
+                        <i class="fa-solid fa-user-shield"></i> Administrators
+                    </a>
+
+                    <a th:href="@{/admin/user-verification}" class="nav-link">
+                        <i class="fa-solid fa-user-check"></i> User Verification
+                    </a>
+
+                    <a th:href="@{/admin/blocked-users}" class="nav-link">
+                        <i class="fa-solid fa-user-slash"></i> Blocked / Suspended Users
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- AGRICULTURE MANAGEMENT -->
+
+        <div class="nav-group" data-group="agriculture-management">
+
+            <button type="button" class="nav-group-toggle"
+                    aria-expanded="true" aria-controls="grp-agriculture-management">
+
+                <i class="fa-solid fa-seedling nav-group-icon"></i>
+                <span class="nav-group-label">Agriculture Management</span>
+                <i class="fa-solid fa-chevron-down nav-chevron"></i>
+
+            </button>
+
+            <div class="nav-group-body" id="grp-agriculture-management">
+                <div class="nav-group-inner">
+
+                    <a th:href="@{/admin/disease-reports}" class="nav-link">
+                        <i class="fa-solid fa-bug"></i> Crop Disease Reports
+                    </a>
+
+                    <a th:href="@{/admin/soil-reports}" class="nav-link">
+                        <i class="fa-solid fa-mountain"></i> Soil Health Reports
+                    </a>
+
+                    <a th:href="@{/admin/weather}" class="nav-link">
+                        <i class="fa-solid fa-cloud-sun-rain"></i> Weather Monitoring
+                    </a>
+
+                    <a th:href="@{/admin/mandi-prices}" class="nav-link">
+                        <i class="fa-solid fa-indian-rupee-sign"></i> Mandi Prices
+                    </a>
+
+                    <a th:href="@{/admin/crop-info}" class="nav-link">
+                        <i class="fa-solid fa-leaf"></i> Crop Information
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- PLATFORM MANAGEMENT -->
+
+        <div class="nav-group" data-group="platform-management">
+
+            <button type="button" class="nav-group-toggle"
+                    aria-expanded="true" aria-controls="grp-platform-management">
+
+                <i class="fa-solid fa-sliders nav-group-icon"></i>
+                <span class="nav-group-label">Platform Management</span>
+                <i class="fa-solid fa-chevron-down nav-chevron"></i>
+
+            </button>
+
+            <div class="nav-group-body" id="grp-platform-management">
+                <div class="nav-group-inner">
+
+                    <a th:href="@{/admin/marketplace}" class="nav-link">
+                        <i class="fa-solid fa-store"></i> Marketplace Management
+                    </a>
+
+                    <a th:href="@{/admin/schemes}" class="nav-link">
+                        <i class="fa-solid fa-landmark"></i> Government Schemes
+                    </a>
+
+                    <a th:href="@{/admin/content}" class="nav-link">
+                        <i class="fa-solid fa-newspaper"></i> Manage Agricultural Content
+                    </a>
+
+                    <a th:href="@{/admin/announcements}" class="nav-link">
+                        <i class="fa-solid fa-bullhorn"></i> Announcements
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYTICS & REPORTS -->
+
+        <div class="nav-group" data-group="analytics-reports">
+
+            <button type="button" class="nav-group-toggle"
+                    aria-expanded="true" aria-controls="grp-analytics-reports">
+
+                <i class="fa-solid fa-chart-line nav-group-icon"></i>
+                <span class="nav-group-label">Analytics &amp; Reports</span>
+                <i class="fa-solid fa-chevron-down nav-chevron"></i>
+
+            </button>
+
+            <div class="nav-group-body" id="grp-analytics-reports">
+                <div class="nav-group-inner">
+
+                    <a th:href="@{/admin/platform-analytics}" class="nav-link">
+                        <i class="fa-solid fa-chart-line"></i> Platform Analytics
+                    </a>
+
+                    <a th:href="@{/admin/user-growth}" class="nav-link">
+                        <i class="fa-solid fa-arrow-trend-up"></i> User Growth
+                    </a>
+
+                    <a th:href="@{/admin/farmer-activity}" class="nav-link">
+                        <i class="fa-solid fa-chart-column"></i> Farmer Activity
+                    </a>
+
+                    <a th:href="@{/admin/ai-usage}" class="nav-link">
+                        <i class="fa-solid fa-robot"></i> AI Usage Statistics
+                    </a>
+
+                    <a th:href="@{/admin/system-reports}" class="nav-link">
+                        <i class="fa-solid fa-file-invoice"></i> System Reports
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- SYSTEM MANAGEMENT -->
+
+        <div class="nav-group" data-group="system-management">
+
+            <button type="button" class="nav-group-toggle"
+                    aria-expanded="true" aria-controls="grp-system-management">
+
+                <i class="fa-solid fa-server nav-group-icon"></i>
+                <span class="nav-group-label">System Management</span>
+                <i class="fa-solid fa-chevron-down nav-chevron"></i>
+
+            </button>
+
+            <div class="nav-group-body" id="grp-system-management">
+                <div class="nav-group-inner">
+
+                    <a th:href="@{/admin/activity-logs}" class="nav-link">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Activity Logs
+                    </a>
+
+                    <a th:href="@{/admin/feedback}" class="nav-link">
+                        <i class="fa-solid fa-comment-dots"></i> Feedback
+                    </a>
+
+                    <a th:href="@{/admin/support}" class="nav-link">
+                        <i class="fa-solid fa-headset"></i> Support &amp; Complaints
+                    </a>
+
+                    <a th:href="@{/admin/settings}" class="nav-link">
+                        <i class="fa-solid fa-gears"></i> System Settings
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+    </nav>
+
+    <div class="sidebar-footer">
+
+        <div class="sidebar-user">
+
+            <div class="avatar"
+                 th:text="${#strings.isEmpty(adminName)} ? 'A' : ${#strings.toUpperCase(#strings.substring(adminName, 0, 1))}">
+                A
+            </div>
+
+            <div class="sidebar-user-text">
+                <strong th:text="${adminName ?: 'Administrator'}">
+                    Administrator
+                </strong>
+
+                <small th:text="${adminRole ?: 'Super Admin'}">
+                    Super Admin
+                </small>
+            </div>
+
+        </div>
+
+        <a th:href="@{/admin/admin-profile}" class="nav-link">
+            <i class="fa-solid fa-id-badge"></i> Admin Profile
+        </a>
+
+        <a th:href="@{/admin/account-settings}" class="nav-link active"
+           aria-current="page">
+            <i class="fa-solid fa-user-gear"></i> Account Settings
+        </a>
+
+        <button type="button" class="logout-btn" data-logout>
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+
+    </div>
+
+</aside>
+<!-- =========================================================
+     MAIN CONTENT
+     ========================================================= -->
+<main class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar glass">
+
+        <button class="icon-btn" id="sidebarToggle" type="button"
+                aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="page-title">
+            <h1>Dashboard Overview</h1>
+            <div class="breadcrumb">Admin / Dashboard Overview</div>
+        </div>
+
+        <div class="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="search" type="search" placeholder="Search any menu item..." aria-label="Search menu items">
+        </div>
+
+        <span class="date" id="date"></span>
+
+        <!-- NOTIFICATIONS -->
+        <div class="dd">
+            <button class="icon-btn dd-toggle" type="button" aria-label="Notifications" aria-haspopup="true">
+                <i class="fa-regular fa-bell"></i>
+            </button>
+
+            <div class="dd-menu">
+                <h4>Notifications</h4>
+                <a th:href="@{/admin/user-verification}">
+                    <i class="fa-solid fa-user-plus"></i> New user verification
+                </a>
+                <a th:href="@{/admin/disease-reports}">
+                    <i class="fa-solid fa-bug"></i> New disease report
+                </a>
+                <a th:href="@{/admin/marketplace}">
+                    <i class="fa-solid fa-store"></i> Marketplace listing update
+                </a>
+            </div>
+        </div>
+
+        <!-- ADMIN PROFILE DROPDOWN -->
+        <div class="dd">
+            <button class="user-btn dd-toggle" type="button" aria-haspopup="true">
+                <span class="avatar"
+                      th:text="${#strings.isEmpty(adminName)} ? 'A' : ${#strings.toUpperCase(#strings.substring(adminName, 0, 1))}">A</span>
+                <span th:text="${adminName ?: 'Administrator'}">Administrator</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+
+            <div class="dd-menu">
+                <h4>Account</h4>
+                <a th:href="@{/admin/admin-profile}">Admin Profile</a>
+                <a th:href="@{/admin/account-settings}">Account Settings</a>
+                <button type="button" data-logout>Logout</button>
+            </div>
+        </div>
+
+    </header>
+
+    <!-- DASHBOARD CONTENT -->
+    <div id="dashboard">
+
+        <section class="hero">
+            <div class="eyebrow">AGRON ADMIN CONTROL CENTER</div>
+            <h2 th:text="|Welcome back, ${adminName ?: 'Administrator'}!|">Welcome back, Administrator!</h2>
+            <p>
+                Monitor your AGRON platform, manage agricultural activities,
+                track farmers and analyze overall platform performance.
+            </p>
+        </section>
+
+        <div class="section-title">
+            <h3>Platform Statistics</h3>
+            <span>Sample data · December 2026</span>
+        </div>
+
+        <section class="stats" id="stats"></section>
+
+        <div class="section-title">
+            <h3>Platform Analytics</h3>
+            <span>Monthly performance overview</span>
+        </div>
+
+        <section class="grid two-one">
+
+            <div class="glass panel">
+                <div class="panel-head">
+                    <h3><i class="fa-solid fa-chart-line"></i> User Growth</h3>
+                    <span>Last 6 months</span>
+                </div>
+                <div class="chart-box">
+                    <canvas id="userChart" role="img" aria-label="User growth over the last six months"></canvas>
+                </div>
+            </div>
+
+            <div class="glass panel">
+                <div class="panel-head">
+                    <h3><i class="fa-solid fa-chart-pie"></i> User Distribution</h3>
+                    <span>By role</span>
+                </div>
+                <div class="chart-box">
+                    <canvas id="distributionChart" role="img" aria-label="User distribution by role"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <div class="section-title">
+            <h3>Agriculture &amp; AI Analytics</h3>
+            <span>Sample module statistics</span>
+        </div>
+
+        <section class="grid three">
+
+            <div class="glass panel">
+                <div class="panel-head">
+                    <h3>Crop Disease Detection</h3>
+                    <span>Monthly reports</span>
+                </div>
+                <div class="chart-box small">
+                    <canvas id="diseaseChart" role="img" aria-label="Monthly crop disease reports"></canvas>
+                </div>
+            </div>
+
+            <div class="glass panel">
+                <div class="panel-head">
+                    <h3>Soil Health Reports</h3>
+                    <span>Monthly trend</span>
+                </div>
+                <div class="chart-box small">
+                    <canvas id="soilChart" role="img" aria-label="Monthly soil health reports"></canvas>
+                </div>
+            </div>
+
+            <div class="glass panel">
+                <div class="panel-head">
+                    <h3>AI Usage Statistics</h3>
+                    <span>AI requests</span>
+                </div>
+                <div class="chart-box small">
+                    <canvas id="aiChart" role="img" aria-label="Monthly AI requests"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="grid two">
+
+            <div class="glass panel">
+                <div class="panel-head">
+                    <h3>Marketplace Activity</h3>
+                    <span>Listings by month</span>
+                </div>
+                <div class="chart-box small">
+                    <canvas id="marketChart" role="img" aria-label="Marketplace listings by month"></canvas>
+                </div>
+            </div>
+
+            <div class="glass panel">
+                <div class="panel-head">
+                    <h3>Quick Actions</h3>
+                    <span>Shortcuts</span>
+                </div>
+
+                <div class="quick-actions">
+
+                    <a th:href="@{/admin/all-users}" class="action emerald">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <strong>Manage Users</strong>
+                        <small>View accounts</small>
+                    </a>
+
+                    <a th:href="@{/admin/farmers}" class="action lime">
+                        <i class="fa-solid fa-wheat-awn"></i>
+                        <strong>Farmers</strong>
+                        <small>Farmer accounts</small>
+                    </a>
+
+                    <a th:href="@{/admin/disease-reports}" class="action rose">
+                        <i class="fa-solid fa-bug"></i>
+                        <strong>Disease Reports</strong>
+                        <small>Crop diagnostics</small>
+                    </a>
+
+                    <a th:href="@{/admin/soil-reports}" class="action amber">
+                        <i class="fa-solid fa-mountain"></i>
+                        <strong>Soil Reports</strong>
+                        <small>Soil information</small>
+                    </a>
+
+                    <a th:href="@{/admin/marketplace}" class="action orange">
+                        <i class="fa-solid fa-store"></i>
+                        <strong>Marketplace</strong>
+                        <small>Manage listings</small>
+                    </a>
+
+                    <a th:href="@{/admin/announcements}" class="action violet">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <strong>Announcement</strong>
+                        <small>Notify users</small>
+                    </a>
+
+                </div>
+            </div>
+
+        </section>
+
+        <section class="grid two-one">
+
+            <div class="glass panel">
+                <div class="panel-head">
+                    <h3>Recent Registrations</h3>
+                    <span>Latest users</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                        </tr>
+                        </thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="glass panel">
+                <div class="panel-head">
+                    <h3>System Health</h3>
+                    <span>Service status</span>
+                </div>
+
+                <div class="health">
+                    <span><i class="dot"></i>Application</span>
+                    <span class="pill ok">Online</span>
+                </div>
+                <div class="health">
+                    <span><i class="dot"></i>Database</span>
+                    <span class="pill ok">Connected</span>
+                </div>
+                <div class="health">
+                    <span><i class="dot"></i>AI Service</span>
+                    <span class="pill ok">Online</span>
+                </div>
+                <div class="health">
+                    <span><i class="dot"></i>Weather API</span>
+                    <span class="pill ok">Online</span>
+                </div>
+                <div class="health">
+                    <span><i class="dot"></i>Marketplace</span>
+                    <span class="pill ok">Online</span>
+                </div>
+                <div class="health">
+                    <span><i class="dot"></i>Email Service</span>
+                    <span class="pill ok">Online</span>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="grid two">
+
+            <div class="glass panel">
+                <div class="panel-head">
+                    <h3>Recent Activity</h3>
+                    <span>Latest account events</span>
+                </div>
+                <ul class="activity" id="activity"></ul>
+            </div>
+
+            <div class="glass panel">
+                <div class="panel-head">
+                    <h3>Pending Requests &amp; Feedback</h3>
+                    <span>Platform overview</span>
+                </div>
+
+                <div class="health">
+                    <span><i class="dot" style="background:var(--warning);box-shadow:0 0 8px var(--warning)"></i>Pending verifications</span>
+                    <strong>12</strong>
+                </div>
+                <div class="health">
+                    <span><i class="dot" style="background:var(--warning);box-shadow:0 0 8px var(--warning)"></i>Disease reports pending</span>
+                    <strong>8</strong>
+                </div>
+                <div class="health">
+                    <span><i class="dot" style="background:var(--warning);box-shadow:0 0 8px var(--warning)"></i>Support requests</span>
+                    <strong>5</strong>
+                </div>
+                <div class="health">
+                    <span><i class="dot"></i>Resolved complaints</span>
+                    <strong>34</strong>
+                </div>
+                <div class="health">
+                    <span><i class="dot"></i>Approved listings</span>
+                    <strong>126</strong>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <footer class="footer">
+        &copy; 2026 AGRON · Smart Agriculture · Admin Console
+    </footer>
+
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- Confirmation dialog (logout) -->
+<dialog class="confirm-dialog" id="confirmDialog"
+        aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="confirm-box">
+        <h3 id="confirmTitle">Are you sure?</h3>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-secondary" id="confirmCancel">Cancel</button>
+            <button type="button" class="btn btn-primary" id="confirmOk">Confirm</button>
+        </div>
+    </div>
+</dialog>
+
+<script>
+(function () {
+'use strict';
+
+/* ==========================================
+   TOAST
+========================================== */
+function agToast(message, type) {
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    if (type === 'error') { toast.style.borderLeftColor = 'var(--danger)'; }
+    toast.textContent = message;
+    document.getElementById('toasts').appendChild(toast);
+
+    setTimeout(function () {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity .3s';
+        setTimeout(function () { toast.remove(); }, 300);
+    }, 3000);
+}
+
+/* ==========================================
+   SIDEBAR: open / close
+   Mobile (<=1000px): slide-in drawer with overlay
+   Desktop: show / hide the sidebar
+========================================== */
+var MOBILE_MAX = 1000;
+var sidebar = document.getElementById('sidebar');
+var overlay = document.getElementById('sidebarOverlay');
+var toggleBtn = document.getElementById('sidebarToggle');
+var body = document.body;
+
+function isMobile() { return window.innerWidth <= MOBILE_MAX; }
+
+function setDrawer(open) {
+    sidebar.classList.toggle('open', open);
+    overlay.classList.toggle('show', open);
+    body.classList.toggle('no-scroll', open);
+    toggleBtn.setAttribute('aria-expanded', String(open));
+}
+
+toggleBtn.addEventListener('click', function () {
+    if (isMobile()) {
+        setDrawer(!sidebar.classList.contains('open'));
+    } else {
+        var hidden = body.classList.toggle('sidebar-hidden');
+        toggleBtn.setAttribute('aria-expanded', String(!hidden));
+        // charts need to re-fit the new width
+        setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 320);
+    }
+});
+
+overlay.addEventListener('click', function () { setDrawer(false); });
+
+window.addEventListener('resize', function () {
+    if (!isMobile() && sidebar.classList.contains('open')) { setDrawer(false); }
+});
+
+sidebar.querySelectorAll('a.nav-link').forEach(function (link) {
+    link.addEventListener('click', function () { if (isMobile()) { setDrawer(false); } });
+});
+
+/* ==========================================
+   SIDEBAR: collapsible groups (remembered per browser)
+========================================== */
+var STORE_KEY = 'agron.admin.navGroups';
+var groups = Array.prototype.slice.call(document.querySelectorAll('.nav-group'));
+
+function readState() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+    catch (e) { return {}; }
+}
+function writeState(state) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    catch (e) { /* storage unavailable */ }
+}
+function setGroup(group, expanded) {
+    group.classList.toggle('collapsed', !expanded);
+    group.querySelector('.nav-group-toggle').setAttribute('aria-expanded', String(expanded));
+}
+function restoreGroups() {
+    var saved = readState();
+    groups.forEach(function (group) {
+        var hasActive = group.querySelector('.nav-link.active') !== null;
+        setGroup(group, hasActive || saved[group.dataset.group] !== false);
+    });
+}
+
+groups.forEach(function (group) {
+    group.querySelector('.nav-group-toggle').addEventListener('click', function () {
+        var expand = group.classList.contains('collapsed');
+        setGroup(group, expand);
+        var state = readState();
+        state[group.dataset.group] = expand;
+        writeState(state);
+    });
+});
+
+/* ==========================================
+   SIDEBAR: highlight the link for the current URL
+========================================== */
+var currentPath = window.location.pathname.replace(/\/+$/, '');
+
+document.querySelectorAll('.sidebar .nav-link').forEach(function (link) {
+    var linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '');
+    if (linkPath === currentPath) {
+        document.querySelectorAll('.sidebar .nav-link').forEach(function (item) {
+            item.classList.remove('active');
+            item.removeAttribute('aria-current');
+        });
+        link.classList.add('active');
+        link.setAttribute('aria-current', 'page');
+    }
+});
+restoreGroups();
+
+/* ==========================================
+   SIDEBAR: menu search
+========================================== */
+var search = document.getElementById('search');
+var navScroll = document.querySelector('.sidebar-scroll');
+var topLevelLinks = Array.prototype.slice.call(navScroll.querySelectorAll(':scope > .nav-link'));
+
+search.addEventListener('input', function () {
+    var query = search.value.trim().toLowerCase();
+
+    topLevelLinks.forEach(function (link) {
+        link.style.display = (!query || link.textContent.toLowerCase().indexOf(query) !== -1) ? 'flex' : 'none';
+    });
+
+    groups.forEach(function (group) {
+        var any = false;
+        group.querySelectorAll('.nav-link').forEach(function (link) {
+            var match = !query || link.textContent.toLowerCase().indexOf(query) !== -1;
+            link.style.display = match ? 'flex' : 'none';
+            if (match) { any = true; }
+        });
+        group.style.display = any ? '' : 'none';
+        if (query && any) { setGroup(group, true); }
+    });
+
+    if (!query) { restoreGroups(); }
+    else if (isMobile() === false && body.classList.contains('sidebar-hidden')) {
+        body.classList.remove('sidebar-hidden');
+        toggleBtn.setAttribute('aria-expanded', 'true');
+    }
+});
+
+search.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter') { return; }
+    var query = search.value.trim().toLowerCase();
+    if (!query) { return; }
+
+    var match = Array.prototype.slice.call(navScroll.querySelectorAll('.nav-link')).find(function (link) {
+        return link.style.display !== 'none' && link.textContent.toLowerCase().indexOf(query) !== -1;
+    });
+
+    if (match) { window.location.href = match.href; }
+    else { agToast('No matching menu item found.', 'error'); }
+});
+
+/* ==========================================
+   DROPDOWNS + ESC
+========================================== */
+function closeDropdowns() {
+    document.querySelectorAll('.dd').forEach(function (dd) { dd.classList.remove('open'); });
+}
+
+document.querySelectorAll('.dd-toggle').forEach(function (button) {
+    button.addEventListener('click', function (event) {
+        event.stopPropagation();
+        var dd = button.closest('.dd');
+        var wasOpen = dd.classList.contains('open');
+        closeDropdowns();
+        dd.classList.toggle('open', !wasOpen);
+    });
+});
+
+document.addEventListener('click', function (event) {
+    if (!event.target.closest('.dd')) { closeDropdowns(); }
+});
+
+document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+        setDrawer(false);
+        closeDropdowns();
+    }
+});
+
+/* ==========================================
+   DATE
+========================================== */
+document.getElementById('date').textContent =
+    new Date().toLocaleDateString('en-IN', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+    });
+
+/* ==========================================
+   LOGOUT (sidebar button + profile dropdown) with confirmation
+========================================== */
+var dialog = document.getElementById('confirmDialog');
+var pendingAction = null;
+
+function confirmAction(options, onConfirm) {
+    if (typeof dialog.showModal !== 'function') {
+        if (window.confirm(options.message)) { onConfirm(); }
+        return;
+    }
+    document.getElementById('confirmTitle').textContent = options.title;
+    document.getElementById('confirmMessage').textContent = options.message;
+    document.getElementById('confirmOk').textContent = options.confirmLabel;
+    pendingAction = onConfirm;
+    dialog.showModal();
+}
+
+document.getElementById('confirmCancel').addEventListener('click', function () {
+    pendingAction = null;
+    dialog.close();
+});
+document.getElementById('confirmOk').addEventListener('click', function () {
+    var action = pendingAction;
+    pendingAction = null;
+    dialog.close();
+    if (action) { action(); }
+});
+dialog.addEventListener('click', function (e) {
+    if (e.target === dialog) { pendingAction = null; dialog.close(); }
+});
+
+function submitLogout() {
+    var logoutForm = document.getElementById('logoutForm');
+    var csrfInput = logoutForm.querySelector('input[type="hidden"]');
+
+    if (!csrfInput || !csrfInput.value) {
+        agToast('Security token missing. Refresh the page and try again.', 'error');
+        return;
+    }
+
+    var sidebarLogout = document.querySelector('.logout-btn');
+    sidebarLogout.disabled = true;
+    sidebarLogout.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Logging out...';
+    logoutForm.submit();
+}
+
+document.querySelectorAll('[data-logout]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        closeDropdowns();
+        confirmAction({
+            title: 'Sign out?',
+            message: 'You will be signed out of your AGRON administrator account and your current session will end.',
+            confirmLabel: 'Logout'
+        }, submitLogout);
+    });
+});
+
+/* ==========================================
+   SAMPLE DATA  (replace with database data)
+========================================== */
+var SAMPLE_DATA = {
+    statistics: [
+        {label:'Total Registered Users',value:1248,icon:'fa-users',color:'emerald',trend:'+12.5%'},
+        {label:'Total Farmers',value:864,icon:'fa-wheat-awn',color:'lime',trend:'+8.2%'},
+        {label:'General Users',value:372,icon:'fa-user',color:'blue',trend:'+10.4%'},
+        {label:'Active Accounts',value:1190,icon:'fa-circle-check',color:'teal',trend:'95.3%'},
+        {label:'Crop Disease Reports',value:586,icon:'fa-bug',color:'rose',trend:'+18.2%'},
+        {label:'Soil Health Reports',value:432,icon:'fa-mountain',color:'amber',trend:'+14.6%'},
+        {label:'Marketplace Listings',value:246,icon:'fa-store',color:'orange',trend:'+9.8%'},
+        {label:'AI Requests / Predictions',value:3285,icon:'fa-microchip',color:'violet',trend:'+22.5%'}
+    ],
+    userGrowth:{labels:['July','August','September','October','November','December'],values:[96,140,188,236,298,290]},
+    distribution:{labels:['Farmers','General Users','Administrators'],values:[864,372,12]},
+    disease:{labels:['July','August','September','October','November','December'],values:[42,65,78,96,130,175]},
+    soil:{labels:['July','August','September','October','November','December'],values:[25,42,55,72,96,142]},
+    ai:{labels:['July','August','September','October','November','December'],values:[320,450,620,780,1150,1420]},
+    marketplace:{labels:['July','August','September','October','November','December'],values:[22,35,48,62,78,105]}
+};
+
+var USERS = [
+    {name:'Ravi Kumar',email:'ravi@example.com',role:'FARMER',status:'Active',date:'05 Dec 2026'},
+    {name:'Anita Sharma',email:'anita@example.com',role:'USER',status:'Active',date:'04 Dec 2026'},
+    {name:'Gurpreet Singh',email:'gurpreet@example.com',role:'FARMER',status:'Active',date:'03 Dec 2026'},
+    {name:'Meena Patel',email:'meena@example.com',role:'USER',status:'Disabled',date:'01 Dec 2026'},
+    {name:'Suresh Patil',email:'suresh@example.com',role:'FARMER',status:'Active',date:'30 Nov 2026'}
+];
+
+/* ==========================================
+   STATISTICS + ANIMATED COUNTERS
+========================================== */
+var statsEl = document.getElementById('stats');
+
+SAMPLE_DATA.statistics.forEach(function (item) {
+    var card = document.createElement('article');
+    card.className = 'glass stat ' + item.color;
+    card.innerHTML =
+        '<div class="stat-top">' +
+            '<div class="stat-icon"><i class="fa-solid ' + item.icon + '"></i></div>' +
+            '<span class="trend">' + item.trend + '</span>' +
+        '</div>' +
+        '<div class="stat-value" data-value="' + item.value + '">0</div>' +
+        '<div class="stat-label">' + item.label + '</div>';
+    statsEl.appendChild(card);
+});
+
+document.querySelectorAll('[data-value]').forEach(function (el) {
+    var target = Number(el.dataset.value);
+    var duration = 1200;
+    var start = null;
+
+    function animate(timestamp) {
+        if (!start) { start = timestamp; }
+        var progress = Math.min((timestamp - start) / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(target * eased).toLocaleString('en-IN');
+        if (progress < 1) { requestAnimationFrame(animate); }
+    }
+    requestAnimationFrame(animate);
+});
+
+/* ==========================================
+   CHARTS
+========================================== */
+if (typeof Chart !== 'undefined') {
+
+    Chart.defaults.color = '#6f7f75';
+    Chart.defaults.font.family = "'DM Sans',sans-serif";
+    Chart.defaults.font.size = 11;
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.tooltip.backgroundColor = '#ffffff';
+    Chart.defaults.plugins.tooltip.titleColor = '#17251c';
+    Chart.defaults.plugins.tooltip.bodyColor = '#425348';
+    Chart.defaults.plugins.tooltip.borderColor = '#e1e9e3';
+    Chart.defaults.plugins.tooltip.borderWidth = 1;
+    Chart.defaults.plugins.tooltip.padding = 12;
+
+    var C = {green:'#10b981',lime:'#79ad36',blue:'#3b82f6',amber:'#f59e0b',rose:'#f43f5e',violet:'#8b5cf6'};
+
+    var commonScales = {
+        x:{grid:{display:false},ticks:{color:'#6f7f75'}},
+        y:{beginAtZero:true,grid:{color:'rgba(23,60,35,.07)'},ticks:{precision:0,color:'#6f7f75'}}
+    };
+
+    function makeGradient(ctx, color) {
+        var gradient = ctx.createLinearGradient(0, 0, 0, 270);
+        gradient.addColorStop(0, color + '40');
+        gradient.addColorStop(1, color + '00');
+        return gradient;
+    }
+
+    function createLineChart(id, data, color, fill) {
+        var canvas = document.getElementById(id);
+        if (!canvas) { return; }
+        var ctx = canvas.getContext('2d');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Total',
+                    data: data.values,
+                    borderColor: color,
+                    backgroundColor: fill ? makeGradient(ctx, color) : color,
+                    fill: fill,
+                    tension: .4,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: color,
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {intersect: false, mode: 'index'},
+                plugins: {legend: {display: false}},
+                scales: commonScales
+            }
+        });
+    }
+
+    function createBarChart(id, data, color) {
+        var canvas = document.getElementById(id);
+        if (!canvas) { return; }
+
+        new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Reports',
+                    data: data.values,
+                    backgroundColor: data.values.map(function (_, i) {
+                        return i === data.values.length - 1 ? color : color + '99';
+                    }),
+                    borderRadius: 7,
+                    maxBarThickness: 34
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {legend: {display: false}},
+                scales: commonScales
+            }
+        });
+    }
+
+    function createDoughnutChart() {
+        var canvas = document.getElementById('distributionChart');
+        if (!canvas) { return; }
+
+        new Chart(canvas, {
+            type: 'doughnut',
+            data: {
+                labels: SAMPLE_DATA.distribution.labels,
+                datasets: [{
+                    data: SAMPLE_DATA.distribution.values,
+                    backgroundColor: [C.green, C.blue, C.amber],
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                    hoverOffset: 9
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '68%',
+                plugins: {legend: {position: 'bottom', labels: {padding: 18}}}
+            }
+        });
+    }
+
+    createLineChart('userChart', SAMPLE_DATA.userGrowth, C.green, true);
+    createDoughnutChart();
+    createBarChart('diseaseChart', SAMPLE_DATA.disease, C.rose);
+    createLineChart('soilChart', SAMPLE_DATA.soil, C.blue, false);
+    createLineChart('aiChart', SAMPLE_DATA.ai, C.violet, true);
+    createBarChart('marketChart', SAMPLE_DATA.marketplace, C.lime);
+
+} else {
+    console.error('Chart.js could not be loaded.');
+}
+
+/* ==========================================
+   RECENT REGISTRATIONS TABLE
+========================================== */
+var usersTable = document.getElementById('usersTable');
+
+USERS.forEach(function (user) {
+    var row = document.createElement('tr');
+
+    var nameCell = document.createElement('td');
+    var name = document.createElement('strong');
+    name.textContent = user.name;
+    var email = document.createElement('small');
+    email.style.cssText = 'display:block;color:var(--muted);font-size:10px;margin-top:3px';
+    email.textContent = user.email;
+    nameCell.append(name, email);
+
+    var roleCell = document.createElement('td');
+    roleCell.textContent = user.role;
+
+    var statusCell = document.createElement('td');
+    var pill = document.createElement('span');
+    pill.className = 'pill ' + (user.status === 'Active' ? 'ok' : 'bad');
+    pill.textContent = user.status;
+    statusCell.appendChild(pill);
+
+    var dateCell = document.createElement('td');
+    dateCell.textContent = user.date;
+
+    row.append(nameCell, roleCell, statusCell, dateCell);
+    usersTable.appendChild(row);
+});
+
+/* ==========================================
+   RECENT ACTIVITY
+========================================== */
+var activity = document.getElementById('activity');
+
+USERS.slice(0, 4).forEach(function (user) {
+    var li = document.createElement('li');
+
+    var icon = document.createElement('div');
+    icon.className = 'activity-icon';
+    icon.innerHTML = user.role === 'FARMER'
+        ? '<i class="fa-solid fa-wheat-awn"></i>'
+        : '<i class="fa-solid fa-user-plus"></i>';
+
+    var bodyEl = document.createElement('div');
+    bodyEl.className = 'activity-body';
+
+    var title = document.createElement('strong');
+    title.textContent = user.role === 'FARMER' ? 'New farmer registered' : 'New general user registered';
+
+    var details = document.createElement('small');
+    details.textContent = user.name + ' · ' + user.email;
+
+    bodyEl.append(title, details);
+    li.append(icon, bodyEl);
+    activity.appendChild(li);
+});
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1493 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON | Soil Reports</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root {
+            --green: #16834a;
+            --green-dark: #11663a;
+            --green-light: #eaf7ef;
+            --bg: #f5f8f5;
+            --white: #fff;
+            --text: #203329;
+            --muted: #829087;
+            --border: #e7eee8;
+            --shadow: 0 8px 28px rgba(31, 75, 45, .06);
+            --red: #dc5656;
+            --orange: #d78a2c;
+            --blue: #3985c8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            padding: 25px 17px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 5px 10px 30px;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--green-dark);
+        }
+
+        .expert-label {
+            margin: 0 10px 22px;
+            padding: 11px 12px;
+            background: var(--green-light);
+            border-radius: 10px;
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .nav-title {
+            color: #a1ada4;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin: 12px 0 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 13px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #66756b;
+            transition: .2s;
+        }
+
+        .nav-links a i {
+            width: 18px;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: var(--green-light);
+            color: var(--green-dark);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .sidebar-bottom a {
+            color: #69776d;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            display: none;
+            border: none;
+            background: transparent;
+            font-size: 19px;
+            color: var(--text);
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .breadcrumb strong {
+            color: var(--green-dark);
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 19px;
+        }
+
+        .notification {
+            width: 37px;
+            height: 37px;
+            background: #f4f7f4;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #64756a;
+            position: relative;
+        }
+
+        .notification::after {
+            content: "";
+            width: 7px;
+            height: 7px;
+            background: #ef6666;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 6px;
+            right: 6px;
+        }
+
+        .top-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--green-light);
+            display: grid;
+            place-items: center;
+            color: var(--green-dark);
+            font-weight: 800;
+        }
+
+        /* CONTENT */
+
+        .content {
+            max-width: 1500px;
+            margin: auto;
+            padding: 32px 35px 45px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -.6px;
+        }
+
+        .page-heading p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 7px;
+        }
+
+        .heading-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: var(--green-light);
+            color: var(--green);
+            font-size: 19px;
+        }
+
+        /* SUMMARY */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--green-light);
+            color: var(--green);
+        }
+
+        .stat-number {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            margin-top: 13px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* HEALTH OVERVIEW */
+
+        .overview {
+            background: linear-gradient(115deg, #12683b, #21965a);
+            border-radius: 14px;
+            padding: 22px 25px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .overview h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .overview p {
+            font-size: 11px;
+            color: rgba(255,255,255,.8);
+            line-height: 1.6;
+        }
+
+        .overview-badge {
+            background: rgba(255,255,255,.16);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 10px;
+            padding: 11px 15px;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* FILTERS */
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .filter-panel {
+            padding: 17px;
+            margin-bottom: 18px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: minmax(180px, 1fr) 190px 190px auto;
+            gap: 11px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #98a59b;
+            font-size: 13px;
+        }
+
+        .search-box input,
+        .filter-select {
+            height: 42px;
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 12px;
+            background: white;
+            color: #53645a;
+            outline: none;
+            font-size: 11px;
+        }
+
+        .search-box input {
+            padding-left: 37px;
+        }
+
+        .search-box input:focus,
+        .filter-select:focus {
+            border-color: var(--green);
+        }
+
+        .reset-btn {
+            height: 42px;
+            padding: 0 15px;
+            border: 1px solid var(--border);
+            background: #f7faf7;
+            color: #66756b;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .reset-btn:hover {
+            background: var(--green-light);
+            color: var(--green-dark);
+        }
+
+        /* TABLE */
+
+        .table-panel {
+            margin-bottom: 20px;
+        }
+
+        .table-header {
+            padding: 19px 21px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-header h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .table-header span {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8faf8;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 17px;
+            color: #849188;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 17px;
+            border-top: 1px solid #eef2ee;
+            font-size: 11px;
+            color: #526258;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #fbfdfb;
+        }
+
+        .farmer-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .farmer-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--green-light);
+            color: var(--green-dark);
+            display: grid;
+            place-items: center;
+            font-size: 11px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .farmer-name {
+            font-weight: 800;
+            color: #34483a;
+            font-size: 11px;
+        }
+
+        .farmer-location {
+            font-size: 9px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .ph-value {
+            font-weight: 800;
+            color: #334a39;
+        }
+
+        .health-badge,
+        .status-badge {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .health-good {
+            background: #e7f6ec;
+            color: #20834b;
+        }
+
+        .health-average {
+            background: #fff4df;
+            color: #b5791e;
+        }
+
+        .health-poor {
+            background: #fdecec;
+            color: #cb4e4e;
+        }
+
+        .status-reviewed {
+            background: #e7f6ec;
+            color: #20834b;
+        }
+
+        .status-pending {
+            background: #fff4df;
+            color: #b5791e;
+        }
+
+        .action-btn {
+            border: none;
+            background: var(--green-light);
+            color: var(--green-dark);
+            width: 31px;
+            height: 31px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .action-btn:hover {
+            background: var(--green);
+            color: white;
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 35px;
+            color: var(--muted);
+        }
+
+        /* MODAL */
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(16,35,23,.58);
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 680px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 70px rgba(0,0,0,.2);
+        }
+
+        .modal-header {
+            padding: 20px 23px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 16px;
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            background: #f1f5f1;
+            color: #64736a;
+        }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .report-farmer {
+            padding: 14px;
+            border-radius: 10px;
+            background: #f3f8f4;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .report-farmer strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .report-farmer span {
+            display: block;
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .report-section-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: #415447;
+            margin: 19px 0 12px;
+        }
+
+        .npk-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 11px;
+        }
+
+        .npk-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .npk-card .symbol {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--green);
+        }
+
+        .npk-card strong {
+            display: block;
+            font-size: 16px;
+            margin-top: 7px;
+        }
+
+        .npk-card span {
+            font-size: 9px;
+            color: var(--muted);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .detail-item label {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+
+        .detail-item strong {
+            font-size: 12px;
+        }
+
+        .recommendation {
+            background: #f1f8f2;
+            border-left: 3px solid var(--green);
+            border-radius: 7px;
+            padding: 14px;
+            font-size: 11px;
+            line-height: 1.7;
+            color: #52665a;
+        }
+
+        .modal-footer {
+            padding: 16px 22px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-close {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 17px;
+            background: var(--green);
+            color: white;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .toast {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            background: #1e3828;
+            color: white;
+            padding: 13px 18px;
+            border-radius: 9px;
+            font-size: 12px;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: .3s;
+            pointer-events: none;
+            z-index: 500;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width: 760px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 10px 0 35px rgba(0,0,0,.12);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 17px;
+            }
+
+            .content {
+                padding: 24px 17px 35px;
+            }
+
+            .overview {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-heading h1 {
+                font-size: 22px;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+
+            .stat-number {
+                font-size: 22px;
+            }
+
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+
+            .npk-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding-left: 13px;
+                padding-right: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <img th:src="@{/images/agron-logo.png}" src="/images/agron-logo.png" alt="AGRON Logo">
+        <span class="brand-name">AGRON</span>
+    </div>
+
+    <div class="expert-label">
+        <i class="fa-solid fa-user-doctor"></i>
+        AGRICULTURE EXPERT
+    </div>
+
+    <div class="nav-title">MAIN MENU</div>
+
+    <nav class="nav-links">
+
+        <a th:href="@{/expert/dashboard}" href="/expert/dashboard">
+            <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </a>
+
+        <a th:href="@{/expert/farmer-queries}" href="/expert/farmer-queries">
+            <i class="fa-solid fa-comments"></i> Farmer Queries
+        </a>
+
+        <a th:href="@{/expert/crop-advisory}" href="/expert/crop-advisory">
+            <i class="fa-solid fa-seedling"></i> Crop Advisory
+        </a>
+
+        <a th:href="@{/expert/disease-queries}" href="/expert/disease-queries">
+            <i class="fa-solid fa-bug"></i> Disease Queries
+        </a>
+
+        <a th:href="@{/expert/soil-reports}" href="/expert/soil-reports" class="active">
+            <i class="fa-solid fa-flask"></i> Soil Reports
+        </a>
+
+        <a th:href="@{/expert/disease-analysis}" href="/expert/disease-analysis">
+            <i class="fa-solid fa-microscope"></i> Disease Analysis
+        </a>
+
+        <a th:href="@{/expert/expert-history}" href="/expert/expert-history">
+            <i class="fa-solid fa-clock-rotate-left"></i> Activity History
+        </a>
+
+        <a th:href="@{/expert/profile}" href="/expert/profile">
+            <i class="fa-solid fa-user"></i> My Profile
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a th:href="@{/logout}" href="/logout">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+    </div>
+
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    <header class="topbar">
+
+        <div class="top-left">
+            <button class="menu-btn" onclick="toggleSidebar()" aria-label="Toggle menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="breadcrumb">
+                Expert Panel &nbsp;/&nbsp; <strong>Soil Reports</strong>
+            </div>
+        </div>
+
+        <div class="top-right">
+            <div class="notification">
+                <i class="fa-regular fa-bell"></i>
+            </div>
+            <div class="top-avatar">AE</div>
+        </div>
+
+    </header>
+
+    <section class="content">
+
+        <!-- PAGE TITLE -->
+        <div class="page-heading">
+            <div>
+                <h1>Soil Reports</h1>
+                <p>Review soil health reports, analyze nutrient levels and guide farmers.</p>
+            </div>
+
+            <div class="heading-icon">
+                <i class="fa-solid fa-flask"></i>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-icon"><i class="fa-solid fa-file-lines"></i></span>
+                </div>
+                <div class="stat-number" id="totalReports">6</div>
+                <div class="stat-label">Total Soil Reports</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span>
+                </div>
+                <div class="stat-number" id="reviewedReports">4</div>
+                <div class="stat-label">Reviewed Reports</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+                </div>
+                <div class="stat-number" id="pendingReports">2</div>
+                <div class="stat-label">Pending Review</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-icon"><i class="fa-solid fa-heart-pulse"></i></span>
+                </div>
+                <div class="stat-number" id="healthyReports">3</div>
+                <div class="stat-label">Healthy Soil Reports</div>
+            </div>
+
+        </div>
+
+        <!-- OVERVIEW -->
+        <section class="overview">
+
+            <div>
+                <h2><i class="fa-solid fa-leaf"></i> Soil Health Monitoring</h2>
+                <p>
+                    Analyze soil pH, nitrogen, phosphorus and potassium levels.
+                    Provide suitable recommendations for better crop growth and soil health.
+                </p>
+            </div>
+
+            <div class="overview-badge">
+                <i class="fa-solid fa-chart-line"></i>
+                Soil Analysis Center
+            </div>
+
+        </section>
+
+        <!-- FILTERS -->
+        <section class="panel filter-panel">
+
+            <div class="filter-row">
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput"
+                           placeholder="Search farmer, village or report ID..."
+                           oninput="filterReports()">
+                </div>
+
+                <select class="filter-select" id="healthFilter" onchange="filterReports()">
+                    <option value="">All Soil Conditions</option>
+                    <option value="Good">Healthy</option>
+                    <option value="Average">Moderate</option>
+                    <option value="Poor">Poor</option>
+                </select>
+
+                <select class="filter-select" id="statusFilter" onchange="filterReports()">
+                    <option value="">All Review Status</option>
+                    <option value="Reviewed">Reviewed</option>
+                    <option value="Pending">Pending</option>
+                </select>
+
+                <button class="reset-btn" onclick="resetFilters()">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- REPORT TABLE -->
+        <section class="panel table-panel">
+
+            <div class="table-header">
+                <h3><i class="fa-solid fa-table-list" style="color:var(--green);margin-right:7px;"></i> Farmer Soil Reports</h3>
+                <span id="resultCount">Showing 6 reports</span>
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th>REPORT ID</th>
+                        <th>FARMER DETAILS</th>
+                        <th>CROP</th>
+                        <th>SOIL pH</th>
+                        <th>NITROGEN</th>
+                        <th>CONDITION</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="reportTableBody">
+
+                    <tr class="report-row"
+                        data-id="SR-1001"
+                        data-farmer="Rahul Kadam"
+                        data-location="Sangola, Maharashtra"
+                        data-crop="Wheat"
+                        data-ph="6.8"
+                        data-n="280"
+                        data-p="42"
+                        data-k="190"
+                        data-organic="0.72"
+                        data-condition="Good"
+                        data-status="Reviewed"
+                        data-date="2026-12-01"
+                        data-texture="Loamy Soil"
+                        data-recommendation="The soil pH is suitable for wheat cultivation. Maintain balanced fertilizer application and add organic compost to support soil fertility.">
+
+                        <td><strong>SR-1001</strong></td>
+                        <td>
+                            <div class="farmer-cell">
+                                <div class="farmer-avatar">RK</div>
+                                <div>
+                                    <div class="farmer-name">Rahul Kadam</div>
+                                    <div class="farmer-location">Sangola, Maharashtra</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Wheat</td>
+                        <td><span class="ph-value">6.8</span></td>
+                        <td>280 kg/ha</td>
+                        <td><span class="health-badge health-good">Healthy</span></td>
+                        <td><span class="status-badge status-reviewed">Reviewed</span></td>
+                        <td><button class="action-btn" onclick="viewReport(this)" title="View report"><i class="fa-solid fa-eye"></i></button></td>
+                    </tr>
+
+                    <tr class="report-row"
+                        data-id="SR-1002"
+                        data-farmer="Suresh Patil"
+                        data-location="Akluj, Maharashtra"
+                        data-crop="Sugarcane"
+                        data-ph="5.2"
+                        data-n="160"
+                        data-p="24"
+                        data-k="145"
+                        data-organic="0.48"
+                        data-condition="Poor"
+                        data-status="Pending"
+                        data-date="2026-12-02"
+                        data-texture="Sandy Loam"
+                        data-recommendation="The soil is acidic and nutrient levels are relatively low. Consider a soil-test-based lime application and balanced nutrient management. Consult local agricultural guidelines before applying amendments.">
+
+                        <td><strong>SR-1002</strong></td>
+                        <td>
+                            <div class="farmer-cell">
+                                <div class="farmer-avatar">SP</div>
+                                <div>
+                                    <div class="farmer-name">Suresh Patil</div>
+                                    <div class="farmer-location">Akluj, Maharashtra</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Sugarcane</td>
+                        <td><span class="ph-value">5.2</span></td>
+                        <td>160 kg/ha</td>
+                        <td><span class="health-badge health-poor">Poor</span></td>
+                        <td><span class="status-badge status-pending">Pending</span></td>
+                        <td><button class="action-btn" onclick="viewReport(this)" title="View report"><i class="fa-solid fa-eye"></i></button></td>
+                    </tr>
+
+                    <tr class="report-row"
+                        data-id="SR-1003"
+                        data-farmer="Anita More"
+                        data-location="Pandharpur, Maharashtra"
+                        data-crop="Tomato"
+                        data-ph="6.4"
+                        data-n="245"
+                        data-p="38"
+                        data-k="210"
+                        data-organic="0.68"
+                        data-condition="Good"
+                        data-status="Reviewed"
+                        data-date="2026-12-03"
+                        data-texture="Clay Loam"
+                        data-recommendation="The soil condition appears suitable for tomato cultivation. Maintain proper drainage and monitor potassium availability during fruit development.">
+
+                        <td><strong>SR-1003</strong></td>
+                        <td>
+                            <div class="farmer-cell">
+                                <div class="farmer-avatar">AM</div>
+                                <div>
+                                    <div class="farmer-name">Anita More</div>
+                                    <div class="farmer-location">Pandharpur, Maharashtra</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Tomato</td>
+                        <td><span class="ph-value">6.4</span></td>
+                        <td>245 kg/ha</td>
+                        <td><span class="health-badge health-good">Healthy</span></td>
+                        <td><span class="status-badge status-reviewed">Reviewed</span></td>
+                        <td><button class="action-btn" onclick="viewReport(this)" title="View report"><i class="fa-solid fa-eye"></i></button></td>
+                    </tr>
+
+                    <tr class="report-row"
+                        data-id="SR-1004"
+                        data-farmer="Vijay Gawade"
+                        data-location="Mangalwedha, Maharashtra"
+                        data-crop="Soybean"
+                        data-ph="7.8"
+                        data-n="190"
+                        data-p="29"
+                        data-k="125"
+                        data-organic="0.55"
+                        data-condition="Average"
+                        data-status="Pending"
+                        data-date="2026-12-04"
+                        data-texture="Black Soil"
+                        data-recommendation="The soil is slightly alkaline. Review the nutrient test results and use balanced fertilizer recommendations based on the crop requirement.">
+
+                        <td><strong>SR-1004</strong></td>
+                        <td>
+                            <div class="farmer-cell">
+                                <div class="farmer-avatar">VG</div>
+                                <div>
+                                    <div class="farmer-name">Vijay Gawade</div>
+                                    <div class="farmer-location">Mangalwedha, Maharashtra</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Soybean</td>
+                        <td><span class="ph-value">7.8</span></td>
+                        <td>190 kg/ha</td>
+                        <td><span class="health-badge health-average">Moderate</span></td>
+                        <td><span class="status-badge status-pending">Pending</span></td>
+                        <td><button class="action-btn" onclick="viewReport(this)" title="View report"><i class="fa-solid fa-eye"></i></button></td>
+                    </tr>
+
+                    <tr class="report-row"
+                        data-id="SR-1005"
+                        data-farmer="Prakash Deshmukh"
+                        data-location="Sangola, Maharashtra"
+                        data-crop="Cotton"
+                        data-ph="6.9"
+                        data-n="270"
+                        data-p="44"
+                        data-k="205"
+                        data-organic="0.81"
+                        data-condition="Good"
+                        data-status="Reviewed"
+                        data-date="2026-12-05"
+                        data-texture="Black Cotton Soil"
+                        data-recommendation="The soil test indicates a favourable condition for cotton cultivation. Continue organic matter management and avoid excessive irrigation.">
+
+                        <td><strong>SR-1005</strong></td>
+                        <td>
+                            <div class="farmer-cell">
+                                <div class="farmer-avatar">PD</div>
+                                <div>
+                                    <div class="farmer-name">Prakash Deshmukh</div>
+                                    <div class="farmer-location">Sangola, Maharashtra</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Cotton</td>
+                        <td><span class="ph-value">6.9</span></td>
+                        <td>270 kg/ha</td>
+                        <td><span class="health-badge health-good">Healthy</span></td>
+                        <td><span class="status-badge status-reviewed">Reviewed</span></td>
+                        <td><button class="action-btn" onclick="viewReport(this)" title="View report"><i class="fa-solid fa-eye"></i></button></td>
+                    </tr>
+
+                    <tr class="report-row"
+                        data-id="SR-1006"
+                        data-farmer="Mahesh Kale"
+                        data-location="Karmala, Maharashtra"
+                        data-crop="Chickpea"
+                        data-ph="6.1"
+                        data-n="205"
+                        data-p="32"
+                        data-k="170"
+                        data-organic="0.61"
+                        data-condition="Average"
+                        data-status="Reviewed"
+                        data-date="2026-12-06"
+                        data-texture="Medium Black Soil"
+                        data-recommendation="The soil pH is within a generally suitable range for chickpea. Follow balanced nutrient management and check phosphorus availability according to the soil test.">
+
+                        <td><strong>SR-1006</strong></td>
+                        <td>
+                            <div class="farmer-cell">
+                                <div class="farmer-avatar">MK</div>
+                                <div>
+                                    <div class="farmer-name">Mahesh Kale</div>
+                                    <div class="farmer-location">Karmala, Maharashtra</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Chickpea</td>
+                        <td><span class="ph-value">6.1</span></td>
+                        <td>205 kg/ha</td>
+                        <td><span class="health-badge health-average">Moderate</span></td>
+                        <td><span class="status-badge status-reviewed">Reviewed</span></td>
+                        <td><button class="action-btn" onclick="viewReport(this)" title="View report"><i class="fa-solid fa-eye"></i></button></td>
+                    </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </section>
+
+</main>
+
+<!-- VIEW REPORT MODAL -->
+<div class="modal-overlay" id="reportModal" onclick="outsideClose(event)">
+
+    <div class="modal">
+
+        <div class="modal-header">
+            <h2><i class="fa-solid fa-flask" style="color:var(--green);margin-right:8px;"></i> Soil Report Details</h2>
+
+            <button class="close-btn" onclick="closeModal()" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <div class="report-farmer">
+                <div>
+                    <strong id="modalFarmer">Farmer Name</strong>
+                    <span id="modalLocation">Farmer Location</span>
+                </div>
+                <div style="text-align:right;">
+                    <strong id="modalReportId">SR-1001</strong>
+                    <span id="modalDate">Report Date</span>
+                </div>
+            </div>
+
+            <div class="report-section-title">SOIL NUTRIENT ANALYSIS</div>
+
+            <div class="npk-grid">
+
+                <div class="npk-card">
+                    <div class="symbol">N</div>
+                    <strong id="modalN">280</strong>
+                    <span>Nitrogen (kg/ha)</span>
+                </div>
+
+                <div class="npk-card">
+                    <div class="symbol">P</div>
+                    <strong id="modalP">42</strong>
+                    <span>Phosphorus (kg/ha)</span>
+                </div>
+
+                <div class="npk-card">
+                    <div class="symbol">K</div>
+                    <strong id="modalK">190</strong>
+                    <span>Potassium (kg/ha)</span>
+                </div>
+
+            </div>
+
+            <div class="report-section-title">SOIL DETAILS</div>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <label>Soil pH</label>
+                    <strong id="modalPH">6.8</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Organic Carbon (%)</label>
+                    <strong id="modalOrganic">0.72%</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Soil Texture</label>
+                    <strong id="modalTexture">Loamy Soil</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Crop</label>
+                    <strong id="modalCrop">Wheat</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Soil Condition</label>
+                    <strong id="modalCondition">Healthy</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Review Status</label>
+                    <strong id="modalStatus">Reviewed</strong>
+                </div>
+
+            </div>
+
+            <div class="report-section-title">EXPERT RECOMMENDATION</div>
+
+            <div class="recommendation" id="modalRecommendation">
+                Soil recommendation will appear here.
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-close" onclick="closeModal()">Close Report</button>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+    function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function filterReports() {
+
+        const search = document.getElementById("searchInput").value.toLowerCase().trim();
+        const health = document.getElementById("healthFilter").value;
+        const status = document.getElementById("statusFilter").value;
+
+        const rows = document.querySelectorAll(".report-row");
+        let visible = 0;
+
+        rows.forEach(row => {
+
+            const searchText = [
+                row.dataset.id,
+                row.dataset.farmer,
+                row.dataset.location,
+                row.dataset.crop
+            ].join(" ").toLowerCase();
+
+            const matchesSearch = searchText.includes(search);
+            const matchesHealth = !health || row.dataset.condition === health;
+            const matchesStatus = !status || row.dataset.status === status;
+
+            const show = matchesSearch && matchesHealth && matchesStatus;
+
+            row.style.display = show ? "" : "none";
+
+            if (show) visible++;
+
+        });
+
+        document.getElementById("resultCount").textContent =
+            "Showing " + visible + " reports";
+
+    }
+
+    function resetFilters() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("healthFilter").value = "";
+        document.getElementById("statusFilter").value = "";
+        filterReports();
+    }
+
+    function viewReport(button) {
+
+        const row = button.closest(".report-row");
+        const data = row.dataset;
+
+        document.getElementById("modalFarmer").textContent = data.farmer;
+        document.getElementById("modalLocation").textContent = data.location;
+        document.getElementById("modalReportId").textContent = data.id;
+        document.getElementById("modalDate").textContent = data.date;
+
+        document.getElementById("modalN").textContent = data.n + " kg/ha";
+        document.getElementById("modalP").textContent = data.p + " kg/ha";
+        document.getElementById("modalK").textContent = data.k + " kg/ha";
+
+        document.getElementById("modalPH").textContent = data.ph;
+        document.getElementById("modalOrganic").textContent = data.organic + "%";
+        document.getElementById("modalTexture").textContent = data.texture;
+        document.getElementById("modalCrop").textContent = data.crop;
+        document.getElementById("modalCondition").textContent = data.condition;
+        document.getElementById("modalStatus").textContent = data.status;
+        document.getElementById("modalRecommendation").textContent = data.recommendation;
+
+        document.getElementById("reportModal").classList.add("show");
+
+    }
+
+    function closeModal() {
+        document.getElementById("reportModal").classList.remove("show");
+    }
+
+    function outsideClose(event) {
+        if (event.target.id === "reportModal") {
+            closeModal();
+        }
+    }
+
+    document.addEventListener("keydown", function(event) {
+
+        if (event.key === "Escape") {
+            closeModal();
+            document.getElementById("sidebar").classList.remove("open");
+        }
+
+    });
+
+    // Calculate summary values from the available sample reports.
+    function updateStats() {
+
+        const rows = [...document.querySelectorAll(".report-row")];
+
+        const total = rows.length;
+        const reviewed = rows.filter(row => row.dataset.status === "Reviewed").length;
+        const pending = rows.filter(row => row.dataset.status === "Pending").length;
+        const healthy = rows.filter(row => row.dataset.condition === "Good").length;
+
+        document.getElementById("totalReports").textContent = total;
+        document.getElementById("reviewedReports").textContent = reviewed;
+        document.getElementById("pendingReports").textContent = pending;
+        document.getElementById("healthyReports").textContent = healthy;
+
+    }
+
+    updateStats();
+
+</script>
+
+</body>
+</html>

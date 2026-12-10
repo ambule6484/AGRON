@@ -1,0 +1,1438 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON | Disease Queries</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root {
+            --green: #16834a;
+            --green-dark: #11663a;
+            --green-light: #eaf7ef;
+            --bg: #f5f8f5;
+            --white: #ffffff;
+            --text: #1e3025;
+            --muted: #829087;
+            --border: #e7eee8;
+            --red: #dc5656;
+            --orange: #e99a36;
+            --blue: #4689d8;
+            --shadow: 0 8px 28px rgba(31, 75, 45, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        button, input, select, textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .layout {
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #fff;
+            border-right: 1px solid var(--border);
+            padding: 25px 17px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 10px 30px;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--green-dark);
+        }
+
+        .expert-label {
+            margin: 0 10px 22px;
+            padding: 11px 12px;
+            background: var(--green-light);
+            border-radius: 10px;
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .nav-title {
+            color: #a1ada4;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin: 12px 0 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 13px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #66756b;
+            transition: .2s;
+        }
+
+        .nav-links a i {
+            width: 18px;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: var(--green-light);
+            color: var(--green-dark);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .sidebar-bottom a {
+            color: #69776d;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 0 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            display: none;
+            border: none;
+            background: transparent;
+            font-size: 19px;
+            color: var(--text);
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .breadcrumb strong {
+            color: var(--green-dark);
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 19px;
+        }
+
+        .notification {
+            width: 37px;
+            height: 37px;
+            background: #f4f7f4;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #64756a;
+            position: relative;
+        }
+
+        .notification::after {
+            content: "";
+            width: 7px;
+            height: 7px;
+            background: #ef6666;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 6px;
+            right: 6px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--green-light);
+            display: grid;
+            place-items: center;
+            color: var(--green-dark);
+            font-weight: 800;
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .profile-info span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        /* CONTENT */
+
+        .content {
+            padding: 32px 35px 45px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -.6px;
+        }
+
+        .page-heading p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 7px;
+        }
+
+        .refresh-btn {
+            background: #fff;
+            border: 1px solid var(--border);
+            padding: 11px 15px;
+            border-radius: 9px;
+            color: #53665a;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .refresh-btn:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 19px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+        }
+
+        .stat-icon.green { background: #e9f7ed; color: #21834c; }
+        .stat-icon.orange { background: #fff4e6; color: #df9231; }
+        .stat-icon.blue { background: #edf4ff; color: #4b87d0; }
+        .stat-icon.red { background: #fff0ef; color: #d85b55; }
+
+        .stat-number {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            margin-top: 15px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* FILTERS */
+
+        .filter-panel {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 17px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9aa69d;
+            font-size: 13px;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 41px;
+            padding: 0 13px 0 38px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            font-size: 12px;
+        }
+
+        .search-box input:focus,
+        .filter-panel select:focus {
+            border-color: var(--green);
+        }
+
+        .filter-panel select {
+            height: 41px;
+            padding: 0 32px 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: #58685e;
+            outline: none;
+            font-size: 12px;
+            min-width: 145px;
+        }
+
+        /* QUERY TABLE */
+
+        .query-panel {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .panel-heading {
+            padding: 20px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-heading h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .panel-heading span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 18px;
+            background: #fafcfb;
+            color: #849188;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+        }
+
+        td {
+            padding: 16px 18px;
+            border-top: 1px solid #f0f3f0;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #fbfdfb;
+        }
+
+        .farmer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .farmer-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: #edf6ef;
+            color: var(--green-dark);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 12px;
+        }
+
+        .farmer strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .farmer small {
+            display: block;
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .crop-name {
+            font-weight: 700;
+            color: #405448;
+        }
+
+        .disease-name {
+            font-weight: 700;
+            color: #36483d;
+        }
+
+        .query-id {
+            color: #819087;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .priority,
+        .status {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .priority.high { background: #fff0ed; color: #d65b4f; }
+        .priority.medium { background: #fff5e8; color: #cf8a2c; }
+        .priority.low { background: #edf5ff; color: #5285c7; }
+
+        .status.pending { background: #fff5e8; color: #cb8629; }
+        .status.reviewed { background: #edf4ff; color: #4b83c7; }
+        .status.resolved { background: #e9f7ed; color: #23804a; }
+
+        .date-text {
+            color: #78877d;
+            font-size: 11px;
+        }
+
+        .action-btn {
+            width: 31px;
+            height: 31px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: #617168;
+            margin-right: 4px;
+            transition: .2s;
+        }
+
+        .action-btn:hover {
+            color: var(--green);
+            border-color: var(--green);
+            background: var(--green-light);
+        }
+
+        .empty-state {
+            padding: 45px 20px;
+            text-align: center;
+            color: var(--muted);
+            display: none;
+        }
+
+        .empty-state i {
+            font-size: 30px;
+            margin-bottom: 12px;
+            color: #b7c5ba;
+        }
+
+        .empty-state strong {
+            display: block;
+            color: #4d6053;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        /* MODAL */
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(16, 35, 23, .52);
+            z-index: 300;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 650px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 70px rgba(0,0,0,.18);
+        }
+
+        .modal-header {
+            padding: 20px 23px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 17px;
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            background: #f1f5f1;
+            color: #64736a;
+        }
+
+        .modal-body {
+            padding: 23px;
+        }
+
+        .query-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-box {
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fbfdfb;
+        }
+
+        .detail-box label {
+            color: var(--muted);
+            font-size: 10px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .detail-box strong {
+            font-size: 12px;
+        }
+
+        .section-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            margin: 17px 0 8px;
+            color: #506257;
+        }
+
+        .modal textarea,
+        .modal select {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 12px;
+            outline: none;
+            font-size: 12px;
+            resize: vertical;
+        }
+
+        .modal textarea:focus,
+        .modal select:focus {
+            border-color: var(--green);
+        }
+
+        .modal textarea {
+            min-height: 90px;
+        }
+
+        .image-placeholder {
+            width: 100%;
+            min-height: 125px;
+            border: 1px dashed #cddbd0;
+            border-radius: 10px;
+            background: #f8fbf8;
+            display: grid;
+            place-items: center;
+            color: #8b9b90;
+            font-size: 12px;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .modal-footer {
+            padding: 17px 23px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .btn-cancel {
+            background: #f0f4f0;
+            color: #617067;
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--green-dark);
+        }
+
+        /* TOAST */
+
+        .toast {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            background: #1e3828;
+            color: #fff;
+            padding: 13px 18px;
+            border-radius: 9px;
+            font-size: 12px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+            transition: .3s;
+            z-index: 500;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 760px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 10px 0 35px rgba(0,0,0,.12);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 17px;
+            }
+
+            .content {
+                padding: 25px 17px;
+            }
+
+            .page-heading h1 {
+                font-size: 21px;
+            }
+
+            .profile-info {
+                display: none;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            .stat-number {
+                font-size: 23px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+            }
+
+            .refresh-btn {
+                padding: 9px;
+                font-size: 10px;
+            }
+
+            .query-details {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-panel {
+                padding: 13px;
+            }
+
+            .search-box {
+                flex-basis: 100%;
+            }
+
+            .filter-panel select {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <img th:src="@{/images/agron-logo.png}" src="/images/agron-logo.png" alt="AGRON Logo">
+            <span class="brand-name">AGRON</span>
+        </div>
+
+        <div class="expert-label">
+            <i class="fa-solid fa-user-doctor"></i>
+            AGRICULTURE EXPERT
+        </div>
+
+        <div class="nav-title">MAIN MENU</div>
+
+        <nav class="nav-links">
+            <a th:href="@{/expert/dashboard}" href="/expert/dashboard">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard
+            </a>
+
+            <a th:href="@{/expert/queries}" href="/expert/queries">
+                <i class="fa-solid fa-comments"></i> Farmer Queries
+            </a>
+
+            <a th:href="@{/expert/crop-advisory}" href="/expert/crop-advisory">
+                <i class="fa-solid fa-seedling"></i> Crop Advisory
+            </a>
+
+            <a th:href="@{/expert/disease-queries}" href="/expert/disease-queries" class="active">
+                <i class="fa-solid fa-bug"></i> Disease Queries
+            </a>
+
+            <a th:href="@{/expert/soil-reports}" href="/expert/soil-reports">
+                <i class="fa-solid fa-flask"></i> Soil Reports
+            </a>
+
+            <a th:href="@{/expert/disease-analysis}" href="/expert/disease-analysis">
+                <i class="fa-solid fa-microscope"></i> Disease Analysis
+            </a>
+
+            <a th:href="@{/expert/history}" href="/expert/history">
+                <i class="fa-solid fa-clock-rotate-left"></i> Activity History
+            </a>
+
+            <a th:href="@{/expert/profile}" href="/expert/profile">
+                <i class="fa-solid fa-user"></i> My Profile
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a th:href="@{/logout}" href="/logout">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="top-left">
+                <button class="menu-btn" onclick="toggleSidebar()" aria-label="Toggle menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="breadcrumb">
+                    Expert Panel &nbsp;/&nbsp; <strong>Disease Queries</strong>
+                </div>
+            </div>
+
+            <div class="top-right">
+                <div class="notification" title="Notifications">
+                    <i class="fa-regular fa-bell"></i>
+                </div>
+
+                <div class="profile">
+                    <div class="avatar">AE</div>
+                    <div class="profile-info">
+                        <strong>Agriculture Expert</strong>
+                        <span>Expert Account</span>
+                    </div>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- PAGE -->
+        <section class="content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Disease Queries</h1>
+                    <p>Review crop disease problems reported by farmers and provide expert solutions.</p>
+                </div>
+
+                <button class="refresh-btn" onclick="resetFilters()">
+                    <i class="fa-solid fa-rotate-right"></i> Reset Filters
+                </button>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="stats">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon green"><i class="fa-solid fa-inbox"></i></div>
+                    </div>
+                    <div class="stat-number" id="totalCount">6</div>
+                    <div class="stat-label">Total Disease Queries</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon orange"><i class="fa-solid fa-hourglass-half"></i></div>
+                    </div>
+                    <div class="stat-number" id="pendingCount">3</div>
+                    <div class="stat-label">Pending Review</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon blue"><i class="fa-solid fa-eye"></i></div>
+                    </div>
+                    <div class="stat-number" id="reviewedCount">1</div>
+                    <div class="stat-label">Under Review</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon red"><i class="fa-solid fa-circle-check"></i></div>
+                    </div>
+                    <div class="stat-number" id="resolvedCount">2</div>
+                    <div class="stat-label">Resolved Queries</div>
+                </div>
+
+            </div>
+
+            <!-- FILTERS -->
+            <div class="filter-panel">
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput"
+                           placeholder="Search farmer, crop or disease..."
+                           oninput="filterQueries()">
+                </div>
+
+                <select id="statusFilter" onchange="filterQueries()">
+                    <option value="all">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="reviewed">Under Review</option>
+                    <option value="resolved">Resolved</option>
+                </select>
+
+                <select id="priorityFilter" onchange="filterQueries()">
+                    <option value="all">All Priorities</option>
+                    <option value="high">High Priority</option>
+                    <option value="medium">Medium Priority</option>
+                    <option value="low">Low Priority</option>
+                </select>
+
+                <select id="cropFilter" onchange="filterQueries()">
+                    <option value="all">All Crops</option>
+                    <option value="Wheat">Wheat</option>
+                    <option value="Tomato">Tomato</option>
+                    <option value="Cotton">Cotton</option>
+                    <option value="Soybean">Soybean</option>
+                    <option value="Sugarcane">Sugarcane</option>
+                </select>
+
+            </div>
+
+            <!-- QUERY TABLE -->
+            <div class="query-panel">
+
+                <div class="panel-heading">
+                    <h2>Farmer Disease Reports</h2>
+                    <span id="resultCount">Showing 6 queries</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Farmer Details</th>
+                            <th>Crop</th>
+                            <th>Reported Disease</th>
+                            <th>Priority</th>
+                            <th>Submitted</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="queryTable">
+
+                        <tr data-status="pending" data-priority="high" data-crop="Tomato">
+                            <td>
+                                <div class="farmer">
+                                    <div class="farmer-avatar">RK</div>
+                                    <div>
+                                        <strong>Rahul Kadam</strong>
+                                        <small>Baramati, Pune</small>
+                                    </div>
+                                </div>
+                                <div class="query-id">DQ-1001</div>
+                            </td>
+                            <td><span class="crop-name">Tomato</span></td>
+                            <td><span class="disease-name">Early Blight</span></td>
+                            <td><span class="priority high">High</span></td>
+                            <td><span class="date-text">06 Dec 2026</span></td>
+                            <td><span class="status pending">Pending</span></td>
+                            <td>
+                                <button class="action-btn" title="Review Query" onclick="openQuery(this)" data-farmer="Rahul Kadam" data-location="Baramati, Pune" data-crop="Tomato" data-disease="Early Blight" data-symptoms="Brown circular spots on older leaves with yellow rings." data-priority="High" data-status="Pending" data-id="DQ-1001" data-date="06 Dec 2026"><i class="fa-solid fa-eye"></i></button>
+                            </td>
+                        </tr>
+
+                        <tr data-status="pending" data-priority="medium" data-crop="Wheat">
+                            <td>
+                                <div class="farmer">
+                                    <div class="farmer-avatar">SP</div>
+                                    <div>
+                                        <strong>Suresh Patil</strong>
+                                        <small>Sangola, Solapur</small>
+                                    </div>
+                                </div>
+                                <div class="query-id">DQ-1002</div>
+                            </td>
+                            <td><span class="crop-name">Wheat</span></td>
+                            <td><span class="disease-name">Yellow Rust</span></td>
+                            <td><span class="priority medium">Medium</span></td>
+                            <td><span class="date-text">05 Dec 2026</span></td>
+                            <td><span class="status pending">Pending</span></td>
+                            <td>
+                                <button class="action-btn" title="Review Query" onclick="openQuery(this)" data-farmer="Suresh Patil" data-location="Sangola, Solapur" data-crop="Wheat" data-disease="Yellow Rust" data-symptoms="Yellow powder-like stripes appearing on wheat leaves." data-priority="Medium" data-status="Pending" data-id="DQ-1002" data-date="05 Dec 2026"><i class="fa-solid fa-eye"></i></button>
+                            </td>
+                        </tr>
+
+                        <tr data-status="reviewed" data-priority="high" data-crop="Cotton">
+                            <td>
+                                <div class="farmer">
+                                    <div class="farmer-avatar">AM</div>
+                                    <div>
+                                        <strong>Anita More</strong>
+                                        <small>Indapur, Pune</small>
+                                    </div>
+                                </div>
+                                <div class="query-id">DQ-1003</div>
+                            </td>
+                            <td><span class="crop-name">Cotton</span></td>
+                            <td><span class="disease-name">Leaf Curl Virus</span></td>
+                            <td><span class="priority high">High</span></td>
+                            <td><span class="date-text">04 Dec 2026</span></td>
+                            <td><span class="status reviewed">Under Review</span></td>
+                            <td>
+                                <button class="action-btn" title="Review Query" onclick="openQuery(this)" data-farmer="Anita More" data-location="Indapur, Pune" data-crop="Cotton" data-disease="Leaf Curl Virus" data-symptoms="Leaves are curling upward and plant growth appears reduced." data-priority="High" data-status="Under Review" data-id="DQ-1003" data-date="04 Dec 2026"><i class="fa-solid fa-eye"></i></button>
+                            </td>
+                        </tr>
+
+                        <tr data-status="resolved" data-priority="low" data-crop="Soybean">
+                            <td>
+                                <div class="farmer">
+                                    <div class="farmer-avatar">VG</div>
+                                    <div>
+                                        <strong>Vijay Gawade</strong>
+                                        <small>Phaltan, Satara</small>
+                                    </div>
+                                </div>
+                                <div class="query-id">DQ-1004</div>
+                            </td>
+                            <td><span class="crop-name">Soybean</span></td>
+                            <td><span class="disease-name">Leaf Spot</span></td>
+                            <td><span class="priority low">Low</span></td>
+                            <td><span class="date-text">03 Dec 2026</span></td>
+                            <td><span class="status resolved">Resolved</span></td>
+                            <td>
+                                <button class="action-btn" title="View Query" onclick="openQuery(this)" data-farmer="Vijay Gawade" data-location="Phaltan, Satara" data-crop="Soybean" data-disease="Leaf Spot" data-symptoms="Small dark spots visible on leaves." data-priority="Low" data-status="Resolved" data-id="DQ-1004" data-date="03 Dec 2026"><i class="fa-solid fa-eye"></i></button>
+                            </td>
+                        </tr>
+
+                        <tr data-status="pending" data-priority="medium" data-crop="Sugarcane">
+                            <td>
+                                <div class="farmer">
+                                    <div class="farmer-avatar">PD</div>
+                                    <div>
+                                        <strong>Prakash Deshmukh</strong>
+                                        <small>Madha, Solapur</small>
+                                    </div>
+                                </div>
+                                <div class="query-id">DQ-1005</div>
+                            </td>
+                            <td><span class="crop-name">Sugarcane</span></td>
+                            <td><span class="disease-name">Red Rot</span></td>
+                            <td><span class="priority medium">Medium</span></td>
+                            <td><span class="date-text">02 Dec 2026</span></td>
+                            <td><span class="status pending">Pending</span></td>
+                            <td>
+                                <button class="action-btn" title="Review Query" onclick="openQuery(this)" data-farmer="Prakash Deshmukh" data-location="Madha, Solapur" data-crop="Sugarcane" data-disease="Red Rot" data-symptoms="Red discoloration inside the stem with drying leaves." data-priority="Medium" data-status="Pending" data-id="DQ-1005" data-date="02 Dec 2026"><i class="fa-solid fa-eye"></i></button>
+                            </td>
+                        </tr>
+
+                        <tr data-status="resolved" data-priority="low" data-crop="Wheat">
+                            <td>
+                                <div class="farmer">
+                                    <div class="farmer-avatar">MK</div>
+                                    <div>
+                                        <strong>Mahesh Kale</strong>
+                                        <small>Akluj, Solapur</small>
+                                    </div>
+                                </div>
+                                <div class="query-id">DQ-1006</div>
+                            </td>
+                            <td><span class="crop-name">Wheat</span></td>
+                            <td><span class="disease-name">Powdery Mildew</span></td>
+                            <td><span class="priority low">Low</span></td>
+                            <td><span class="date-text">01 Dec 2026</span></td>
+                            <td><span class="status resolved">Resolved</span></td>
+                            <td>
+                                <button class="action-btn" title="View Query" onclick="openQuery(this)" data-farmer="Mahesh Kale" data-location="Akluj, Solapur" data-crop="Wheat" data-disease="Powdery Mildew" data-symptoms="White powder-like patches on leaf surfaces." data-priority="Low" data-status="Resolved" data-id="DQ-1006" data-date="01 Dec 2026"><i class="fa-solid fa-eye"></i></button>
+                            </td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" id="emptyState">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <strong>No disease queries found</strong>
+                    <p>Try changing your search or filters.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- QUERY REVIEW MODAL -->
+<div class="modal-overlay" id="queryModal" onclick="outsideClose(event)">
+
+    <div class="modal">
+
+        <div class="modal-header">
+            <h2>Review Disease Query</h2>
+            <button class="close-btn" onclick="closeModal()" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <div class="query-details">
+
+                <div class="detail-box">
+                    <label>Query ID</label>
+                    <strong id="modalId">DQ-1001</strong>
+                </div>
+
+                <div class="detail-box">
+                    <label>Submitted Date</label>
+                    <strong id="modalDate">06 Dec 2026</strong>
+                </div>
+
+                <div class="detail-box">
+                    <label>Farmer Name</label>
+                    <strong id="modalFarmer">Rahul Kadam</strong>
+                </div>
+
+                <div class="detail-box">
+                    <label>Location</label>
+                    <strong id="modalLocation">Baramati, Pune</strong>
+                </div>
+
+                <div class="detail-box">
+                    <label>Crop</label>
+                    <strong id="modalCrop">Tomato</strong>
+                </div>
+
+                <div class="detail-box">
+                    <label>Reported Disease</label>
+                    <strong id="modalDisease">Early Blight</strong>
+                </div>
+
+                <div class="detail-box">
+                    <label>Priority</label>
+                    <strong id="modalPriority">High</strong>
+                </div>
+
+                <div class="detail-box">
+                    <label>Current Status</label>
+                    <strong id="modalStatus">Pending</strong>
+                </div>
+
+            </div>
+
+            <label class="section-label">Farmer Reported Symptoms</label>
+            <div class="detail-box" id="modalSymptoms">
+                Brown circular spots on older leaves with yellow rings.
+            </div>
+
+            <label class="section-label">Crop Image</label>
+            <div class="image-placeholder">
+                <div>
+                    <i class="fa-regular fa-image" style="font-size:25px;margin-bottom:8px;"></i>
+                    <p>No crop image attached in this demo.</p>
+                </div>
+            </div>
+
+            <label class="section-label" for="expertDiagnosis">Expert Diagnosis / Observation</label>
+            <textarea id="expertDiagnosis" placeholder="Enter your diagnosis and observations..."></textarea>
+
+            <label class="section-label" for="treatment">Recommended Treatment / Advisory</label>
+            <textarea id="treatment" placeholder="Enter treatment steps, precautions and recommendations..."></textarea>
+
+            <label class="section-label" for="modalStatusSelect">Update Query Status</label>
+            <select id="modalStatusSelect">
+                <option value="pending">Pending</option>
+                <option value="reviewed">Under Review</option>
+                <option value="resolved">Resolved</option>
+            </select>
+
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveReview()">
+                <i class="fa-solid fa-check"></i> Save Review
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    let currentRow = null;
+
+    function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function openQuery(button) {
+        currentRow = button.closest("tr");
+
+        document.getElementById("modalId").textContent = button.dataset.id;
+        document.getElementById("modalDate").textContent = button.dataset.date;
+        document.getElementById("modalFarmer").textContent = button.dataset.farmer;
+        document.getElementById("modalLocation").textContent = button.dataset.location;
+        document.getElementById("modalCrop").textContent = button.dataset.crop;
+        document.getElementById("modalDisease").textContent = button.dataset.disease;
+        document.getElementById("modalPriority").textContent = button.dataset.priority;
+        document.getElementById("modalStatus").textContent = button.dataset.status;
+        document.getElementById("modalSymptoms").textContent = button.dataset.symptoms;
+
+        document.getElementById("modalStatusSelect").value = currentRow.dataset.status;
+
+        document.getElementById("expertDiagnosis").value = "";
+        document.getElementById("treatment").value = "";
+
+        document.getElementById("queryModal").classList.add("show");
+    }
+
+    function closeModal() {
+        document.getElementById("queryModal").classList.remove("show");
+    }
+
+    function outsideClose(event) {
+        if (event.target.id === "queryModal") {
+            closeModal();
+        }
+    }
+
+    function saveReview() {
+        if (!currentRow) return;
+
+        const status = document.getElementById("modalStatusSelect").value;
+        const diagnosis = document.getElementById("expertDiagnosis").value.trim();
+        const treatment = document.getElementById("treatment").value.trim();
+
+        if (status === "resolved" && (!diagnosis || !treatment)) {
+            showToast("Add diagnosis and treatment before resolving.");
+            return;
+        }
+
+        currentRow.dataset.status = status;
+
+        const statusCell = currentRow.querySelector(".status");
+        statusCell.className = "status " + status;
+
+        const statusLabels = {
+            pending: "Pending",
+            reviewed: "Under Review",
+            resolved: "Resolved"
+        };
+
+        statusCell.textContent = statusLabels[status];
+
+        const actionButton = currentRow.querySelector(".action-btn");
+        actionButton.dataset.status = statusLabels[status];
+
+        updateStats();
+        filterQueries();
+        closeModal();
+
+        showToast("Disease query updated successfully.");
+
+        // Demo only: data is updated in the current browser page.
+        // Connect this action to a Spring Boot endpoint for database persistence.
+    }
+
+    function filterQueries() {
+        const search = document.getElementById("searchInput").value.toLowerCase().trim();
+        const status = document.getElementById("statusFilter").value;
+        const priority = document.getElementById("priorityFilter").value;
+        const crop = document.getElementById("cropFilter").value;
+
+        const rows = document.querySelectorAll("#queryTable tr");
+        let visible = 0;
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+
+            const matchesSearch = text.includes(search);
+            const matchesStatus = status === "all" || row.dataset.status === status;
+            const matchesPriority = priority === "all" || row.dataset.priority === priority;
+            const matchesCrop = crop === "all" || row.dataset.crop === crop;
+
+            const show = matchesSearch && matchesStatus && matchesPriority && matchesCrop;
+
+            row.style.display = show ? "" : "none";
+
+            if (show) visible++;
+        });
+
+        document.getElementById("resultCount").textContent =
+            "Showing " + visible + " queries";
+
+        document.getElementById("emptyState").style.display =
+            visible === 0 ? "block" : "none";
+    }
+
+    function updateStats() {
+        const rows = [...document.querySelectorAll("#queryTable tr")];
+
+        const total = rows.length;
+        const pending = rows.filter(row => row.dataset.status === "pending").length;
+        const reviewed = rows.filter(row => row.dataset.status === "reviewed").length;
+        const resolved = rows.filter(row => row.dataset.status === "resolved").length;
+
+        document.getElementById("totalCount").textContent = total;
+        document.getElementById("pendingCount").textContent = pending;
+        document.getElementById("reviewedCount").textContent = reviewed;
+        document.getElementById("resolvedCount").textContent = resolved;
+    }
+
+    function resetFilters() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("statusFilter").value = "all";
+        document.getElementById("priorityFilter").value = "all";
+        document.getElementById("cropFilter").value = "all";
+
+        filterQueries();
+        showToast("Filters have been reset.");
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        setTimeout(() => {
+            toast.classList.remove("show");
+        }, 2600);
+    }
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeModal();
+        }
+    });
+
+    updateStats();
+    filterQueries();
+</script>
+
+</body>
+</html>

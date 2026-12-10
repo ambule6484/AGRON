@@ -1,0 +1,1109 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | AGRON</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --green: #218838;
+            --dark-green: #176b32;
+            --light-green: #eaf6ed;
+            --bg: #f5f8f5;
+            --text: #26352a;
+            --muted: #6b7a6f;
+            --white: #fff;
+            --border: #e3ebe5;
+            --shadow: 0 4px 16px rgba(23,107,50,.07);
+            --radius: 14px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button, input, select { font: inherit; }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 24px 16px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transition: transform .3s;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 10px 26px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--green);
+            color: white;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+        }
+
+        .brand h2 {
+            color: var(--dark-green);
+            font-size: 25px;
+            letter-spacing: 1px;
+        }
+
+        .brand small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        .menu-title {
+            color: #8c998f;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 12px;
+            letter-spacing: 1.2px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            margin-bottom: 4px;
+            color: #55645a;
+            border-radius: 10px;
+            transition: .2s;
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--light-green);
+            color: var(--dark-green);
+            font-weight: 600;
+        }
+
+        .sidebar-divider {
+            border: 0;
+            border-top: 1px solid var(--border);
+            margin: 16px 10px;
+        }
+
+        .sidebar-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 10px;
+            background: #f7faf7;
+            border-radius: 10px;
+        }
+
+        .sidebar-avatar, .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #d9eddd;
+            color: var(--dark-green);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .sidebar-user {
+            min-width: 0;
+        }
+
+        .sidebar-user strong,
+        .sidebar-user small {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sidebar-user strong { font-size: 13px; }
+        .sidebar-user small { font-size: 11px; color: var(--muted); }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 16px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            background: transparent;
+            color: #c93d3d;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+
+        .logout-btn:hover { background: #fff0f0; }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(20,35,25,.45);
+            z-index: 90;
+        }
+
+        .sidebar-overlay.show { display: block; }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 260px;
+            padding: 24px 32px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 26px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .page-heading h1 { font-size: 26px; }
+        .page-heading p { color: var(--muted); font-size: 14px; }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            color: var(--dark-green);
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .profile-info small {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .mobile-menu {
+            display: none;
+            width: 44px;
+            height: 44px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--dark-green);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* SUMMARY */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .summary-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .summary-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            background: var(--light-green);
+            color: var(--green);
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+        }
+
+        .summary-card h2 {
+            font-size: 27px;
+            color: var(--dark-green);
+        }
+
+        .summary-card p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* FILTERS */
+
+        .filter-panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .filter-heading {
+            margin-bottom: 15px;
+            font-size: 17px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0 13px;
+        }
+
+        .search-box i { color: var(--muted); }
+
+        .search-box input {
+            width: 100%;
+            height: 45px;
+            border: none;
+            outline: none;
+            background: transparent;
+        }
+
+        .filter-select {
+            height: 45px;
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0 12px;
+            background: white;
+            color: var(--text);
+        }
+
+        /* ORDER LIST */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .section-heading h3 { font-size: 19px; }
+
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+        }
+
+        .order-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .order-card[hidden] { display: none; }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 17px 20px;
+            background: #fbfdfb;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .order-id {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .order-date {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .status.pending {
+            background: #fff4d9;
+            color: #9a6a00;
+        }
+
+        .status.confirmed {
+            background: #e8f0ff;
+            color: #285db4;
+        }
+
+        .status.processing {
+            background: #eee8ff;
+            color: #7044b8;
+        }
+
+        .status.shipped {
+            background: #e4f4ff;
+            color: #1475a7;
+        }
+
+        .status.delivered {
+            background: #e5f6e9;
+            color: #1c7b37;
+        }
+
+        .status.cancelled {
+            background: #ffe8e8;
+            color: #c23b3b;
+        }
+
+        .order-content {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .order-product {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 0;
+        }
+
+        .product-icon {
+            width: 65px;
+            height: 65px;
+            background: var(--light-green);
+            border-radius: 12px;
+            color: var(--green);
+            display: grid;
+            place-items: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .product-info h4 {
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .product-info p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .order-amount {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .order-amount small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .order-amount strong {
+            display: block;
+            color: var(--dark-green);
+            font-size: 20px;
+            margin-top: 4px;
+        }
+
+        .order-footer {
+            border-top: 1px solid var(--border);
+            padding: 13px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .order-footer small {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 9px;
+        }
+
+        .btn {
+            min-height: 38px;
+            padding: 9px 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-outline {
+            border: 1px solid var(--green);
+            color: var(--green);
+            background: white;
+        }
+
+        .btn-solid {
+            border: 1px solid var(--green);
+            color: white;
+            background: var(--green);
+        }
+
+        .btn-outline:hover { background: var(--light-green); }
+        .btn-solid:hover { background: var(--dark-green); }
+
+        .btn-danger {
+            border: 1px solid #e6baba;
+            background: white;
+            color: #c23b3b;
+        }
+
+        .btn-danger:hover { background: #fff0f0; }
+
+        .empty-state {
+            display: none;
+            background: white;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 50px 20px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty-state.show { display: block; }
+
+        .empty-state i {
+            font-size: 48px;
+            color: #9abca1;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            color: var(--text);
+            margin-bottom: 7px;
+        }
+
+        .shop-btn {
+            display: inline-flex;
+            margin-top: 18px;
+            padding: 11px 20px;
+            border-radius: 9px;
+            background: var(--green);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8a958d;
+            font-size: 12px;
+            padding: 28px 0 8px;
+        }
+
+        @media(max-width:1200px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0,1fr));
+            }
+        }
+
+        @media(max-width:850px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 20px; }
+            .mobile-menu { display: grid; place-items: center; }
+            .filter-row { grid-template-columns: 1fr 1fr; }
+            .filter-row .search-box { grid-column: 1/-1; }
+        }
+
+        @media(max-width:600px) {
+            .main { padding: 14px; }
+            .page-heading h1 { font-size: 20px; }
+            .page-heading p { font-size: 12px; }
+            .profile-info { display: none; }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0,1fr));
+                gap: 10px;
+            }
+
+            .summary-card { padding: 14px; }
+            .summary-card h2 { font-size: 23px; }
+
+            .filter-row { grid-template-columns: 1fr; }
+            .filter-row .search-box { grid-column: auto; }
+
+            .order-content {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .order-amount { text-align: left; }
+            .order-footer { align-items: flex-start; }
+            .order-actions { flex-wrap: wrap; }
+            .order-header { align-items: flex-start; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <div>
+                <h2>AGRON</h2>
+                <small>SMART AGRICULTURE</small>
+            </div>
+        </div>
+
+        <nav>
+            <p class="menu-title">MAIN MENU</p>
+
+            <a th:href="@{/buyer/dashboard}" class="nav-link">
+                <i class="fa-solid fa-house"></i>
+                Dashboard
+            </a>
+
+            <a th:href="@{/buyer/marketplace}" class="nav-link">
+                <i class="fa-solid fa-store"></i>
+                Marketplace
+            </a>
+
+            <a th:href="@{/buyer/cart}" class="nav-link">
+                <i class="fa-solid fa-cart-shopping"></i>
+                My Cart
+            </a>
+
+            <a th:href="@{/buyer/orders}" class="nav-link active">
+                <i class="fa-solid fa-box"></i>
+                My Orders
+            </a>
+
+            <p class="menu-title">ACCOUNT</p>
+
+            <a th:href="@{/buyer/profile}" class="nav-link">
+                <i class="fa-solid fa-user"></i>
+                My Profile
+            </a>
+
+            <a th:href="@{/contact}" class="nav-link">
+                <i class="fa-solid fa-headset"></i>
+                Help &amp; Support
+            </a>
+        </nav>
+
+        <hr class="sidebar-divider">
+
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar">
+                <span th:text="${buyer != null and buyer.fullName != null and !#strings.isEmpty(buyer.fullName)
+                    ? #strings.substring(buyer.fullName,0,1).toUpperCase() : 'B'}">B</span>
+            </div>
+
+            <div class="sidebar-user">
+                <strong th:text="${buyer != null ? buyer.fullName : 'Buyer Account'}">
+                    Buyer Account
+                </strong>
+                <small>Buyer Account</small>
+            </div>
+        </div>
+
+        <div class="sidebar-bottom">
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit" class="logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="mobile-menu" id="menuButton"
+                        type="button" aria-label="Open menu"
+                        aria-controls="sidebar" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="page-heading">
+                    <h1>My Orders</h1>
+                    <p>Track and manage your purchases.</p>
+                </div>
+
+            </div>
+
+            <div class="top-actions">
+
+                <a th:href="@{/buyer/cart}" class="icon-btn"
+                   aria-label="Shopping cart">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </a>
+
+                <div class="profile">
+                    <div class="avatar">
+                        <span th:text="${buyer != null and buyer.fullName != null and !#strings.isEmpty(buyer.fullName)
+                            ? #strings.substring(buyer.fullName,0,1).toUpperCase() : 'B'}">B</span>
+                    </div>
+
+                    <div class="profile-info">
+                        <strong th:text="${buyer != null ? buyer.fullName : 'Buyer Account'}">
+                            Buyer Account
+                        </strong>
+                        <small>Buyer Account</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- ORDER SUMMARY -->
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <div class="summary-top">
+                    <div class="summary-icon">
+                        <i class="fa-solid fa-box"></i>
+                    </div>
+                </div>
+                <h2 th:text="${totalOrders != null ? totalOrders : 0}">0</h2>
+                <p>Total Orders</p>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-top">
+                    <div class="summary-icon">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                </div>
+                <h2 th:text="${pendingOrders != null ? pendingOrders : 0}">0</h2>
+                <p>Pending Orders</p>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-top">
+                    <div class="summary-icon">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                </div>
+                <h2 th:text="${shippedOrders != null ? shippedOrders : 0}">0</h2>
+                <p>Shipped Orders</p>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-top">
+                    <div class="summary-icon">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+                <h2 th:text="${deliveredOrders != null ? deliveredOrders : 0}">0</h2>
+                <p>Delivered Orders</p>
+            </div>
+
+        </section>
+
+        <!-- FILTERS -->
+        <section class="filter-panel">
+
+            <h3 class="filter-heading">Find Your Orders</h3>
+
+            <div class="filter-row">
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search"
+                           id="orderSearch"
+                           placeholder="Search by order ID..."
+                           aria-label="Search orders">
+                </div>
+
+                <select class="filter-select"
+                        id="statusFilter"
+                        aria-label="Filter by order status">
+                    <option value="">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="processing">Processing</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+
+                <select class="filter-select"
+                        id="sortFilter"
+                        aria-label="Sort orders">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="low">Amount: Low to High</option>
+                    <option value="high">Amount: High to Low</option>
+                </select>
+
+            </div>
+
+        </section>
+
+        <!-- ORDER LIST -->
+        <section>
+
+            <div class="section-heading">
+                <h3>Order History</h3>
+                <span style="color:#6b7a6f;font-size:13px;">
+                    <span id="visibleCount"
+                          th:text="${orders != null ? #lists.size(orders) : 0}">0</span>
+                    Orders
+                </span>
+            </div>
+
+            <div class="order-list" id="orderList">
+
+                <article class="order-card"
+                         th:each="order : ${orders}"
+                         th:attr="data-order-id=${order.id},
+                                  data-status=${#strings.toLowerCase(order.orderStatus)},
+                                  data-amount=${order.totalAmount},
+                                  data-date=${order.orderDate}">
+
+                    <!-- ORDER HEADER -->
+                    <div class="order-header">
+
+                        <div>
+                            <div class="order-id">
+                                Order #<span th:text="${order.id}">1001</span>
+                            </div>
+
+                            <div class="order-date">
+                                <i class="fa-regular fa-calendar"></i>
+                                <span th:text="${order.orderDate != null
+                                    ? #temporals.format(order.orderDate,'dd MMM yyyy')
+                                    : 'Date unavailable'}">
+                                    08 Dec 2026
+                                </span>
+                            </div>
+                        </div>
+
+                        <span class="status"
+                              th:classappend="${#strings.toLowerCase(order.orderStatus) == 'pending' ? ' pending' :
+                                  (#strings.toLowerCase(order.orderStatus) == 'confirmed' ? ' confirmed' :
+                                  (#strings.toLowerCase(order.orderStatus) == 'processing' ? ' processing' :
+                                  (#strings.toLowerCase(order.orderStatus) == 'shipped' ? ' shipped' :
+                                  (#strings.toLowerCase(order.orderStatus) == 'delivered' ? ' delivered' : ' cancelled'))))}"
+                              th:text="${order.orderStatus}">
+                            Pending
+                        </span>
+
+                    </div>
+
+                    <!-- ORDER DETAILS -->
+                    <div class="order-content">
+
+                        <div class="order-product">
+
+                            <div class="product-icon">
+                                <i class="fa-solid fa-box-open"></i>
+                            </div>
+
+                            <div class="product-info">
+                                <h4>Order #<span th:text="${order.id}">1001</span></h4>
+                                <p>AGRON Marketplace Purchase</p>
+                                <p>Order details are available below.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="order-amount">
+                            <small>Total Amount</small>
+                            <strong>
+                                ₹<span th:text="${order.totalAmount}">1,250</span>
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <!-- ORDER FOOTER -->
+                    <div class="order-footer">
+
+                        <small>
+                            <i class="fa-solid fa-shield-halved"></i>
+                            AGRON Secure Order
+                        </small>
+
+                        <div class="order-actions">
+
+                            <a th:href="@{/buyer/orders/{id}(id=${order.id})}"
+                               class="btn btn-outline">
+                                <i class="fa-solid fa-eye"></i>
+                                View Details
+                            </a>
+
+                            <form th:if="${#strings.toLowerCase(order.orderStatus) == 'pending'
+                                or #strings.toLowerCase(order.orderStatus) == 'confirmed'}"
+                                  th:action="@{/buyer/orders/{id}/cancel(id=${order.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <button type="submit"
+                                        class="btn btn-danger"
+                                        onclick="return confirm('Are you sure you want to cancel this order?')">
+                                    <i class="fa-solid fa-xmark"></i>
+                                    Cancel Order
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- NO SEARCH RESULTS -->
+            <div class="empty-state" id="noResults" role="status">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <h3>No Matching Orders</h3>
+                <p>Try changing your search or status filter.</p>
+            </div>
+
+            <!-- NO ORDERS -->
+            <div class="empty-state"
+                 th:if="${orders == null or #lists.isEmpty(orders)}"
+                 style="display:block;">
+
+                <i class="fa-solid fa-box-open"></i>
+                <h3>No Orders Yet</h3>
+                <p>You have not placed any orders yet. Explore our marketplace to get started.</p>
+
+                <a th:href="@{/buyer/marketplace}" class="shop-btn">
+                    <i class="fa-solid fa-store"></i>
+                    Explore Marketplace
+                </a>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            © 2026 AGRON. Smart Agriculture. Smarter Decisions. Better Farming.
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+(function () {
+
+    /* MOBILE SIDEBAR */
+
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+    const menuButton = document.getElementById("menuButton");
+
+    function setSidebar(open) {
+        sidebar.classList.toggle("open", open);
+        overlay.classList.toggle("show", open);
+        menuButton.setAttribute("aria-expanded", String(open));
+    }
+
+    menuButton.addEventListener("click", function () {
+        setSidebar(!sidebar.classList.contains("open"));
+    });
+
+    overlay.addEventListener("click", function () {
+        setSidebar(false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") setSidebar(false);
+    });
+
+    window.addEventListener("resize", function () {
+        if (window.innerWidth > 850) setSidebar(false);
+    });
+
+    /* SEARCH AND FILTER */
+
+    const search = document.getElementById("orderSearch");
+    const statusFilter = document.getElementById("statusFilter");
+    const sortFilter = document.getElementById("sortFilter");
+    const orderList = document.getElementById("orderList");
+    const visibleCount = document.getElementById("visibleCount");
+    const noResults = document.getElementById("noResults");
+
+    function filterOrders() {
+
+        const term = search.value.trim().toLowerCase();
+        const status = statusFilter.value.toLowerCase();
+
+        const cards = Array.from(
+            orderList.querySelectorAll(".order-card")
+        );
+
+        cards.forEach(function (card) {
+
+            const orderId = (card.dataset.orderId || "").toLowerCase();
+            const orderStatus = (card.dataset.status || "").toLowerCase();
+
+            const matchesSearch = orderId.includes(term);
+            const matchesStatus = status === "" || orderStatus === status;
+
+            card.hidden = !(matchesSearch && matchesStatus);
+        });
+
+        const visibleCards = cards.filter(card => !card.hidden);
+
+        visibleCards.sort(function (a, b) {
+
+            const amountA = Number(a.dataset.amount) || 0;
+            const amountB = Number(b.dataset.amount) || 0;
+
+            const dateA = Date.parse(a.dataset.date) || 0;
+            const dateB = Date.parse(b.dataset.date) || 0;
+
+            switch (sortFilter.value) {
+                case "oldest":
+                    return dateA - dateB;
+                case "low":
+                    return amountA - amountB;
+                case "high":
+                    return amountB - amountA;
+                default:
+                    return dateB - dateA;
+            }
+        });
+
+        visibleCards.forEach(card => orderList.appendChild(card));
+
+        visibleCount.textContent = visibleCards.length;
+        noResults.classList.toggle("show", visibleCards.length === 0);
+    }
+
+    search.addEventListener("input", filterOrders);
+    statusFilter.addEventListener("change", filterOrders);
+    sortFilter.addEventListener("change", filterOrders);
+
+})();
+</script>
+
+</body>
+</html>

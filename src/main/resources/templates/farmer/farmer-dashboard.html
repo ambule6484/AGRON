@@ -1,0 +1,2128 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#267a45">
+
+    <title>Farmer Dashboard | AGRON</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --green: #287b45;
+            --green-dark: #185b32;
+            --green-light: #eaf5ec;
+            --green-soft: #f3faf3;
+            --background: #f6f8f3;
+            --white: #ffffff;
+            --text: #26352a;
+            --muted: #77847a;
+            --border: #e8eee6;
+            --orange: #e99a38;
+            --blue: #4288c7;
+            --red: #d65a4d;
+            --sidebar-width: 250px;
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        button, select {
+            font-family: inherit;
+        }
+
+        button, a, select {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            padding: 23px 17px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform .3s ease;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 5px 10px 25px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 14px;
+            background: var(--green-light);
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+        }
+
+        .logo h2 {
+            color: var(--green-dark);
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .logo small {
+            display: block;
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: .7px;
+        }
+
+        .sidebar-label {
+            color: #9aa59b;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin: 17px 0 10px;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 13px;
+            color: #68766b;
+            text-decoration: none;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--green-light);
+            color: var(--green);
+        }
+
+        .nav-icon {
+            width: 23px;
+            text-align: center;
+            font-size: 19px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .profile-card {
+            background: var(--green-soft);
+            padding: 12px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 13px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #dceedd;
+            color: var(--green-dark);
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .profile-info {
+            min-width: 0;
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-info span {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #f0dddd;
+            background: #fff7f6;
+            color: #bd4b43;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        .logout-btn:hover {
+            background: #ffeded;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 25px 32px;
+            min-height: 100vh;
+            max-width: 1700px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 23px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-btn {
+            display: none;
+            border: 1px solid var(--border);
+            background: white;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 7px 11px;
+            border-radius: 9px;
+        }
+
+        .page-heading h1 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -.7px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .language-select {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .date-box {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 9px 13px;
+            border-radius: 10px;
+            font-size: 11px;
+            color: #68756c;
+            line-height: 1.6;
+        }
+
+        .date-box strong {
+            display: block;
+            color: var(--text);
+            font-size: 12px;
+        }
+
+        .top-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--green-light);
+            color: var(--green);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        /* WELCOME */
+
+        .welcome-banner {
+            background: linear-gradient(115deg, #185b32, #348c4f);
+            border-radius: 19px;
+            padding: 28px 30px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 23px;
+        }
+
+        .welcome-banner::after {
+            content: "🌾";
+            position: absolute;
+            right: 11%;
+            top: -30px;
+            font-size: 150px;
+            opacity: .13;
+            transform: rotate(-15deg);
+        }
+
+        .welcome-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-text .eyebrow {
+            font-size: 10px;
+            color: #c7e8ce;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .welcome-text h2 {
+            font-size: 25px;
+            margin: 9px 0;
+            font-weight: 800;
+        }
+
+        .welcome-text p {
+            color: #e0f0e3;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .banner-tag {
+            position: relative;
+            z-index: 1;
+            background: rgba(255,255,255,.15);
+            border: 1px solid rgba(255,255,255,.25);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* DEMO NOTICE */
+
+        .demo-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: #fff8e9;
+            border: 1px solid #f4e3bd;
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 23px;
+            color: #85652d;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .demo-notice strong {
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* SECTION */
+
+        .section {
+            margin-bottom: 25px;
+            scroll-margin-top: 20px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .section-heading h3 {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .section-link {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        /* FARM SUMMARY */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 17px;
+            border-radius: 15px;
+            transition: .2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(31,74,42,.06);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 13px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+        }
+
+        .icon-green { background: #e9f6eb; }
+        .icon-blue { background: #edf4ff; }
+        .icon-orange { background: #fff4e9; }
+        .icon-purple { background: #f3efff; }
+
+        .demo-label {
+            font-size: 9px;
+            font-weight: 700;
+            color: #a17a35;
+            background: #fff6e5;
+            border-radius: 20px;
+            padding: 4px 7px;
+        }
+
+        .stat-number {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -.7px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .stat-note {
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        /* QUICK SERVICES */
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 13px;
+        }
+
+        .service-card {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            text-decoration: none;
+            color: var(--text);
+            transition: .2s;
+            min-width: 0;
+        }
+
+        .service-card:hover {
+            border-color: #a9d2b2;
+            background: #fbfefb;
+            transform: translateY(-2px);
+        }
+
+        .service-icon {
+            width: 47px;
+            height: 47px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .service-card strong {
+            display: block;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .service-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.5;
+            margin-top: 3px;
+        }
+
+        /* PANELS */
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            gap: 17px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .panel-heading h3 {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .panel-heading span {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        /* WEATHER */
+
+        .weather-card {
+            background: linear-gradient(120deg, #edf7ed, #f4f9ff);
+            border-radius: 13px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .weather-main {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .weather-icon {
+            font-size: 45px;
+        }
+
+        .weather-info h2 {
+            font-size: 30px;
+            color: var(--green-dark);
+        }
+
+        .weather-info p {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .weather-details {
+            text-align: right;
+        }
+
+        .weather-details strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .weather-details span {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .weather-note {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        /* SOIL */
+
+        .soil-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .soil-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .soil-name {
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .soil-value {
+            font-size: 11px;
+            color: var(--green);
+            font-weight: 800;
+        }
+
+        .soil-progress {
+            height: 7px;
+            background: #edf1eb;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 7px;
+        }
+
+        .soil-progress div {
+            height: 100%;
+            background: #5ca96c;
+            border-radius: 20px;
+        }
+
+        .soil-item-content {
+            flex: 1;
+        }
+
+        /* CROP TABLE */
+
+        .crop-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .crop-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #f0f3ef;
+        }
+
+        .crop-item:last-child {
+            border-bottom: none;
+        }
+
+        .crop-icon {
+            width: 41px;
+            height: 41px;
+            background: var(--green-light);
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .crop-info {
+            flex: 1;
+        }
+
+        .crop-info strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .crop-info span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .crop-status {
+            color: var(--green);
+            background: var(--green-light);
+            border-radius: 20px;
+            padding: 5px 8px;
+            font-size: 9px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* MARKET */
+
+        .market-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .market-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 0;
+            border-bottom: 1px solid #f0f3ef;
+        }
+
+        .market-item:last-child {
+            border-bottom: none;
+        }
+
+        .market-item strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .market-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .market-price {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        /* ACTIVITIES */
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #f0f3ef;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--green-light);
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .activity-details {
+            flex: 1;
+        }
+
+        .activity-details strong {
+            display: block;
+            font-size: 11px;
+        }
+
+        .activity-details span {
+            display: block;
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .activity-time {
+            font-size: 9px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        /* SCHEMES */
+
+        .scheme-card {
+            background: #fff9ed;
+            border: 1px solid #f3e5c9;
+            border-radius: 13px;
+            padding: 16px;
+        }
+
+        .scheme-card strong {
+            display: block;
+            font-size: 12px;
+            color: #73572b;
+        }
+
+        .scheme-card p {
+            color: #8b754e;
+            font-size: 10px;
+            line-height: 1.6;
+            margin: 7px 0 12px;
+        }
+
+        .scheme-link {
+            display: inline-block;
+            text-decoration: none;
+            background: #f3e4c5;
+            color: #705321;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            padding: 23px 0 10px;
+            color: #9aa49c;
+            font-size: 10px;
+        }
+
+        /* MOBILE SIDEBAR */
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.35);
+            z-index: 90;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1150px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .services-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .main-content {
+                padding: 14px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .page-heading h1 {
+                font-size: 18px;
+            }
+
+            .page-heading p {
+                font-size: 10px;
+            }
+
+            .topbar-right {
+                gap: 6px;
+            }
+
+            .date-box {
+                display: none;
+            }
+
+            .language-select {
+                padding: 9px 7px;
+                font-size: 10px;
+                max-width: 105px;
+            }
+
+            .top-avatar {
+                width: 35px;
+                height: 35px;
+            }
+
+            .welcome-banner {
+                padding: 22px 18px;
+            }
+
+            .welcome-text h2 {
+                font-size: 20px;
+            }
+
+            .welcome-text p {
+                font-size: 10px;
+            }
+
+            .banner-tag {
+                display: none;
+            }
+
+            .stats-grid {
+                gap: 9px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+
+            .stat-number {
+                font-size: 21px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 9px;
+            }
+
+            .service-card {
+                padding: 12px 9px;
+                gap: 8px;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .service-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 20px;
+            }
+
+            .service-card strong {
+                font-size: 11px;
+            }
+
+            .service-card span {
+                font-size: 9px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            .weather-card {
+                padding: 14px;
+            }
+
+            .weather-icon {
+                font-size: 35px;
+            }
+
+            .weather-info h2 {
+                font-size: 24px;
+            }
+
+            .weather-details strong {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- MOBILE SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">🌱</div>
+        <div>
+            <h2>AGRON</h2>
+            <small>SMART AGRICULTURE</small>
+        </div>
+    </div>
+
+    <div class="sidebar-label" data-i18n="mainMenu">MAIN MENU</div>
+
+    <nav class="nav-menu">
+
+        <a href="#dashboard" class="nav-link active">
+            <span class="nav-icon">🏠</span>
+            <span data-i18n="dashboard">Dashboard</span>
+        </a>
+
+        <a href="#farm" class="nav-link">
+            <span class="nav-icon">🚜</span>
+            <span data-i18n="myFarm">My Farm</span>
+        </a>
+
+        <a href="#crops" class="nav-link">
+            <span class="nav-icon">🌾</span>
+            <span data-i18n="myCrops">My Crops</span>
+        </a>
+
+        <a href="#disease" class="nav-link">
+            <span class="nav-icon">🔬</span>
+            <span data-i18n="diseaseDetection">Crop Disease Detection</span>
+        </a>
+
+        <a href="#soil" class="nav-link">
+            <span class="nav-icon">🌱</span>
+            <span data-i18n="soilHealth">Soil Health</span>
+        </a>
+
+        <a href="#weather" class="nav-link">
+            <span class="nav-icon">🌤️</span>
+            <span data-i18n="weather">Weather</span>
+        </a>
+
+        <a href="#market" class="nav-link">
+            <span class="nav-icon">📈</span>
+            <span data-i18n="mandiPrices">Mandi Prices</span>
+        </a>
+
+        <a href="#schemes" class="nav-link">
+            <span class="nav-icon">🏛️</span>
+            <span data-i18n="schemes">Government Schemes</span>
+        </a>
+
+        <a href="#activities" class="nav-link">
+            <span class="nav-icon">📋</span>
+            <span data-i18n="activities">My Activities</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <div class="sidebar-label" data-i18n="myAccount">MY ACCOUNT</div>
+
+        <div class="profile-card">
+            <div class="avatar" id="sideAvatar">F</div>
+
+            <div class="profile-info">
+                <strong id="sideFarmerName"
+                        th:text="${farmerName != null ? farmerName : 'Farmer'}">
+                    Farmer
+                </strong>
+
+                <span data-i18n="farmerAccount">Farmer Account</span>
+            </div>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+
+            <input type="hidden"
+                   th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="logout-btn">
+                ↪ &nbsp;
+                <span data-i18n="logout">Logout</span>
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+<main class="main-content" id="dashboard">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+
+        <div class="topbar-left">
+
+            <button class="menu-btn"
+                    id="menuButton"
+                    aria-label="Open menu">
+                ☰
+            </button>
+
+            <div class="page-heading">
+                <h1 data-i18n="dashboardTitle">Farmer Dashboard</h1>
+                <p data-i18n="dashboardSubtitle">
+                    Your farm information, all in one place.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="topbar-right">
+
+            <!-- LANGUAGE SELECTOR -->
+            <select class="language-select"
+                    id="languageSelect"
+                    aria-label="Select language">
+
+                <option value="en">🇬🇧 English</option>
+                <option value="hi">🇮🇳 हिंदी</option>
+                <option value="mr">🇮🇳 मराठी</option>
+
+            </select>
+
+            <!-- LIVE DATE AND TIME -->
+            <div class="date-box">
+                <strong id="currentTime">--:--:--</strong>
+                <span id="currentDate">Loading date...</span>
+            </div>
+
+            <div class="top-avatar" id="topAvatar">F</div>
+
+        </div>
+
+    </header>
+
+
+    <!-- WELCOME BANNER -->
+    <section class="welcome-banner">
+
+        <div class="welcome-text">
+
+            <span class="eyebrow" data-i18n="farmerWorkspace">
+                YOUR FARMING SPACE
+            </span>
+
+            <h2>
+                <span data-i18n="welcome">Welcome back,</span>
+                <span id="welcomeFarmerName"
+                      th:text="${farmerName != null ? farmerName : 'Farmer'}">
+                    Farmer
+                </span>! 👋
+            </h2>
+
+            <p data-i18n="welcomeMessage">
+                Take care of your crops, check your farm and grow better every day.
+            </p>
+
+        </div>
+
+        <div class="banner-tag">
+            🌿 <span data-i18n="farmerWorkspaceTag">My Farm Space</span>
+        </div>
+
+    </section>
+
+
+    <!-- DEMO DATA NOTICE -->
+    <div class="demo-notice">
+        <span>ℹ️</span>
+        <div>
+            <strong data-i18n="demoTitle">Sample Dashboard Information</strong>
+            <span data-i18n="demoMessage">
+                The farming figures, weather, soil and market prices shown below are sample data for preview. Connect your actual farm records and data services to show live information.
+            </span>
+        </div>
+    </div>
+
+
+    <!-- FARM OVERVIEW -->
+    <section class="section" id="farm">
+
+        <div class="section-heading">
+            <div>
+                <h3 data-i18n="farmOverview">🌾 My Farm Overview</h3>
+                <p data-i18n="farmOverviewSub">A quick look at your farm</p>
+            </div>
+
+            <span class="demo-label" data-i18n="sampleData">SAMPLE DATA</span>
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-green">🌾</div>
+                </div>
+
+                <div class="stat-number">3.5 <small style="font-size:12px">Acres</small></div>
+                <div class="stat-label" data-i18n="landArea">Total Land Area</div>
+                <div class="stat-note" data-i18n="farmLand">Your farm land</div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-blue">🌱</div>
+                </div>
+
+                <div class="stat-number">3</div>
+                <div class="stat-label" data-i18n="activeCrops">Active Crops</div>
+                <div class="stat-note" data-i18n="growingCrops">Crops being grown</div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-orange">🚜</div>
+                </div>
+
+                <div class="stat-number">8</div>
+                <div class="stat-label" data-i18n="farmTasks">Farm Activities</div>
+                <div class="stat-note" data-i18n="tasksRecorded">Activities recorded</div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-purple">📍</div>
+                </div>
+
+                <div class="stat-number" style="font-size:17px">Sangola</div>
+                <div class="stat-label" data-i18n="farmLocation">Farm Location</div>
+                <div class="stat-note" data-i18n="locationExample">Example location</div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- EASY FARMING SERVICES -->
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <h3 data-i18n="farmServices">🧑‍🌾 Farming Services</h3>
+                <p data-i18n="farmServicesSub">Choose what you want to do</p>
+            </div>
+        </div>
+
+        <div class="services-grid">
+
+            <a href="#disease" class="service-card">
+                <div class="service-icon icon-green">🔬</div>
+                <div>
+                    <strong data-i18n="detectDisease">Check Crop Disease</strong>
+                    <span data-i18n="detectDiseaseSub">Upload a crop photo</span>
+                </div>
+            </a>
+
+            <a href="#soil" class="service-card">
+                <div class="service-icon icon-orange">🧪</div>
+                <div>
+                    <strong data-i18n="checkSoil">Check Soil Report</strong>
+                    <span data-i18n="checkSoilSub">See soil health details</span>
+                </div>
+            </a>
+
+            <a href="#weather" class="service-card">
+                <div class="service-icon icon-blue">🌦️</div>
+                <div>
+                    <strong data-i18n="checkWeather">Check Weather</strong>
+                    <span data-i18n="checkWeatherSub">See weather information</span>
+                </div>
+            </a>
+
+            <a href="#market" class="service-card">
+                <div class="service-icon icon-purple">💰</div>
+                <div>
+                    <strong data-i18n="checkMarket">Check Mandi Prices</strong>
+                    <span data-i18n="checkMarketSub">See crop market rates</span>
+                </div>
+            </a>
+
+            <a href="#schemes" class="service-card">
+                <div class="service-icon icon-green">🏛️</div>
+                <div>
+                    <strong data-i18n="governmentHelp">Government Help</strong>
+                    <span data-i18n="governmentHelpSub">Explore farmer schemes</span>
+                </div>
+            </a>
+
+            <a href="#activities" class="service-card">
+                <div class="service-icon icon-orange">📋</div>
+                <div>
+                    <strong data-i18n="viewActivities">My Farm Activities</strong>
+                    <span data-i18n="viewActivitiesSub">See your daily work</span>
+                </div>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- WEATHER AND SOIL -->
+    <section class="section content-grid">
+
+        <!-- WEATHER -->
+        <div class="panel" id="weather">
+
+            <div class="panel-heading">
+                <h3 data-i18n="weatherTitle">🌤️ Today's Weather</h3>
+                <span class="demo-label" data-i18n="sampleData">SAMPLE DATA</span>
+            </div>
+
+            <div class="weather-card">
+
+                <div class="weather-main">
+
+                    <div class="weather-icon">🌤️</div>
+
+                    <div class="weather-info">
+                        <h2>29°C</h2>
+                        <p data-i18n="partlyCloudy">Partly Cloudy</p>
+                    </div>
+
+                </div>
+
+                <div class="weather-details">
+
+                    <strong>65%</strong>
+                    <span data-i18n="humidity">Humidity</span>
+
+                    <br><br>
+
+                    <strong>12 km/h</strong>
+                    <span data-i18n="windSpeed">Wind Speed</span>
+
+                </div>
+
+            </div>
+
+            <p class="weather-note" data-i18n="weatherNote">
+                Sample weather for demonstration only. Live weather requires a connected weather service and farm location.
+            </p>
+
+        </div>
+
+
+        <!-- SOIL HEALTH -->
+        <div class="panel" id="soil">
+
+            <div class="panel-heading">
+                <h3 data-i18n="soilTitle">🧪 Soil Health</h3>
+                <span class="demo-label" data-i18n="sampleData">SAMPLE DATA</span>
+            </div>
+
+            <div class="soil-list">
+
+                <div class="soil-item">
+                    <div class="soil-item-content">
+                        <div style="display:flex;justify-content:space-between">
+                            <span class="soil-name">pH</span>
+                            <span class="soil-value">6.8</span>
+                        </div>
+                        <div class="soil-progress">
+                            <div style="width:68%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="soil-item">
+                    <div class="soil-item-content">
+                        <div style="display:flex;justify-content:space-between">
+                            <span class="soil-name">Nitrogen (N)</span>
+                            <span class="soil-value">240 kg/ha</span>
+                        </div>
+                        <div class="soil-progress">
+                            <div style="width:70%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="soil-item">
+                    <div class="soil-item-content">
+                        <div style="display:flex;justify-content:space-between">
+                            <span class="soil-name">Phosphorus (P)</span>
+                            <span class="soil-value">35 kg/ha</span>
+                        </div>
+                        <div class="soil-progress">
+                            <div style="width:55%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="soil-item">
+                    <div class="soil-item-content">
+                        <div style="display:flex;justify-content:space-between">
+                            <span class="soil-name">Potassium (K)</span>
+                            <span class="soil-value">280 kg/ha</span>
+                        </div>
+                        <div class="soil-progress">
+                            <div style="width:75%"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <p class="weather-note" data-i18n="soilNote">
+                These are example values, not actual soil test results.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- MY CROPS -->
+    <section class="section panel" id="crops">
+
+        <div class="panel-heading">
+            <div>
+                <h3 data-i18n="myCropsTitle">🌱 My Crops</h3>
+                <span data-i18n="myCropsSub">Crops on your farm</span>
+            </div>
+
+            <span class="demo-label" data-i18n="sampleData">SAMPLE DATA</span>
+        </div>
+
+        <div class="crop-list">
+
+            <div class="crop-item">
+                <div class="crop-icon">🌿</div>
+                <div class="crop-info">
+                    <strong data-i18n="cropSoybean">Soybean</strong>
+                    <span data-i18n="soybeanDetails">1.5 Acres • Growing well</span>
+                </div>
+                <span class="crop-status" data-i18n="growing">Growing</span>
+            </div>
+
+            <div class="crop-item">
+                <div class="crop-icon">🌾</div>
+                <div class="crop-info">
+                    <strong data-i18n="cropWheat">Wheat</strong>
+                    <span data-i18n="wheatDetails">1 Acre • Healthy crop</span>
+                </div>
+                <span class="crop-status" data-i18n="healthy">Healthy</span>
+            </div>
+
+            <div class="crop-item">
+                <div class="crop-icon">🌱</div>
+                <div class="crop-info">
+                    <strong data-i18n="cropSugarcane">Sugarcane</strong>
+                    <span data-i18n="sugarcaneDetails">1 Acre • Growing well</span>
+                </div>
+                <span class="crop-status" data-i18n="growing">Growing</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- DISEASE DETECTION -->
+    <section class="section panel" id="disease">
+
+        <div class="panel-heading">
+            <div>
+                <h3 data-i18n="diseaseTitle">🔬 Crop Disease Help</h3>
+                <span data-i18n="diseaseSub">Check your crop for possible diseases</span>
+            </div>
+        </div>
+
+        <div class="scheme-card" style="background:#f0f8f1;border-color:#dcebdd">
+            <strong style="color:#286c3d" data-i18n="diseaseHelpTitle">
+                Is your crop looking unhealthy?
+            </strong>
+
+            <p style="color:#607965" data-i18n="diseaseHelpText">
+                Take a clear photo of the affected leaf and use the crop disease detection service to get guidance.
+            </p>
+
+            <a href="#disease" class="scheme-link"
+               style="background:#dceedd;color:#286c3d"
+               data-i18n="uploadCropPhoto">
+                📷 Upload Crop Photo
+            </a>
+        </div>
+
+    </section>
+
+
+    <!-- MANDI PRICES -->
+    <section class="section panel" id="market">
+
+        <div class="panel-heading">
+            <div>
+                <h3 data-i18n="marketTitle">💰 Mandi Market Prices</h3>
+                <span data-i18n="marketSub">Example crop prices per quintal</span>
+            </div>
+
+            <span class="demo-label" data-i18n="sampleData">SAMPLE DATA</span>
+        </div>
+
+        <div class="market-list">
+
+            <div class="market-item">
+                <div>
+                    <strong data-i18n="cropSoybean">Soybean</strong>
+                    <span data-i18n="exampleMarket">Example market rate</span>
+                </div>
+                <div class="market-price">₹4,500 / Qtl</div>
+            </div>
+
+            <div class="market-item">
+                <div>
+                    <strong data-i18n="cropWheat">Wheat</strong>
+                    <span data-i18n="exampleMarket">Example market rate</span>
+                </div>
+                <div class="market-price">₹2,425 / Qtl</div>
+            </div>
+
+            <div class="market-item">
+                <div>
+                    <strong data-i18n="cropSugarcane">Sugarcane</strong>
+                    <span data-i18n="exampleMarket">Example market rate</span>
+                </div>
+                <div class="market-price">₹3,150 / Qtl</div>
+            </div>
+
+        </div>
+
+        <p class="weather-note" data-i18n="marketNote">
+            These are illustrative prices only. Actual mandi rates change by market and date.
+        </p>
+
+    </section>
+
+
+    <!-- GOVERNMENT SCHEMES -->
+    <section class="section panel" id="schemes">
+
+        <div class="panel-heading">
+            <div>
+                <h3 data-i18n="schemeTitle">🏛️ Government Schemes</h3>
+                <span data-i18n="schemeSub">Information about farmer support</span>
+            </div>
+        </div>
+
+        <div class="scheme-card">
+
+            <strong data-i18n="pmKisan">PM-KISAN</strong>
+
+            <p data-i18n="pmKisanText">
+                A Government of India income support scheme for eligible farmer families. Check the official website for eligibility and current details.
+            </p>
+
+            <a href="https://pmkisan.gov.in/"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="scheme-link"
+               data-i18n="visitOfficial">
+                Visit Official Website ↗
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- RECENT ACTIVITIES -->
+    <section class="section panel" id="activities">
+
+        <div class="panel-heading">
+            <div>
+                <h3 data-i18n="recentActivities">📋 Recent Farm Activities</h3>
+                <span data-i18n="recentActivitiesSub">Your recent farming work</span>
+            </div>
+
+            <span class="demo-label" data-i18n="sampleData">SAMPLE DATA</span>
+        </div>
+
+        <div class="activity-list">
+
+            <div class="activity-item">
+                <div class="activity-icon">💧</div>
+                <div class="activity-details">
+                    <strong data-i18n="activityWater">Watered the soybean field</strong>
+                    <span data-i18n="activityFarm">Farm activity</span>
+                </div>
+                <span class="activity-time" data-i18n="today">Today</span>
+            </div>
+
+            <div class="activity-item">
+                <div class="activity-icon">🌱</div>
+                <div class="activity-details">
+                    <strong data-i18n="activityInspection">Checked crop growth</strong>
+                    <span data-i18n="activityFarm">Farm activity</span>
+                </div>
+                <span class="activity-time" data-i18n="yesterday">Yesterday</span>
+            </div>
+
+            <div class="activity-item">
+                <div class="activity-icon">🧪</div>
+                <div class="activity-details">
+                    <strong data-i18n="activitySoil">Soil test report reviewed</strong>
+                    <span data-i18n="activityFarm">Farm activity</span>
+                </div>
+                <span class="activity-time" data-i18n="twoDays">2 days ago</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        © 2026 AGRON. <span data-i18n="footerText">Smart Agriculture. Smarter Decisions. Better Farming.</span>
+    </footer>
+
+</main>
+
+
+<script>
+
+    // ==========================================
+    // FARMER NAME
+    // ==========================================
+
+    const farmerNameElement = document.getElementById("welcomeFarmerName");
+    const sideFarmerNameElement = document.getElementById("sideFarmerName");
+
+    const farmerName = farmerNameElement.textContent.trim() || "Farmer";
+
+    function getInitial(name) {
+        return name.charAt(0).toUpperCase();
+    }
+
+    document.getElementById("topAvatar").textContent = getInitial(farmerName);
+    document.getElementById("sideAvatar").textContent = getInitial(farmerName);
+
+
+    // ==========================================
+    // LIVE DATE AND TIME
+    // ==========================================
+
+    function updateDateTime() {
+
+        const now = new Date();
+
+        document.getElementById("currentTime").textContent =
+            now.toLocaleTimeString("en-IN", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: true
+            });
+
+        document.getElementById("currentDate").textContent =
+            now.toLocaleDateString("en-IN", {
+                weekday: "short",
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+    }
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+
+    // ==========================================
+    // MULTI-LANGUAGE SUPPORT
+    // English / Hindi / Marathi
+    // ==========================================
+
+    const translations = {
+
+        en: {
+            mainMenu: "MAIN MENU",
+            dashboard: "Dashboard",
+            myFarm: "My Farm",
+            myCrops: "My Crops",
+            diseaseDetection: "Crop Disease Detection",
+            soilHealth: "Soil Health",
+            weather: "Weather",
+            mandiPrices: "Mandi Prices",
+            schemes: "Government Schemes",
+            activities: "My Activities",
+            myAccount: "MY ACCOUNT",
+            farmerAccount: "Farmer Account",
+            logout: "Logout",
+
+            dashboardTitle: "Farmer Dashboard",
+            dashboardSubtitle: "Your farm information, all in one place.",
+            farmerWorkspace: "YOUR FARMING SPACE",
+            welcome: "Welcome back,",
+            welcomeMessage: "Take care of your crops, check your farm and grow better every day.",
+            farmerWorkspaceTag: "My Farm Space",
+
+            demoTitle: "Sample Dashboard Information",
+            demoMessage: "The farming figures, weather, soil and market prices shown below are sample data for preview. Connect your actual farm records and data services to show live information.",
+            sampleData: "SAMPLE DATA",
+
+            farmOverview: "🌾 My Farm Overview",
+            farmOverviewSub: "A quick look at your farm",
+            landArea: "Total Land Area",
+            farmLand: "Your farm land",
+            activeCrops: "Active Crops",
+            growingCrops: "Crops being grown",
+            farmTasks: "Farm Activities",
+            tasksRecorded: "Activities recorded",
+            farmLocation: "Farm Location",
+            locationExample: "Example location",
+
+            farmServices: "🧑‍🌾 Farming Services",
+            farmServicesSub: "Choose what you want to do",
+            detectDisease: "Check Crop Disease",
+            detectDiseaseSub: "Upload a crop photo",
+            checkSoil: "Check Soil Report",
+            checkSoilSub: "See soil health details",
+            checkWeather: "Check Weather",
+            checkWeatherSub: "See weather information",
+            checkMarket: "Check Mandi Prices",
+            checkMarketSub: "See crop market rates",
+            governmentHelp: "Government Help",
+            governmentHelpSub: "Explore farmer schemes",
+            viewActivities: "My Farm Activities",
+            viewActivitiesSub: "See your daily work",
+
+            weatherTitle: "🌤️ Today's Weather",
+            partlyCloudy: "Partly Cloudy",
+            humidity: "Humidity",
+            windSpeed: "Wind Speed",
+            weatherNote: "Sample weather for demonstration only. Live weather requires a connected weather service and farm location.",
+
+            soilTitle: "🧪 Soil Health",
+            soilNote: "These are example values, not actual soil test results.",
+
+            myCropsTitle: "🌱 My Crops",
+            myCropsSub: "Crops on your farm",
+            cropSoybean: "Soybean",
+            cropWheat: "Wheat",
+            cropSugarcane: "Sugarcane",
+            soybeanDetails: "1.5 Acres • Growing well",
+            wheatDetails: "1 Acre • Healthy crop",
+            sugarcaneDetails: "1 Acre • Growing well",
+            growing: "Growing",
+            healthy: "Healthy",
+
+            diseaseTitle: "🔬 Crop Disease Help",
+            diseaseSub: "Check your crop for possible diseases",
+            diseaseHelpTitle: "Is your crop looking unhealthy?",
+            diseaseHelpText: "Take a clear photo of the affected leaf and use the crop disease detection service to get guidance.",
+            uploadCropPhoto: "📷 Upload Crop Photo",
+
+            marketTitle: "💰 Mandi Market Prices",
+            marketSub: "Example crop prices per quintal",
+            exampleMarket: "Example market rate",
+            marketNote: "These are illustrative prices only. Actual mandi rates change by market and date.",
+
+            schemeTitle: "🏛️ Government Schemes",
+            schemeSub: "Information about farmer support",
+            pmKisan: "PM-KISAN",
+            pmKisanText: "A Government of India income support scheme for eligible farmer families. Check the official website for eligibility and current details.",
+            visitOfficial: "Visit Official Website ↗",
+
+            recentActivities: "📋 Recent Farm Activities",
+            recentActivitiesSub: "Your recent farming work",
+            activityWater: "Watered the soybean field",
+            activityInspection: "Checked crop growth",
+            activitySoil: "Soil test report reviewed",
+            activityFarm: "Farm activity",
+            today: "Today",
+            yesterday: "Yesterday",
+            twoDays: "2 days ago",
+
+            footerText: "Smart Agriculture. Smarter Decisions. Better Farming."
+        },
+
+        hi: {
+            mainMenu: "मुख्य मेनू",
+            dashboard: "डैशबोर्ड",
+            myFarm: "मेरा खेत",
+            myCrops: "मेरी फसलें",
+            diseaseDetection: "फसल रोग पहचान",
+            soilHealth: "मिट्टी की सेहत",
+            weather: "मौसम",
+            mandiPrices: "मंडी भाव",
+            schemes: "सरकारी योजनाएं",
+            activities: "मेरी गतिविधियां",
+            myAccount: "मेरा खाता",
+            farmerAccount: "किसान खाता",
+            logout: "लॉग आउट",
+
+            dashboardTitle: "किसान डैशबोर्ड",
+            dashboardSubtitle: "आपके खेत की सारी जानकारी एक जगह।",
+            farmerWorkspace: "आपका खेती का स्थान",
+            welcome: "वापस स्वागत है,",
+            welcomeMessage: "अपनी फसलों का ध्यान रखें, खेत की जानकारी देखें और हर दिन बेहतर खेती करें।",
+            farmerWorkspaceTag: "मेरा खेत",
+
+            demoTitle: "डैशबोर्ड की नमूना जानकारी",
+            demoMessage: "नीचे दिखाई गई खेती, मौसम, मिट्टी और बाजार की जानकारी केवल नमूना है। वास्तविक जानकारी के लिए अपने खेत का डेटा और सेवाएं जोड़ें।",
+            sampleData: "नमूना डेटा",
+
+            farmOverview: "🌾 मेरे खेत की जानकारी",
+            farmOverviewSub: "आपके खेत की एक छोटी जानकारी",
+            landArea: "कुल जमीन",
+            farmLand: "आपकी खेती की जमीन",
+            activeCrops: "चल रही फसलें",
+            growingCrops: "उगाई जा रही फसलें",
+            farmTasks: "खेती के काम",
+            tasksRecorded: "दर्ज किए गए काम",
+            farmLocation: "खेत का स्थान",
+            locationExample: "उदाहरण स्थान",
+
+            farmServices: "🧑‍🌾 खेती की सेवाएं",
+            farmServicesSub: "आपको जो काम करना है उसे चुनें",
+            detectDisease: "फसल की बीमारी जांचें",
+            detectDiseaseSub: "फसल की फोटो अपलोड करें",
+            checkSoil: "मिट्टी की रिपोर्ट देखें",
+            checkSoilSub: "मिट्टी की जानकारी देखें",
+            checkWeather: "मौसम देखें",
+            checkWeatherSub: "मौसम की जानकारी पाएं",
+            checkMarket: "मंडी भाव देखें",
+            checkMarketSub: "फसलों के बाजार भाव देखें",
+            governmentHelp: "सरकारी सहायता",
+            governmentHelpSub: "किसान योजनाएं देखें",
+            viewActivities: "मेरे खेती के काम",
+            viewActivitiesSub: "अपने रोज के काम देखें",
+
+            weatherTitle: "🌤️ आज का मौसम",
+            partlyCloudy: "आंशिक बादल",
+            humidity: "नमी",
+            windSpeed: "हवा की गति",
+            weatherNote: "यह मौसम केवल नमूने के लिए है। असली मौसम देखने के लिए मौसम सेवा और खेत का स्थान जोड़ना होगा।",
+
+            soilTitle: "🧪 मिट्टी की सेहत",
+            soilNote: "ये केवल उदाहरण हैं, असली मिट्टी की जांच के परिणाम नहीं।",
+
+            myCropsTitle: "🌱 मेरी फसलें",
+            myCropsSub: "आपके खेत में उगाई जाने वाली फसलें",
+            cropSoybean: "सोयाबीन",
+            cropWheat: "गेहूं",
+            cropSugarcane: "गन्ना",
+            soybeanDetails: "1.5 एकड़ • अच्छी तरह बढ़ रही है",
+            wheatDetails: "1 एकड़ • स्वस्थ फसल",
+            sugarcaneDetails: "1 एकड़ • अच्छी तरह बढ़ रही है",
+            growing: "बढ़ रही है",
+            healthy: "स्वस्थ",
+
+            diseaseTitle: "🔬 फसल रोग सहायता",
+            diseaseSub: "फसल में बीमारी की जांच करें",
+            diseaseHelpTitle: "क्या आपकी फसल ठीक नहीं दिख रही है?",
+            diseaseHelpText: "प्रभावित पत्ते की साफ फोटो लें और फसल रोग पहचान सेवा से जानकारी प्राप्त करें।",
+            uploadCropPhoto: "📷 फसल की फोटो अपलोड करें",
+
+            marketTitle: "💰 मंडी के भाव",
+            marketSub: "प्रति क्विंटल फसल के उदाहरण भाव",
+            exampleMarket: "उदाहरण बाजार भाव",
+            marketNote: "ये केवल उदाहरण के भाव हैं। असली मंडी भाव बाजार और तारीख के अनुसार बदलते हैं।",
+
+            schemeTitle: "🏛️ सरकारी योजनाएं",
+            schemeSub: "किसानों के लिए सहायता की जानकारी",
+            pmKisan: "पीएम-किसान",
+            pmKisanText: "पात्र किसान परिवारों के लिए भारत सरकार की आय सहायता योजना। पात्रता और नई जानकारी के लिए आधिकारिक वेबसाइट देखें।",
+            visitOfficial: "आधिकारिक वेबसाइट देखें ↗",
+
+            recentActivities: "📋 खेती के हाल के काम",
+            recentActivitiesSub: "आपके हाल के खेती के काम",
+            activityWater: "सोयाबीन के खेत में पानी दिया",
+            activityInspection: "फसल की बढ़त देखी",
+            activitySoil: "मिट्टी की जांच रिपोर्ट देखी",
+            activityFarm: "खेती का काम",
+            today: "आज",
+            yesterday: "कल",
+            twoDays: "2 दिन पहले",
+
+            footerText: "स्मार्ट खेती। बेहतर निर्णय। बेहतर किसान।"
+        },
+
+        mr: {
+            mainMenu: "मुख्य मेनू",
+            dashboard: "डॅशबोर्ड",
+            myFarm: "माझे शेत",
+            myCrops: "माझी पिके",
+            diseaseDetection: "पीक रोग ओळख",
+            soilHealth: "मातीचे आरोग्य",
+            weather: "हवामान",
+            mandiPrices: "बाजारभाव",
+            schemes: "सरकारी योजना",
+            activities: "माझी कामे",
+            myAccount: "माझे खाते",
+            farmerAccount: "शेतकरी खाते",
+            logout: "बाहेर पडा",
+
+            dashboardTitle: "शेतकरी डॅशबोर्ड",
+            dashboardSubtitle: "तुमच्या शेतीची सर्व माहिती एकाच ठिकाणी.",
+            farmerWorkspace: "तुमची शेती",
+            welcome: "पुन्हा स्वागत आहे,",
+            welcomeMessage: "तुमच्या पिकांची काळजी घ्या, शेतीची माहिती पाहा आणि दररोज चांगली शेती करा.",
+            farmerWorkspaceTag: "माझी शेती",
+
+            demoTitle: "डॅशबोर्डवरील नमुना माहिती",
+            demoMessage: "खाली दाखवलेली शेती, हवामान, माती आणि बाजारभावाची माहिती नमुना आहे. खरी माहिती दाखवण्यासाठी तुमच्या शेताची माहिती आणि सेवा जोडा.",
+            sampleData: "नमुना माहिती",
+
+            farmOverview: "🌾 माझ्या शेतीचा आढावा",
+            farmOverviewSub: "तुमच्या शेतीची थोडक्यात माहिती",
+            landArea: "एकूण जमीन",
+            farmLand: "तुमची शेतीची जमीन",
+            activeCrops: "सध्या असलेली पिके",
+            growingCrops: "लागवड केलेली पिके",
+            farmTasks: "शेतीची कामे",
+            tasksRecorded: "नोंदवलेली कामे",
+            farmLocation: "शेताचे ठिकाण",
+            locationExample: "उदाहरण ठिकाण",
+
+            farmServices: "🧑‍🌾 शेतीसाठी सेवा",
+            farmServicesSub: "तुम्हाला हवे असलेले काम निवडा",
+            detectDisease: "पिकावरील रोग तपासा",
+            detectDiseaseSub: "पिकाचा फोटो अपलोड करा",
+            checkSoil: "मातीचा अहवाल पाहा",
+            checkSoilSub: "मातीची माहिती पाहा",
+            checkWeather: "हवामान पाहा",
+            checkWeatherSub: "हवामानाची माहिती मिळवा",
+            checkMarket: "बाजारभाव पाहा",
+            checkMarketSub: "पिकांचे बाजारभाव पाहा",
+            governmentHelp: "सरकारी मदत",
+            governmentHelpSub: "शेतकरी योजना पाहा",
+            viewActivities: "माझी शेतीची कामे",
+            viewActivitiesSub: "रोजची कामे पाहा",
+
+            weatherTitle: "🌤️ आजचे हवामान",
+            partlyCloudy: "अंशतः ढगाळ",
+            humidity: "आर्द्रता",
+            windSpeed: "वाऱ्याचा वेग",
+            weatherNote: "हे हवामान फक्त नमुन्यासाठी आहे. खरे हवामान पाहण्यासाठी हवामान सेवा आणि शेताचे ठिकाण जोडावे लागेल.",
+
+            soilTitle: "🧪 मातीचे आरोग्य",
+            soilNote: "ही फक्त उदाहरणे आहेत. माती परीक्षणाचा खरा अहवाल नाही.",
+
+            myCropsTitle: "🌱 माझी पिके",
+            myCropsSub: "तुमच्या शेतातील पिके",
+            cropSoybean: "सोयाबीन",
+            cropWheat: "गहू",
+            cropSugarcane: "ऊस",
+            soybeanDetails: "1.5 एकर • चांगली वाढ",
+            wheatDetails: "1 एकर • निरोगी पीक",
+            sugarcaneDetails: "1 एकर • चांगली वाढ",
+            growing: "वाढ होत आहे",
+            healthy: "निरोगी",
+
+            diseaseTitle: "🔬 पीक रोग मदत",
+            diseaseSub: "पिकांवरील संभाव्य रोग तपासा",
+            diseaseHelpTitle: "तुमचे पीक खराब दिसत आहे का?",
+            diseaseHelpText: "बाधित पानाचा स्वच्छ फोटो काढा आणि पीक रोग ओळख सेवेद्वारे मार्गदर्शन मिळवा.",
+            uploadCropPhoto: "📷 पिकाचा फोटो अपलोड करा",
+
+            marketTitle: "💰 बाजारातील पिकांचे भाव",
+            marketSub: "प्रति क्विंटल पिकांचे उदाहरण भाव",
+            exampleMarket: "उदाहरण बाजारभाव",
+            marketNote: "हे फक्त उदाहरणार्थ भाव आहेत. प्रत्यक्ष बाजारभाव बाजार आणि तारखेनुसार बदलतात.",
+
+            schemeTitle: "🏛️ सरकारी योजना",
+            schemeSub: "शेतकऱ्यांसाठी मदतीची माहिती",
+            pmKisan: "पीएम-किसान",
+            pmKisanText: "पात्र शेतकरी कुटुंबांसाठी भारत सरकारची आर्थिक सहाय्य योजना. पात्रता आणि नवीन माहितीसाठी अधिकृत वेबसाइट पाहा.",
+            visitOfficial: "अधिकृत वेबसाइट पाहा ↗",
+
+            recentActivities: "📋 शेतीतील अलीकडील कामे",
+            recentActivitiesSub: "तुमची अलीकडील शेतीची कामे",
+            activityWater: "सोयाबीनच्या शेताला पाणी दिले",
+            activityInspection: "पिकांची वाढ तपासली",
+            activitySoil: "माती परीक्षणाचा अहवाल पाहिला",
+            activityFarm: "शेतीचे काम",
+            today: "आज",
+            yesterday: "काल",
+            twoDays: "2 दिवसांपूर्वी",
+
+            footerText: "स्मार्ट शेती. योग्य निर्णय. चांगले शेती भविष्य."
+        }
+    };
+
+
+    // ==========================================
+    // CHANGE LANGUAGE
+    // ==========================================
+
+    const languageSelect = document.getElementById("languageSelect");
+
+    function changeLanguage(language) {
+
+        const selectedTranslations =
+            translations[language] || translations.en;
+
+        document.documentElement.lang = language;
+
+        document.querySelectorAll("[data-i18n]").forEach(element => {
+
+            const key = element.getAttribute("data-i18n");
+
+            if (selectedTranslations[key]) {
+                element.textContent = selectedTranslations[key];
+            }
+        });
+
+        // Save selected language in browser
+        try {
+            localStorage.setItem("agron-language", language);
+        } catch (error) {
+            // Continue even if browser storage is unavailable
+        }
+    }
+
+    languageSelect.addEventListener("change", function () {
+        changeLanguage(this.value);
+    });
+
+    // Restore previously selected language
+    let savedLanguage = "en";
+
+    try {
+        savedLanguage = localStorage.getItem("agron-language") || "en";
+    } catch (error) {
+        savedLanguage = "en";
+    }
+
+    if (!translations[savedLanguage]) {
+        savedLanguage = "en";
+    }
+
+    languageSelect.value = savedLanguage;
+    changeLanguage(savedLanguage);
+
+
+    // ==========================================
+    // MOBILE SIDEBAR
+    // ==========================================
+
+    const sidebar = document.getElementById("sidebar");
+    const menuButton = document.getElementById("menuButton");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    function openSidebar() {
+        sidebar.classList.add("open");
+        overlay.classList.add("show");
+    }
+
+    function closeSidebar() {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+    }
+
+    menuButton.addEventListener("click", openSidebar);
+    overlay.addEventListener("click", closeSidebar);
+
+
+    // ==========================================
+    // SIDEBAR NAVIGATION
+    // ==========================================
+
+    document.querySelectorAll(".nav-link").forEach(link => {
+
+        link.addEventListener("click", function () {
+
+            document.querySelectorAll(".nav-link").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            this.classList.add("active");
+            closeSidebar();
+        });
+    });
+
+</script>
+
+</body>
+</html>

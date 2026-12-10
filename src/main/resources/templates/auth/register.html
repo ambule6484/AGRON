@@ -1,0 +1,1051 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#267a45">
+
+    <title>Create Account | AGRON</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --green: #267a45;
+            --green-dark: #185b32;
+            --green-light: #eaf5ed;
+            --text: #202d23;
+            --muted: #778178;
+            --border: #e4eae4;
+            --white: #ffffff;
+            --danger: #c83f36;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f3f7f1;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 1120px;
+            min-height: 720px;
+            display: grid;
+            grid-template-columns: .9fr 1.1fr;
+            background: white;
+            border-radius: 23px;
+            overflow: hidden;
+            box-shadow: 0 20px 70px rgba(27,65,37,.10);
+        }
+
+        /* BRAND PANEL */
+
+        .brand-panel {
+            position: relative;
+            background:
+                linear-gradient(145deg,
+                rgba(12,52,27,.91),
+                rgba(27,100,51,.78)),
+                url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200')
+                center/cover;
+            color: white;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 13px;
+            background: rgba(255,255,255,.17);
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+        }
+
+        .brand-content {
+            max-width: 420px;
+        }
+
+        .brand-tag {
+            display: inline-block;
+            background: rgba(255,255,255,.14);
+            border: 1px solid rgba(255,255,255,.22);
+            border-radius: 30px;
+            padding: 8px 15px;
+            font-size: 11px;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .brand-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px,4vw,51px);
+            line-height: 1.15;
+            margin-bottom: 20px;
+        }
+
+        .brand-content h1 span {
+            color: #b7e6a9;
+        }
+
+        .brand-content p {
+            color: rgba(255,255,255,.82);
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .brand-features {
+            margin-top: 30px;
+            display: grid;
+            gap: 15px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: rgba(255,255,255,.92);
+        }
+
+        .feature-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: rgba(255,255,255,.14);
+            display: grid;
+            place-items: center;
+        }
+
+        .brand-footer {
+            font-size: 11px;
+            color: rgba(255,255,255,.65);
+            margin-top: 30px;
+        }
+
+        /* FORM PANEL */
+
+        .form-panel {
+            padding: 43px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .welcome {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 9px;
+        }
+
+        .form-heading {
+            margin-bottom: 23px;
+        }
+
+        .form-heading h2 {
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .form-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* ALERTS */
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 17px;
+        }
+
+        .alert-error {
+            background: #fff0ef;
+            color: #b83227;
+            border: 1px solid #ffd5d1;
+        }
+
+        .alert-success {
+            background: #eaf7ed;
+            color: #216b39;
+            border: 1px solid #cce8d2;
+        }
+
+        /* FORM */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            min-width: 0;
+        }
+
+        .form-group.full {
+            grid-column: 1/-1;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input,
+        .input-wrapper select {
+            width: 100%;
+            height: 46px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+            padding: 0 13px;
+            font-size: 12px;
+            font-family: inherit;
+            color: var(--text);
+            background: #fcfdfb;
+            transition: .2s;
+        }
+
+        .input-wrapper select {
+            cursor: pointer;
+        }
+
+        .input-wrapper input:focus,
+        .input-wrapper select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 4px rgba(38,122,69,.08);
+            background: white;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #a4ada5;
+        }
+
+        .password-input {
+            padding-right: 62px !important;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .field-help {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        /* ROLE DESCRIPTION */
+
+        .role-description {
+            display: none;
+            margin-top: 8px;
+            padding: 10px 12px;
+            background: var(--green-light);
+            border-radius: 8px;
+            color: var(--green-dark);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* PASSWORD STRENGTH */
+
+        .password-strength {
+            margin-top: 8px;
+        }
+
+        .strength-bars {
+            display: flex;
+            gap: 5px;
+        }
+
+        .strength-bars span {
+            height: 4px;
+            flex: 1;
+            border-radius: 5px;
+            background: #e6eae6;
+            transition: .2s;
+        }
+
+        .strength-text {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        .match-text {
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        /* TERMS */
+
+        .terms {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin-top: 19px;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        .terms input {
+            margin-top: 3px;
+            accent-color: var(--green);
+            flex-shrink: 0;
+        }
+
+        .terms a {
+            color: var(--green);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        /* BUTTON */
+
+        .register-btn {
+            width: 100%;
+            height: 49px;
+            margin-top: 19px;
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .register-btn:hover {
+            background: var(--green-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(38,122,69,.2);
+        }
+
+        .register-btn:disabled {
+            opacity: .7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-text {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .login-text a {
+            color: var(--green);
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .login-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width:850px) {
+            body {
+                padding: 20px;
+            }
+
+            .register-container {
+                max-width: 620px;
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel {
+                min-height: 260px;
+                padding: 32px;
+            }
+
+            .brand-content {
+                margin-top: 35px;
+            }
+
+            .brand-content h1 {
+                font-size: 35px;
+            }
+
+            .brand-features {
+                display: none;
+            }
+
+            .form-panel {
+                padding: 40px;
+            }
+        }
+
+        @media(max-width:480px) {
+            body {
+                padding: 10px;
+            }
+
+            .register-container {
+                border-radius: 15px;
+            }
+
+            .brand-panel {
+                min-height: 225px;
+                padding: 23px;
+            }
+
+            .brand-content {
+                margin-top: 25px;
+            }
+
+            .brand-content h1 {
+                font-size: 29px;
+            }
+
+            .brand-content p {
+                font-size: 12px;
+            }
+
+            .form-panel {
+                padding: 30px 22px;
+            }
+
+            .form-heading h2 {
+                font-size: 25px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-container">
+
+    <!-- BRAND PANEL -->
+
+    <section class="brand-panel">
+
+        <div class="brand-logo">
+            <div class="logo-icon">🌱</div>
+            <span>AGRON</span>
+        </div>
+
+        <div class="brand-content">
+
+            <span class="brand-tag">Smart Agriculture Platform</span>
+
+            <h1>
+                Be Part of a
+                <span>Greener Tomorrow.</span>
+            </h1>
+
+            <p>
+                Join AGRON and connect with farmers, agriculture
+                experts, sellers and buyers through one smart
+                agriculture platform.
+            </p>
+
+            <div class="brand-features">
+
+                <div class="feature">
+                    <div class="feature-icon">✓</div>
+                    <span>Smart agriculture services</span>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">✓</div>
+                    <span>Personalized role-based dashboard</span>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">✓</div>
+                    <span>Connect with the agriculture community</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="brand-footer">
+            © 2026 AGRON. All rights reserved.
+        </div>
+
+    </section>
+
+
+    <!-- REGISTRATION PANEL -->
+
+    <section class="form-panel">
+
+        <div class="form-heading">
+
+            <div class="welcome">Join AGRON Today</div>
+
+            <h2>Create Your Account</h2>
+
+            <p>
+                Enter your details and select the role that
+                best describes how you will use AGRON.
+            </p>
+
+        </div>
+
+
+        <!-- ERROR MESSAGE -->
+
+        <div th:if="${error}"
+             class="alert alert-error"
+             role="alert"
+             th:text="${error}">
+        </div>
+
+
+        <!-- SUCCESS MESSAGE -->
+
+        <div th:if="${success}"
+             class="alert alert-success"
+             role="status"
+             th:text="${success}">
+        </div>
+
+
+        <!-- REGISTRATION FORM -->
+
+        <form th:action="@{/register}"
+              th:object="${user}"
+              method="post"
+              id="registerForm">
+
+            <!-- CSRF PROTECTION -->
+
+            <input type="hidden"
+                   th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+
+            <div class="form-grid">
+
+                <!-- FULL NAME -->
+
+                <div class="form-group full">
+
+                    <label for="fullName">Full Name *</label>
+
+                    <div class="input-wrapper">
+
+                        <input type="text"
+                               id="fullName"
+                               th:field="*{fullName}"
+                               placeholder="Enter your full name"
+                               autocomplete="name"
+                               maxlength="100"
+                               required>
+
+                    </div>
+
+                </div>
+
+
+                <!-- EMAIL -->
+
+                <div class="form-group">
+
+                    <label for="email">Email Address *</label>
+
+                    <div class="input-wrapper">
+
+                        <input type="email"
+                               id="email"
+                               th:field="*{email}"
+                               placeholder="example@email.com"
+                               autocomplete="email"
+                               maxlength="150"
+                               required>
+
+                    </div>
+
+                </div>
+
+
+                <!-- MOBILE -->
+
+                <div class="form-group">
+
+                    <label for="mobileNumber">Mobile Number</label>
+
+                    <div class="input-wrapper">
+
+                        <input type="tel"
+                               id="mobileNumber"
+                               th:field="*{mobileNumber}"
+                               placeholder="10-digit mobile number"
+                               autocomplete="tel"
+                               inputmode="numeric"
+                               pattern="[0-9]{10}"
+                               maxlength="10">
+
+                    </div>
+
+                    <div class="field-help">
+                        Optional. Enter a 10-digit number.
+                    </div>
+
+                </div>
+
+
+                <!-- ROLE SELECTION -->
+
+                <div class="form-group full">
+
+                    <label for="role">Select Your AGRON Role *</label>
+
+                    <div class="input-wrapper">
+
+                        <select id="role"
+                                th:field="*{role}"
+                                required>
+
+                            <option value="">
+                                Select your account type
+                            </option>
+
+                            <option value="FARMER">
+                                🌾 Farmer
+                            </option>
+
+                            <option value="AGRICULTURE_EXPERT">
+                                👨‍🌾 Agriculture Expert
+                            </option>
+
+                            <option value="SELLER">
+                                🏪 Seller / Vendor
+                            </option>
+
+                            <option value="BUYER">
+                                🛒 Buyer
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="role-description"
+                         id="roleDescription"
+                         aria-live="polite">
+                    </div>
+
+                    <div class="field-help">
+                        Admin accounts are created securely by the platform administrator.
+                    </div>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+
+                <div class="form-group">
+
+                    <label for="password">Password *</label>
+
+                    <div class="input-wrapper">
+
+                        <input type="password"
+                               id="password"
+                               th:field="*{password}"
+                               class="password-input"
+                               placeholder="Minimum 8 characters"
+                               autocomplete="new-password"
+                               minlength="8"
+                               required>
+
+                        <button type="button"
+                                class="toggle-password"
+                                data-target="password">
+                            Show
+                        </button>
+
+                    </div>
+
+                    <div class="password-strength">
+
+                        <div class="strength-bars">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+
+                        <div class="strength-text"
+                             id="strengthText">
+                            Enter a password
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CONFIRM PASSWORD -->
+
+                <div class="form-group">
+
+                    <label for="confirmPassword">
+                        Confirm Password *
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <input type="password"
+                               id="confirmPassword"
+                               name="confirmPassword"
+                               class="password-input"
+                               placeholder="Re-enter password"
+                               autocomplete="new-password"
+                               required>
+
+                        <button type="button"
+                                class="toggle-password"
+                                data-target="confirmPassword">
+                            Show
+                        </button>
+
+                    </div>
+
+                    <div class="match-text"
+                         id="matchText"></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- TERMS -->
+
+            <label class="terms">
+
+                <input type="checkbox"
+                       id="terms"
+                       required>
+
+                <span>
+                    I agree to the
+                    <a href="#"
+                       onclick="return false;">
+                        Terms and Conditions
+                    </a>
+                    and understand AGRON's account policies.
+                </span>
+
+            </label>
+
+
+            <!-- SUBMIT -->
+
+            <button type="submit"
+                    class="register-btn"
+                    id="registerButton">
+
+                Create Account →
+            </button>
+
+        </form>
+
+
+        <!-- LOGIN LINK -->
+
+        <div class="login-text">
+
+            Already have an account?
+
+            <a th:href="@{/login}">
+                Sign In
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+
+    // ROLE DESCRIPTIONS
+
+    const roleSelect = document.getElementById("role");
+    const roleDescription = document.getElementById("roleDescription");
+
+    const roleDescriptions = {
+        FARMER: "Access crop disease detection, soil health reports, weather alerts, mandi prices, marketplace and government schemes.",
+
+        AGRICULTURE_EXPERT: "Provide farming guidance, review crop problems and help farmers understand soil and crop reports.",
+
+        SELLER: "List seeds, fertilizers, pesticides, farming equipment and other agricultural products in the AGRON marketplace.",
+
+        BUYER: "Explore agricultural products, compare available listings and purchase products through the AGRON marketplace."
+    };
+
+    function updateRoleDescription() {
+
+        const selectedRole = roleSelect.value;
+
+        if (roleDescriptions[selectedRole]) {
+            roleDescription.textContent = roleDescriptions[selectedRole];
+            roleDescription.style.display = "block";
+        } else {
+            roleDescription.textContent = "";
+            roleDescription.style.display = "none";
+        }
+    }
+
+    roleSelect.addEventListener("change", updateRoleDescription);
+
+    updateRoleDescription();
+
+
+    // SHOW / HIDE PASSWORD
+
+    document.querySelectorAll(".toggle-password")
+        .forEach(button => {
+
+            button.addEventListener("click", function () {
+
+                const target = document.getElementById(
+                    this.dataset.target
+                );
+
+                const isPassword = target.type === "password";
+
+                target.type = isPassword ? "text" : "password";
+
+                this.textContent = isPassword ? "Hide" : "Show";
+
+            });
+
+        });
+
+
+    // PASSWORD STRENGTH
+
+    const password = document.getElementById("password");
+
+    const strengthText = document.getElementById("strengthText");
+
+    const strengthBars = document.querySelectorAll(
+        ".strength-bars span"
+    );
+
+    password.addEventListener("input", function () {
+
+        const value = password.value;
+
+        let strength = 0;
+
+        if (value.length >= 8) strength++;
+
+        if (/[A-Z]/.test(value)) strength++;
+
+        if (/[0-9]/.test(value)) strength++;
+
+        if (/[^A-Za-z0-9]/.test(value)) strength++;
+
+        const colors = [
+            "#e05252",
+            "#e5a23d",
+            "#8ab84c",
+            "#267a45"
+        ];
+
+        strengthBars.forEach((bar, index) => {
+
+            bar.style.background =
+                index < strength
+                    ? colors[strength - 1]
+                    : "#e6eae6";
+
+        });
+
+        const labels = [
+            "Enter a password",
+            "Weak password",
+            "Fair password",
+            "Good password",
+            "Strong password"
+        ];
+
+        strengthText.textContent = labels[strength];
+
+        checkPasswordMatch();
+
+    });
+
+
+    // PASSWORD MATCH
+
+    const confirmPassword =
+        document.getElementById("confirmPassword");
+
+    const matchText = document.getElementById("matchText");
+
+    function checkPasswordMatch() {
+
+        if (!confirmPassword.value) {
+
+            confirmPassword.setCustomValidity("");
+
+            matchText.textContent = "";
+
+            return true;
+        }
+
+        if (password.value !== confirmPassword.value) {
+
+            confirmPassword.setCustomValidity(
+                "Passwords do not match."
+            );
+
+            matchText.textContent = "Passwords do not match.";
+
+            matchText.style.color = "#c83f36";
+
+            return false;
+
+        }
+
+        confirmPassword.setCustomValidity("");
+
+        matchText.textContent = "Passwords match.";
+
+        matchText.style.color = "#267a45";
+
+        return true;
+
+    }
+
+    password.addEventListener("input", checkPasswordMatch);
+
+    confirmPassword.addEventListener(
+        "input",
+        checkPasswordMatch
+    );
+
+
+    // MOBILE NUMBER VALIDATION
+
+    const mobileInput = document.getElementById("mobileNumber");
+
+    mobileInput.addEventListener("input", function () {
+
+        this.value = this.value
+            .replace(/\D/g, "")
+            .slice(0, 10);
+
+    });
+
+
+    // FORM SUBMISSION
+
+    const registerForm =
+        document.getElementById("registerForm");
+
+    const registerButton =
+        document.getElementById("registerButton");
+
+    registerForm.addEventListener("submit", function (event) {
+
+        if (!checkPasswordMatch()) {
+
+            event.preventDefault();
+
+            confirmPassword.reportValidity();
+
+            return;
+        }
+
+        if (!registerForm.checkValidity()) {
+
+            event.preventDefault();
+
+            registerForm.reportValidity();
+
+            return;
+        }
+
+        registerButton.textContent = "Creating Account...";
+
+        registerButton.disabled = true;
+
+    });
+
+</script>
+
+</body>
+</html>

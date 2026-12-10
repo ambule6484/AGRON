@@ -1,0 +1,1224 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON | Expert Activity History</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root {
+            --green: #16834a;
+            --green-dark: #11663a;
+            --green-light: #eaf7ef;
+            --bg: #f5f8f5;
+            --white: #fff;
+            --text: #1e3025;
+            --muted: #829087;
+            --border: #e7eee8;
+            --orange: #df9638;
+            --blue: #4b87d0;
+            --red: #d85b55;
+            --purple: #8866c9;
+            --shadow: 0 8px 28px rgba(31, 75, 45, .06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #fff;
+            border-right: 1px solid var(--border);
+            padding: 25px 17px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 5px 10px 30px;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--green-dark);
+        }
+
+        .expert-label {
+            margin: 0 10px 22px;
+            padding: 11px 12px;
+            background: var(--green-light);
+            border-radius: 10px;
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .nav-title {
+            color: #a1ada4;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin: 12px 0 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 13px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #66756b;
+            transition: .2s;
+        }
+
+        .nav-links a i {
+            width: 18px;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: var(--green-light);
+            color: var(--green-dark);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .sidebar-bottom a {
+            color: #69776d;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* MAIN LAYOUT */
+
+        .main {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 0 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            display: none;
+            border: none;
+            background: transparent;
+            font-size: 19px;
+            color: var(--text);
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .breadcrumb strong {
+            color: var(--green-dark);
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 19px;
+        }
+
+        .notification {
+            width: 37px;
+            height: 37px;
+            background: #f4f7f4;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #64756a;
+            position: relative;
+        }
+
+        .notification::after {
+            content: "";
+            width: 7px;
+            height: 7px;
+            background: #ef6666;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 6px;
+            right: 6px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--green-light);
+            display: grid;
+            place-items: center;
+            color: var(--green-dark);
+            font-weight: 800;
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .profile-info span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        /* CONTENT */
+
+        .content {
+            padding: 32px 35px 45px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -.6px;
+        }
+
+        .page-heading p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 7px;
+        }
+
+        .export-btn {
+            background: var(--green);
+            color: #fff;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .export-btn:hover {
+            background: var(--green-dark);
+        }
+
+        /* SUMMARY CARDS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 19px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+        }
+
+        .stat-icon.green { background: #e9f7ed; color: #21834c; }
+        .stat-icon.blue { background: #edf4ff; color: #4b87d0; }
+        .stat-icon.orange { background: #fff4e6; color: #df9231; }
+        .stat-icon.purple { background: #f2edff; color: #8866c9; }
+
+        .stat-number {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            margin-top: 15px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* FILTER SECTION */
+
+        .filter-panel {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 17px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9aa69d;
+            font-size: 13px;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 41px;
+            padding: 0 13px 0 38px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            font-size: 12px;
+        }
+
+        .filter-panel select {
+            height: 41px;
+            padding: 0 32px 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: #58685e;
+            outline: none;
+            font-size: 12px;
+            min-width: 145px;
+        }
+
+        .search-box input:focus,
+        .filter-panel select:focus {
+            border-color: var(--green);
+        }
+
+        .reset-btn {
+            height: 41px;
+            padding: 0 13px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: #64756a;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .reset-btn:hover {
+            color: var(--green);
+            border-color: var(--green);
+        }
+
+        /* HISTORY PANEL */
+
+        .history-panel {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 20px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .panel-header span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .history-list {
+            padding: 7px 25px 15px;
+        }
+
+        .history-item {
+            display: grid;
+            grid-template-columns: 43px 1fr auto;
+            gap: 15px;
+            padding: 21px 0;
+            border-bottom: 1px solid #edf1ed;
+            align-items: start;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 41px;
+            height: 41px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 15px;
+        }
+
+        .activity-icon.disease {
+            background: #fff0ed;
+            color: #d85b55;
+        }
+
+        .activity-icon.crop {
+            background: #e9f7ed;
+            color: #21834c;
+        }
+
+        .activity-icon.soil {
+            background: #edf4ff;
+            color: #4b87d0;
+        }
+
+        .activity-icon.query {
+            background: #fff4e6;
+            color: #df9231;
+        }
+
+        .activity-icon.profile-icon {
+            background: #f2edff;
+            color: #8866c9;
+        }
+
+        .activity-content h3 {
+            font-size: 13px;
+            font-weight: 800;
+            margin: 1px 0 6px;
+        }
+
+        .activity-content p {
+            color: #75847a;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .activity-content p strong {
+            color: #526359;
+        }
+
+        .activity-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 9px;
+        }
+
+        .activity-tag {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 5px 8px;
+            border-radius: 20px;
+            background: #edf7ef;
+            color: var(--green-dark);
+        }
+
+        .activity-tag.completed {
+            background: #e9f7ed;
+            color: #23804a;
+        }
+
+        .activity-tag.updated {
+            background: #edf4ff;
+            color: #4b83c7;
+        }
+
+        .activity-tag.reviewed {
+            background: #fff4e6;
+            color: #c8872e;
+        }
+
+        .activity-time {
+            color: #9aa69d;
+            font-size: 10px;
+            white-space: nowrap;
+            padding-top: 5px;
+        }
+
+        .empty-state {
+            display: none;
+            padding: 50px 20px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty-state i {
+            font-size: 30px;
+            margin-bottom: 12px;
+            color: #b7c5ba;
+        }
+
+        .empty-state strong {
+            display: block;
+            color: #4d6053;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        /* PAGINATION */
+
+        .pagination {
+            padding: 17px 22px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pagination p {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .page-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .page-buttons button {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #fff;
+            color: #64756a;
+            font-size: 11px;
+        }
+
+        .page-buttons button.active {
+            background: var(--green);
+            color: #fff;
+            border-color: var(--green);
+        }
+
+        /* TOAST */
+
+        .toast {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            background: #1e3828;
+            color: #fff;
+            padding: 13px 18px;
+            border-radius: 9px;
+            font-size: 12px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+            transition: .3s;
+            z-index: 500;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 760px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 10px 0 35px rgba(0,0,0,.12);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 17px;
+            }
+
+            .content {
+                padding: 25px 17px;
+            }
+
+            .page-heading h1 {
+                font-size: 21px;
+            }
+
+            .profile-info {
+                display: none;
+            }
+
+            .history-list {
+                padding: 5px 15px;
+            }
+
+            .history-item {
+                grid-template-columns: 38px 1fr;
+                gap: 11px;
+            }
+
+            .activity-icon {
+                width: 37px;
+                height: 37px;
+            }
+
+            .activity-time {
+                grid-column: 2;
+                padding-top: 0;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            .stat-number {
+                font-size: 23px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+            }
+
+            .export-btn {
+                padding: 9px;
+                font-size: 10px;
+                white-space: nowrap;
+            }
+
+            .search-box {
+                flex-basis: 100%;
+            }
+
+            .filter-panel select {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .pagination {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <img th:src="@{/images/agron-logo.png}" src="/images/agron-logo.png" alt="AGRON Logo">
+            <span class="brand-name">AGRON</span>
+        </div>
+
+        <div class="expert-label">
+            <i class="fa-solid fa-user-doctor"></i>
+            AGRICULTURE EXPERT
+        </div>
+
+        <div class="nav-title">MAIN MENU</div>
+
+        <nav class="nav-links">
+
+            <a th:href="@{/expert/dashboard}" href="/expert/dashboard">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard
+            </a>
+
+            <a th:href="@{/expert/queries}" href="/expert/queries">
+                <i class="fa-solid fa-comments"></i> Farmer Queries
+            </a>
+
+            <a th:href="@{/expert/crop-advisory}" href="/expert/crop-advisory">
+                <i class="fa-solid fa-seedling"></i> Crop Advisory
+            </a>
+
+            <a th:href="@{/expert/disease-queries}" href="/expert/disease-queries">
+                <i class="fa-solid fa-bug"></i> Disease Queries
+            </a>
+
+            <a th:href="@{/expert/soil-reports}" href="/expert/soil-reports">
+                <i class="fa-solid fa-flask"></i> Soil Reports
+            </a>
+
+            <a th:href="@{/expert/disease-analysis}" href="/expert/disease-analysis">
+                <i class="fa-solid fa-microscope"></i> Disease Analysis
+            </a>
+
+            <a th:href="@{/expert/expert-history}" href="/expert/expert-history" class="active">
+                <i class="fa-solid fa-clock-rotate-left"></i> Activity History
+            </a>
+
+            <a th:href="@{/expert/profile}" href="/expert/profile">
+                <i class="fa-solid fa-user"></i> My Profile
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a th:href="@{/logout}" href="/logout">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="top-left">
+                <button class="menu-btn" onclick="toggleSidebar()" aria-label="Toggle menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="breadcrumb">
+                    Expert Panel &nbsp;/&nbsp; <strong>Activity History</strong>
+                </div>
+            </div>
+
+            <div class="top-right">
+
+                <div class="notification" title="Notifications">
+                    <i class="fa-regular fa-bell"></i>
+                </div>
+
+                <div class="profile">
+                    <div class="avatar">AE</div>
+                    <div class="profile-info">
+                        <strong>Agriculture Expert</strong>
+                        <span>Expert Account</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- CONTENT -->
+        <section class="content">
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Activity History</h1>
+                    <p>Track your previous activities, farmer support and expert contributions.</p>
+                </div>
+
+                <button class="export-btn" onclick="exportHistory()">
+                    <i class="fa-solid fa-file-csv"></i> Export History
+                </button>
+
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="stats">
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div class="stat-number" id="totalActivities">8</div>
+                    <div class="stat-label">Total Activities</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <div class="stat-number" id="queryActivities">3</div>
+                    <div class="stat-label">Farmer Queries Handled</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fa-solid fa-microscope"></i>
+                    </div>
+                    <div class="stat-number" id="diseaseActivities">2</div>
+                    <div class="stat-label">Disease Reviews</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <div class="stat-number" id="advisoryActivities">3</div>
+                    <div class="stat-label">Advisories & Reports</div>
+                </div>
+
+            </div>
+
+            <!-- FILTERS -->
+            <div class="filter-panel">
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput"
+                           placeholder="Search activity, farmer or details..."
+                           oninput="filterHistory()">
+                </div>
+
+                <select id="typeFilter" onchange="filterHistory()">
+                    <option value="all">All Activity Types</option>
+                    <option value="query">Farmer Query</option>
+                    <option value="disease">Disease Analysis</option>
+                    <option value="crop">Crop Advisory</option>
+                    <option value="soil">Soil Report</option>
+                    <option value="profile">Profile Update</option>
+                </select>
+
+                <select id="dateFilter" onchange="filterHistory()">
+                    <option value="all">All Dates</option>
+                    <option value="today">Today</option>
+                    <option value="week">Last 7 Days</option>
+                    <option value="month">Last 30 Days</option>
+                </select>
+
+                <button class="reset-btn" onclick="resetFilters()">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+
+            </div>
+
+            <!-- HISTORY -->
+            <div class="history-panel">
+
+                <div class="panel-header">
+                    <h2>Recent Activities</h2>
+                    <span id="resultCount">Showing 8 activities</span>
+                </div>
+
+                <div class="history-list" id="historyList">
+
+                    <article class="history-item" data-type="disease" data-date="2026-12-06">
+                        <div class="activity-icon disease">
+                            <i class="fa-solid fa-microscope"></i>
+                        </div>
+
+                        <div class="activity-content">
+                            <h3>Disease Analysis Completed</h3>
+                            <p>Reviewed a <strong>Tomato Early Blight</strong> report submitted by Rahul Kadam from Baramati.</p>
+                            <div class="activity-meta">
+                                <span class="activity-tag completed">Completed</span>
+                                <span class="activity-tag">Disease Analysis</span>
+                            </div>
+                        </div>
+
+                        <div class="activity-time">Today · 10:30 AM</div>
+                    </article>
+
+                    <article class="history-item" data-type="query" data-date="2026-12-06">
+                        <div class="activity-icon query">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+
+                        <div class="activity-content">
+                            <h3>Farmer Query Answered</h3>
+                            <p>Provided guidance to <strong>Vijay Patil</strong> regarding irrigation and crop management.</p>
+                            <div class="activity-meta">
+                                <span class="activity-tag completed">Completed</span>
+                                <span class="activity-tag">Farmer Support</span>
+                            </div>
+                        </div>
+
+                        <div class="activity-time">Today · 09:15 AM</div>
+                    </article>
+
+                    <article class="history-item" data-type="crop" data-date="2026-12-05">
+                        <div class="activity-icon crop">
+                            <i class="fa-solid fa-seedling"></i>
+                        </div>
+
+                        <div class="activity-content">
+                            <h3>Crop Advisory Updated</h3>
+                            <p>Updated seasonal recommendations for <strong>Wheat cultivation</strong>.</p>
+                            <div class="activity-meta">
+                                <span class="activity-tag updated">Updated</span>
+                                <span class="activity-tag">Crop Advisory</span>
+                            </div>
+                        </div>
+
+                        <div class="activity-time">Yesterday · 04:20 PM</div>
+                    </article>
+
+                    <article class="history-item" data-type="soil" data-date="2026-12-04">
+                        <div class="activity-icon soil">
+                            <i class="fa-solid fa-flask"></i>
+                        </div>
+
+                        <div class="activity-content">
+                            <h3>Soil Report Reviewed</h3>
+                            <p>Reviewed the soil nutrient report of <strong>Anita More</strong> and prepared fertilizer recommendations.</p>
+                            <div class="activity-meta">
+                                <span class="activity-tag reviewed">Reviewed</span>
+                                <span class="activity-tag">Soil Analysis</span>
+                            </div>
+                        </div>
+
+                        <div class="activity-time">04 Dec · 02:45 PM</div>
+                    </article>
+
+                    <article class="history-item" data-type="disease" data-date="2026-12-03">
+                        <div class="activity-icon disease">
+                            <i class="fa-solid fa-bug"></i>
+                        </div>
+
+                        <div class="activity-content">
+                            <h3>Disease Query Resolved</h3>
+                            <p>Provided treatment guidance for <strong>Soybean Leaf Spot</strong> reported by Vijay Gawade.</p>
+                            <div class="activity-meta">
+                                <span class="activity-tag completed">Resolved</span>
+                                <span class="activity-tag">Disease Query</span>
+                            </div>
+                        </div>
+
+                        <div class="activity-time">03 Dec · 11:10 AM</div>
+                    </article>
+
+                    <article class="history-item" data-type="query" data-date="2026-12-02">
+                        <div class="activity-icon query">
+                            <i class="fa-solid fa-message"></i>
+                        </div>
+
+                        <div class="activity-content">
+                            <h3>Farmer Query Reviewed</h3>
+                            <p>Reviewed a farmer question about <strong>cotton pest management</strong> and added expert observations.</p>
+                            <div class="activity-meta">
+                                <span class="activity-tag reviewed">Reviewed</span>
+                                <span class="activity-tag">Farmer Query</span>
+                            </div>
+                        </div>
+
+                        <div class="activity-time">02 Dec · 03:30 PM</div>
+                    </article>
+
+                    <article class="history-item" data-type="crop" data-date="2026-11-28">
+                        <div class="activity-icon crop">
+                            <i class="fa-solid fa-leaf"></i>
+                        </div>
+
+                        <div class="activity-content">
+                            <h3>New Crop Advisory Created</h3>
+                            <p>Created a new advisory for <strong>Sugarcane crop management</strong>.</p>
+                            <div class="activity-meta">
+                                <span class="activity-tag completed">Created</span>
+                                <span class="activity-tag">Crop Advisory</span>
+                            </div>
+                        </div>
+
+                        <div class="activity-time">28 Nov · 12:00 PM</div>
+                    </article>
+
+                    <article class="history-item" data-type="profile" data-date="2026-11-25">
+                        <div class="activity-icon profile-icon">
+                            <i class="fa-solid fa-user-pen"></i>
+                        </div>
+
+                        <div class="activity-content">
+                            <h3>Profile Information Updated</h3>
+                            <p>Updated professional information in your <strong>Agriculture Expert profile</strong>.</p>
+                            <div class="activity-meta">
+                                <span class="activity-tag updated">Updated</span>
+                                <span class="activity-tag">Profile</span>
+                            </div>
+                        </div>
+
+                        <div class="activity-time">25 Nov · 10:00 AM</div>
+                    </article>
+
+                </div>
+
+                <div class="empty-state" id="emptyState">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <strong>No activities found</strong>
+                    <p>Try changing your search or date filters.</p>
+                </div>
+
+                <div class="pagination">
+                    <p id="paginationText">Showing 8 activities</p>
+
+                    <div class="page-buttons">
+                        <button type="button" disabled aria-label="Previous page">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="active">1</button>
+                        <button type="button" disabled aria-label="Next page">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function filterHistory() {
+        const search = document.getElementById("searchInput").value.toLowerCase().trim();
+        const type = document.getElementById("typeFilter").value;
+        const date = document.getElementById("dateFilter").value;
+
+        const items = [...document.querySelectorAll(".history-item")];
+
+        // Date comparisons use the local calendar date.
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        let visible = 0;
+
+        items.forEach(item => {
+            const text = item.innerText.toLowerCase();
+            const itemDate = new Date(item.dataset.date + "T00:00:00");
+            const daysAgo = Math.floor((today - itemDate) / 86400000);
+
+            const matchesSearch = text.includes(search);
+            const matchesType = type === "all" || item.dataset.type === type;
+
+            let matchesDate = true;
+
+            if (date === "today") {
+                matchesDate = daysAgo === 0;
+            } else if (date === "week") {
+                matchesDate = daysAgo >= 0 && daysAgo <= 7;
+            } else if (date === "month") {
+                matchesDate = daysAgo >= 0 && daysAgo <= 30;
+            }
+
+            const show = matchesSearch && matchesType && matchesDate;
+
+            item.style.display = show ? "grid" : "none";
+
+            if (show) visible++;
+        });
+
+        document.getElementById("resultCount").textContent =
+            "Showing " + visible + " activities";
+
+        document.getElementById("paginationText").textContent =
+            "Showing " + visible + " activities";
+
+        document.getElementById("emptyState").style.display =
+            visible === 0 ? "block" : "none";
+    }
+
+    function resetFilters() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("typeFilter").value = "all";
+        document.getElementById("dateFilter").value = "all";
+
+        filterHistory();
+        showToast("Filters reset successfully.");
+    }
+
+    function exportHistory() {
+        const visibleItems = [...document.querySelectorAll(".history-item")]
+            .filter(item => item.style.display !== "none");
+
+        if (visibleItems.length === 0) {
+            showToast("No activities available to export.");
+            return;
+        }
+
+        const rows = [
+            ["Activity", "Description", "Activity Type", "Date", "Time"]
+        ];
+
+        visibleItems.forEach(item => {
+            const title = item.querySelector("h3").innerText;
+            const description = item.querySelector("p").innerText;
+            const type = item.dataset.type;
+            const date = item.dataset.date;
+            const time = item.querySelector(".activity-time").innerText;
+
+            rows.push([title, description, type, date, time]);
+        });
+
+        const csv = rows.map(row =>
+            row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")
+        ).join("\n");
+
+        const blob = new Blob(["\uFEFF" + csv], {
+            type: "text/csv;charset=utf-8;"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "AGRON-Expert-Activity-History.csv";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        showToast("Activity history exported successfully.");
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        setTimeout(() => {
+            toast.classList.remove("show");
+        }, 2600);
+    }
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            document.getElementById("sidebar").classList.remove("open");
+        }
+    });
+
+    filterHistory();
+</script>
+
+</body>
+</html>

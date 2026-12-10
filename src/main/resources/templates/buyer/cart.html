@@ -1,0 +1,1181 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart | AGRON</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --green: #218838;
+            --dark-green: #176b32;
+            --light-green: #eaf6ed;
+            --bg: #f5f8f5;
+            --text: #26352a;
+            --muted: #6b7a6f;
+            --white: #ffffff;
+            --border: #e3ebe5;
+            --shadow: 0 4px 16px rgba(23,107,50,.07);
+            --radius: 14px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid #8fd1a0;
+            outline-offset: 2px;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 260px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 24px 16px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 10px 26px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--green);
+            color: white;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+        }
+
+        .brand h2 {
+            color: var(--dark-green);
+            font-size: 25px;
+            letter-spacing: 1px;
+            line-height: 1.1;
+        }
+
+        .brand small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        .menu-title {
+            color: #8c998f;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 12px;
+            letter-spacing: 1.2px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            margin-bottom: 4px;
+            color: #55645a;
+            border-radius: 10px;
+            transition: .2s;
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--light-green);
+            color: var(--dark-green);
+            font-weight: 600;
+        }
+
+        .sidebar-divider {
+            border: 0;
+            border-top: 1px solid var(--border);
+            margin: 16px 10px;
+        }
+
+        .sidebar-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 10px;
+            background: #f7faf7;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .sidebar-avatar,
+        .avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #d9eddd;
+            color: var(--dark-green);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .sidebar-avatar {
+            width: 38px;
+            height: 38px;
+        }
+
+        .sidebar-user {
+            min-width: 0;
+        }
+
+        .sidebar-user strong,
+        .sidebar-user small {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sidebar-user strong {
+            font-size: 13px;
+        }
+
+        .sidebar-user small {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 16px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: #c93d3d;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #fff0f0;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 260px;
+            min-height: 100vh;
+            padding: 24px 32px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 15px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .page-heading h1 {
+            font-size: 26px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .profile-info small {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .mobile-menu {
+            display: none;
+            width: 44px;
+            height: 44px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--dark-green);
+            font-size: 19px;
+            cursor: pointer;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(20,35,25,.45);
+            z-index: 90;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        /* PAGE HEADER */
+
+        .page-banner {
+            background: linear-gradient(110deg,#176b32,#299b4a);
+            color: white;
+            padding: 27px 30px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .page-banner h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .page-banner p {
+            font-size: 14px;
+            opacity: .95;
+        }
+
+        .page-banner i {
+            font-size: 65px;
+            opacity: .2;
+            margin-right: 20px;
+        }
+
+        /* BREADCRUMB */
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb a {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        /* CART LAYOUT */
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h3 {
+            font-size: 18px;
+        }
+
+        .item-count {
+            background: var(--light-green);
+            color: var(--dark-green);
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* CART ITEM */
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 85px minmax(0,1fr) auto;
+            align-items: center;
+            gap: 16px;
+            padding: 17px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .product-image {
+            width: 85px;
+            height: 85px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 32px;
+            color: white;
+        }
+
+        .image-green {
+            background: linear-gradient(135deg,#2f9e4f,#1f7a3a);
+        }
+
+        .image-yellow {
+            background: linear-gradient(135deg,#d9a441,#b9821f);
+        }
+
+        .image-blue {
+            background: linear-gradient(135deg,#3f8fd6,#2c6db0);
+        }
+
+        .image-orange {
+            background: linear-gradient(135deg,#e0793a,#bd5a22);
+        }
+
+        .product-info {
+            min-width: 0;
+        }
+
+        .product-info h4 {
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .product-info p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .product-info strong {
+            color: var(--dark-green);
+            font-size: 16px;
+        }
+
+        .stock-label {
+            display: inline-block;
+            background: #e5f5e9;
+            color: #1b7a31;
+            padding: 3px 8px;
+            font-size: 10px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .item-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .quantity-control button {
+            width: 31px;
+            height: 31px;
+            border: none;
+            background: #f7faf7;
+            color: var(--dark-green);
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        .quantity-control input {
+            width: 38px;
+            height: 31px;
+            border: none;
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            text-align: center;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .remove-btn {
+            border: none;
+            background: transparent;
+            color: #d34a4a;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .remove-btn:hover {
+            color: #a82020;
+        }
+
+        .continue-shopping {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--green);
+            font-weight: 700;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+        /* ORDER SUMMARY */
+
+        .summary-panel {
+            position: sticky;
+            top: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .summary-row span:first-child {
+            color: var(--muted);
+        }
+
+        .summary-row strong {
+            text-align: right;
+        }
+
+        .summary-row.total {
+            border-bottom: none;
+            padding-top: 20px;
+            font-size: 19px;
+            color: var(--dark-green);
+            font-weight: 800;
+        }
+
+        .coupon-box {
+            display: flex;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .coupon-box input {
+            min-width: 0;
+            flex: 1;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .coupon-box button {
+            padding: 0 15px;
+            border: none;
+            border-radius: 8px;
+            background: var(--light-green);
+            color: var(--dark-green);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            min-height: 49px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .checkout-btn:hover {
+            background: var(--dark-green);
+        }
+
+        .checkout-btn:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .secure-info {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 13px;
+        }
+
+        .secure-info i {
+            color: var(--green);
+        }
+
+        /* EMPTY CART */
+
+        .empty-cart {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 65px 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .empty-cart i {
+            font-size: 65px;
+            color: #b8c9bb;
+            margin-bottom: 20px;
+        }
+
+        .empty-cart h3 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .empty-cart p {
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        .shop-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            background: var(--green);
+            color: white;
+            padding: 12px 22px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .shop-btn:hover {
+            background: var(--dark-green);
+        }
+
+        /* INFORMATION */
+
+        .delivery-info {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            background: var(--light-green);
+            border: 1px solid #cfe6d4;
+            padding: 17px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .delivery-info i {
+            font-size: 25px;
+            color: var(--green);
+        }
+
+        .delivery-info h4 {
+            font-size: 14px;
+        }
+
+        .delivery-info p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8a958d;
+            font-size: 12px;
+            padding: 30px 0 8px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width:1100px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-panel {
+                position: static;
+            }
+        }
+
+        @media(max-width:850px) {
+            .sidebar {
+                transform: translateX(-100%);
+                box-shadow: 5px 0 20px rgba(0,0,0,.1);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .mobile-menu {
+                display: grid;
+                place-items: center;
+            }
+        }
+
+        @media(max-width:520px) {
+            .main {
+                padding: 14px;
+            }
+
+            .page-heading h1 {
+                font-size: 20px;
+            }
+
+            .page-heading p {
+                font-size: 12px;
+            }
+
+            .profile-info {
+                display: none;
+            }
+
+            .page-banner {
+                padding: 21px;
+            }
+
+            .page-banner h2 {
+                font-size: 20px;
+            }
+
+            .page-banner i {
+                display: none;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            .cart-item {
+                grid-template-columns: 65px minmax(0,1fr);
+                gap: 11px;
+            }
+
+            .product-image {
+                width: 65px;
+                height: 65px;
+                font-size: 25px;
+            }
+
+            .item-actions {
+                grid-column: 2;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .delivery-info {
+                align-items: flex-start;
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">
+            <i class="fa-solid fa-leaf"></i>
+        </div>
+        <div>
+            <h2>AGRON</h2>
+            <small>SMART AGRICULTURE</small>
+        </div>
+    </div>
+
+    <nav>
+        <p class="menu-title">MAIN MENU</p>
+
+        <a th:href="@{/buyer/dashboard}" class="nav-link">
+            <i class="fa-solid fa-house"></i>
+            Dashboard
+        </a>
+
+        <a th:href="@{/buyer/marketplace}" class="nav-link">
+            <i class="fa-solid fa-store"></i>
+            Marketplace
+        </a>
+
+        <a th:href="@{/buyer/cart}" class="nav-link active"
+           aria-current="page">
+            <i class="fa-solid fa-cart-shopping"></i>
+            My Cart
+        </a>
+
+        <a th:href="@{/buyer/orders}" class="nav-link">
+            <i class="fa-solid fa-box"></i>
+            My Orders
+        </a>
+
+        <p class="menu-title">ACCOUNT</p>
+
+        <a th:href="@{/buyer/profile}" class="nav-link">
+            <i class="fa-solid fa-user"></i>
+            My Profile
+        </a>
+
+        <a th:href="@{/contact}" class="nav-link">
+            <i class="fa-solid fa-headset"></i>
+            Help &amp; Support
+        </a>
+    </nav>
+
+    <hr class="sidebar-divider">
+
+    <div class="sidebar-profile">
+        <div class="sidebar-avatar">
+            <span th:text="${buyer != null and buyer.fullName != null
+                and !#strings.isEmpty(buyer.fullName)
+                ? #strings.substring(buyer.fullName,0,1).toUpperCase()
+                : 'B'}">B</span>
+        </div>
+
+        <div class="sidebar-user">
+            <strong th:text="${buyer != null and buyer.fullName != null
+                ? buyer.fullName : 'Buyer Account'}">Buyer Account</strong>
+            <small>Buyer Account</small>
+        </div>
+    </div>
+
+    <div class="sidebar-bottom">
+        <form th:action="@{/logout}" method="post">
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+        </form>
+    </div>
+
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+        <div class="topbar-left">
+
+            <button class="mobile-menu" id="menuButton"
+                    type="button" aria-label="Open menu"
+                    aria-controls="sidebar" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="page-heading">
+                <h1>My Shopping Cart</h1>
+                <p>Review your products before placing your order.</p>
+            </div>
+
+        </div>
+
+        <div class="profile">
+            <div class="avatar">
+                <span th:text="${buyer != null and buyer.fullName != null
+                    and !#strings.isEmpty(buyer.fullName)
+                    ? #strings.substring(buyer.fullName,0,1).toUpperCase()
+                    : 'B'}">B</span>
+            </div>
+
+            <div class="profile-info">
+                <strong th:text="${buyer != null and buyer.fullName != null
+                    ? buyer.fullName : 'Buyer Account'}">Buyer Account</strong>
+                <small>Buyer Account</small>
+            </div>
+        </div>
+
+    </header>
+
+    <!-- BANNER -->
+
+    <section class="page-banner">
+        <div>
+            <h2>Your Cart, Your Choice!</h2>
+            <p>Quality agricultural products, all in one place.</p>
+        </div>
+
+        <i class="fa-solid fa-basket-shopping"></i>
+    </section>
+
+    <div class="breadcrumb">
+        <a th:href="@{/buyer/dashboard}">Dashboard</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <span>My Cart</span>
+    </div>
+
+    <!-- SUCCESS / ERROR MESSAGES -->
+
+    <div th:if="${successMessage}"
+         style="background:#e5f5e9;color:#1b7a31;padding:13px 16px;border-radius:9px;margin-bottom:18px;"
+         role="status"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         style="background:#ffe8e8;color:#c23b3b;padding:13px 16px;border-radius:9px;margin-bottom:18px;"
+         role="alert"
+         th:text="${errorMessage}">
+    </div>
+
+    <!-- EMPTY CART -->
+
+    <section class="empty-cart"
+             th:if="${cartItems == null or #lists.isEmpty(cartItems)}">
+
+        <i class="fa-solid fa-cart-shopping"></i>
+
+        <h3>Your Cart is Empty</h3>
+
+        <p>You haven't added any agricultural products to your cart yet.</p>
+
+        <a th:href="@{/buyer/marketplace}" class="shop-btn">
+            <i class="fa-solid fa-store"></i>
+            Explore Marketplace
+        </a>
+
+    </section>
+
+    <!-- CART WITH PRODUCTS -->
+
+    <section class="cart-layout"
+             th:if="${cartItems != null and !#lists.isEmpty(cartItems)}">
+
+        <!-- CART PRODUCTS -->
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <h3>Cart Items</h3>
+
+                <span class="item-count">
+                    <span th:text="${cartCount != null ? cartCount : 0}">0</span>
+                    Items
+                </span>
+            </div>
+
+            <!-- Each cart item -->
+
+            <div class="cart-item" th:each="item : ${cartItems}">
+
+                <div class="product-image image-green">
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+
+                <div class="product-info">
+
+                    <h4 th:text="${item.product.name}">Product Name</h4>
+
+                    <p th:text="${item.product.description}">
+                        Product description
+                    </p>
+
+                    <span class="stock-label">Added to Cart</span>
+
+                    <div style="margin-top:7px;">
+                        <strong>
+                            ₹<span th:text="${item.product.price}">0</span>
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="item-actions">
+
+                    <div class="quantity-control">
+
+                        <form th:action="@{/buyer/cart/update}" method="post"
+                              style="display:contents;">
+
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <input type="hidden" name="cartItemId"
+                                   th:value="${item.id}">
+
+                            <input type="hidden" name="quantity"
+                                   th:value="${item.quantity - 1}">
+
+                            <button type="submit"
+                                    aria-label="Decrease quantity"
+                                    th:disabled="${item.quantity <= 1}">
+                                −
+                            </button>
+
+                        </form>
+
+                        <input type="text"
+                               readonly
+                               th:value="${item.quantity}"
+                               aria-label="Product quantity">
+
+                        <form th:action="@{/buyer/cart/update}" method="post"
+                              style="display:contents;">
+
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <input type="hidden" name="cartItemId"
+                                   th:value="${item.id}">
+
+                            <input type="hidden" name="quantity"
+                                   th:value="${item.quantity + 1}">
+
+                            <button type="submit"
+                                    aria-label="Increase quantity">
+                                +
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    <form th:action="@{/buyer/cart/remove}" method="post">
+
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <input type="hidden" name="cartItemId"
+                               th:value="${item.id}">
+
+                        <button type="submit" class="remove-btn">
+                            <i class="fa-solid fa-trash"></i>
+                            Remove
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <a th:href="@{/buyer/marketplace}" class="continue-shopping">
+                <i class="fa-solid fa-arrow-left"></i>
+                Continue Shopping
+            </a>
+
+        </div>
+
+        <!-- ORDER SUMMARY -->
+
+        <aside class="panel summary-panel">
+
+            <div class="panel-header">
+                <h3>Order Summary</h3>
+                <i class="fa-solid fa-receipt"
+                   style="color:#218838;font-size:20px;"></i>
+            </div>
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <strong>
+                    ₹<span th:text="${subtotal != null ? subtotal : 0}">0</span>
+                </strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Delivery Charges</span>
+                <strong>
+                    ₹<span th:text="${deliveryCharge != null ? deliveryCharge : 0}">0</span>
+                </strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Discount</span>
+                <strong style="color:#218838;">
+                    − ₹<span th:text="${discount != null ? discount : 0}">0</span>
+                </strong>
+            </div>
+
+            <div class="summary-row total">
+                <span>Total Amount</span>
+                <strong>
+                    ₹<span th:text="${grandTotal != null ? grandTotal : 0}">0</span>
+                </strong>
+            </div>
+
+            <div class="delivery-info">
+                <i class="fa-solid fa-truck-fast"></i>
+                <div>
+                    <h4>Delivery Information</h4>
+                    <p>Delivery details will be confirmed during checkout.</p>
+                </div>
+            </div>
+
+            <!-- Connect this endpoint to your checkout controller -->
+
+            <form th:action="@{/buyer/checkout}" method="get"
+                  style="margin-top:20px;">
+
+                <button type="submit" class="checkout-btn">
+                    Proceed to Checkout
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <p class="secure-info">
+                <i class="fa-solid fa-shield-halved"></i>
+                Secure and protected checkout
+            </p>
+
+        </aside>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        © 2026 AGRON. Smart Agriculture. Smarter Decisions. Better Farming.
+    </footer>
+
+</main>
+
+<script>
+    (function () {
+
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebarOverlay");
+        const menuButton = document.getElementById("menuButton");
+
+        function setSidebar(open) {
+            sidebar.classList.toggle("open", open);
+            overlay.classList.toggle("show", open);
+
+            menuButton.setAttribute(
+                "aria-expanded",
+                open ? "true" : "false"
+            );
+        }
+
+        menuButton.addEventListener("click", function () {
+            setSidebar(!sidebar.classList.contains("open"));
+        });
+
+        overlay.addEventListener("click", function () {
+            setSidebar(false);
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                setSidebar(false);
+            }
+        });
+
+        window.addEventListener("resize", function () {
+            if (window.innerWidth > 850) {
+                setSidebar(false);
+            }
+        });
+
+    })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1189 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Dashboard | Agron</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --green: #267a45;
+            --green-dark: #185b32;
+            --green-light: #eaf5ed;
+            --background: #f5f8f5;
+            --white: #ffffff;
+            --text: #202d23;
+            --muted: #839087;
+            --border: #e9eee9;
+            --sidebar-width: 255px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 25px 18px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 5px 10px 35px;
+        }
+
+        .logo-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            background: var(--green-light);
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+        }
+
+        .logo h2 {
+            color: var(--green-dark);
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .sidebar-label {
+            color: #a3aca5;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            padding: 0 13px;
+            margin-bottom: 13px;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            color: #69756c;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--green-light);
+            color: var(--green);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .profile-card {
+            background: #f6faf6;
+            padding: 13px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .avatar {
+            width: 37px;
+            height: 37px;
+            border-radius: 50%;
+            background: #dceedd;
+            color: var(--green-dark);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .profile-info span {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #f0dddd;
+            background: #fff7f6;
+            color: #bd4b43;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        .logout-btn:hover {
+            background: #ffeded;
+        }
+
+        /* MAIN */
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 28px 35px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .menu-btn {
+            display: none;
+            border: none;
+            background: white;
+            font-size: 23px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .date-display {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 10px 15px;
+            border-radius: 9px;
+            color: #68756c;
+            font-size: 12px;
+        }
+
+        .top-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--green-light);
+            color: var(--green);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        /* WELCOME */
+
+        .welcome-banner {
+            background: linear-gradient(110deg, #185b32, #319251);
+            border-radius: 17px;
+            padding: 30px 32px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .welcome-banner::after {
+            content: "🌿";
+            position: absolute;
+            right: 10%;
+            top: -25px;
+            font-size: 150px;
+            opacity: 0.13;
+            transform: rotate(-15deg);
+        }
+
+        .welcome-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-text span {
+            font-size: 11px;
+            color: #bfe7c7;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .welcome-text h2 {
+            font-size: 25px;
+            margin: 9px 0;
+            font-weight: 800;
+        }
+
+        .welcome-text p {
+            color: #d7eadb;
+            font-size: 12px;
+        }
+
+        .banner-tag {
+            position: relative;
+            z-index: 1;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* SECTIONS */
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-heading h3 {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .section-heading span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 14px;
+            transition: 0.25s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(31, 74, 42, 0.06);
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+            margin-bottom: 17px;
+        }
+
+        .icon-green { background: #e9f6eb; }
+        .icon-blue { background: #edf4ff; }
+        .icon-orange { background: #fff4e9; }
+        .icon-purple { background: #f3efff; }
+
+        .stat-number {
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .stat-note {
+            color: #27844a;
+            font-size: 10px;
+            font-weight: 700;
+            margin-top: 13px;
+        }
+
+        /* CONTENT GRID */
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            margin-bottom: 23px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .panel-heading h3 {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .panel-heading span {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        /* SERVICES */
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .service-card {
+            text-decoration: none;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 17px 14px;
+            transition: 0.2s;
+        }
+
+        .service-card:hover {
+            border-color: #acd5b6;
+            background: #f8fcf8;
+            transform: translateY(-2px);
+        }
+
+        .service-icon {
+            font-size: 23px;
+            margin-bottom: 10px;
+        }
+
+        .service-card strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .service-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        /* SCHEMES */
+
+        .scheme-list {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .scheme-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .scheme-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            background: var(--green-light);
+            border-radius: 10px;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .scheme-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .scheme-info strong {
+            display: block;
+            font-size: 11px;
+        }
+
+        .scheme-info span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .scheme-status {
+            font-size: 9px;
+            font-weight: 700;
+            color: #27844a;
+            background: #eaf6ed;
+            padding: 5px 8px;
+            border-radius: 20px;
+        }
+
+        /* RESOURCES */
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .resource-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 17px;
+            transition: 0.2s;
+        }
+
+        .resource-card:hover {
+            border-color: #acd5b6;
+            transform: translateY(-2px);
+        }
+
+        .resource-icon {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .resource-card h4 {
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .resource-card p {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        /* UPDATES */
+
+        .updates-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .update-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f0f3f0;
+        }
+
+        .update-item:last-child {
+            border-bottom: none;
+        }
+
+        .update-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--green-light);
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .update-info {
+            flex: 1;
+        }
+
+        .update-info strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .update-info span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .empty-state {
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+            padding: 25px 10px;
+        }
+
+        .footer {
+            padding: 20px 0;
+            text-align: center;
+            color: #9aa49c;
+            font-size: 11px;
+        }
+
+        /* MOBILE */
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.35);
+            z-index: 90;
+        }
+
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .resource-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 22px;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .main-content {
+                padding: 17px;
+            }
+
+            .page-heading h1 {
+                font-size: 20px;
+            }
+
+            .page-heading p {
+                font-size: 10px;
+            }
+
+            .date-display {
+                display: none;
+            }
+
+            .welcome-banner {
+                padding: 23px 19px;
+            }
+
+            .welcome-text h2 {
+                font-size: 20px;
+            }
+
+            .banner-tag {
+                display: none;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-number {
+                font-size: 22px;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">🌱</div>
+        <h2>Agron</h2>
+    </div>
+
+    <div class="sidebar-label">USER MENU</div>
+
+    <nav class="nav-menu">
+
+        <a href="/user/dashboard" class="nav-link active">
+            <span class="nav-icon">▦</span>
+            Dashboard
+        </a>
+
+        <a href="#services" class="nav-link">
+            <span class="nav-icon">🛠️</span>
+            Agriculture Services
+        </a>
+
+        <a href="#schemes" class="nav-link">
+            <span class="nav-icon">🏛️</span>
+            Government Schemes
+        </a>
+
+        <a href="#resources" class="nav-link">
+            <span class="nav-icon">📚</span>
+            Learning Resources
+        </a>
+
+        <a href="#updates" class="nav-link">
+            <span class="nav-icon">🔔</span>
+            Latest Updates
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <div class="sidebar-label">ACCOUNT</div>
+
+        <div class="profile-card">
+            <div class="avatar">U</div>
+
+            <div class="profile-info">
+                <strong>User</strong>
+                <span>General Account</span>
+            </div>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+
+            <input type="hidden"
+                   th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="logout-btn">
+                ↪ &nbsp; Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+
+        <div style="display:flex;align-items:center;gap:13px;">
+
+            <button class="menu-btn"
+                    id="menuButton"
+                    aria-label="Open menu">
+                ☰
+            </button>
+
+            <div class="page-heading">
+                <h1>User Dashboard</h1>
+                <p>Explore agriculture information and useful services.</p>
+            </div>
+
+        </div>
+
+        <div class="topbar-right">
+
+            <div class="date-display" id="currentDate"></div>
+
+            <div class="top-avatar">U</div>
+
+        </div>
+
+    </header>
+
+
+    <!-- WELCOME BANNER -->
+    <section class="welcome-banner">
+
+        <div class="welcome-text">
+
+            <span>WELCOME TO AGRON</span>
+
+            <h2>Welcome to Your Dashboard! 👋</h2>
+
+            <p>
+                Discover agriculture services, government schemes
+                and useful farming information.
+            </p>
+
+        </div>
+
+        <div class="banner-tag">
+            🌿 Agriculture Information Hub
+        </div>
+
+    </section>
+
+
+    <!-- OVERVIEW -->
+    <section>
+
+        <div class="section-heading">
+            <h3>Your Overview</h3>
+            <span>Account summary</span>
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-green">🛠️</div>
+
+                <div class="stat-number">--</div>
+
+                <div class="stat-label">Available Services</div>
+
+                <div class="stat-note">Agriculture Services</div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-blue">🏛️</div>
+
+                <div class="stat-number">--</div>
+
+                <div class="stat-label">Government Schemes</div>
+
+                <div class="stat-note">Scheme Information</div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-orange">📚</div>
+
+                <div class="stat-number">--</div>
+
+                <div class="stat-label">Learning Resources</div>
+
+                <div class="stat-note">Knowledge Centre</div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-purple">🔔</div>
+
+                <div class="stat-number">--</div>
+
+                <div class="stat-label">Latest Updates</div>
+
+                <div class="stat-note">Agriculture News</div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SERVICES AND SCHEMES -->
+    <section class="content-grid">
+
+        <!-- AGRICULTURE SERVICES -->
+        <div class="panel" id="services">
+
+            <div class="panel-heading">
+                <h3>Agriculture Services</h3>
+                <span>Explore services</span>
+            </div>
+
+            <div class="service-grid">
+
+                <a href="#services" class="service-card">
+
+                    <div class="service-icon">🌱</div>
+
+                    <strong>Crop Information</strong>
+
+                    <span>Explore crop details and cultivation guidance.</span>
+
+                </a>
+
+                <a href="#services" class="service-card">
+
+                    <div class="service-icon">🌦️</div>
+
+                    <strong>Weather Information</strong>
+
+                    <span>Get weather-related farming information.</span>
+
+                </a>
+
+                <a href="#services" class="service-card">
+
+                    <div class="service-icon">🌿</div>
+
+                    <strong>Soil Information</strong>
+
+                    <span>Learn about soil health and soil management.</span>
+
+                </a>
+
+                <a href="#services" class="service-card">
+
+                    <div class="service-icon">💧</div>
+
+                    <strong>Irrigation Guidance</strong>
+
+                    <span>Explore water management practices.</span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- GOVERNMENT SCHEMES -->
+        <div class="panel" id="schemes">
+
+            <div class="panel-heading">
+                <h3>Government Schemes</h3>
+                <span>Useful information</span>
+            </div>
+
+            <div class="scheme-list">
+
+                <div class="scheme-item">
+
+                    <div class="scheme-icon">🌾</div>
+
+                    <div class="scheme-info">
+                        <strong>PM-KISAN</strong>
+                        <span>Farmer income support information</span>
+                    </div>
+
+                    <span class="scheme-status">Scheme</span>
+
+                </div>
+
+                <div class="scheme-item">
+
+                    <div class="scheme-icon">🛡️</div>
+
+                    <div class="scheme-info">
+                        <strong>PMFBY</strong>
+                        <span>Crop insurance scheme information</span>
+                    </div>
+
+                    <span class="scheme-status">Scheme</span>
+
+                </div>
+
+                <div class="scheme-item">
+
+                    <div class="scheme-icon">💳</div>
+
+                    <div class="scheme-info">
+                        <strong>Kisan Credit Card</strong>
+                        <span>Agricultural credit information</span>
+                    </div>
+
+                    <span class="scheme-status">Scheme</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- LEARNING RESOURCES -->
+    <section class="panel" id="resources">
+
+        <div class="panel-heading">
+            <h3>Learning Resources</h3>
+            <span>Improve your knowledge</span>
+        </div>
+
+        <div class="resource-grid">
+
+            <div class="resource-card">
+
+                <div class="resource-icon">🌱</div>
+
+                <h4>Modern Farming</h4>
+
+                <p>
+                    Learn about modern agricultural techniques
+                    and improved farming practices.
+                </p>
+
+            </div>
+
+            <div class="resource-card">
+
+                <div class="resource-icon">🧪</div>
+
+                <h4>Soil Health</h4>
+
+                <p>
+                    Understand soil testing, nutrients
+                    and soil conservation methods.
+                </p>
+
+            </div>
+
+            <div class="resource-card">
+
+                <div class="resource-icon">🚜</div>
+
+                <h4>Farm Technology</h4>
+
+                <p>
+                    Explore agricultural machinery
+                    and new farming technologies.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <br>
+
+
+    <!-- LATEST UPDATES -->
+    <section class="panel" id="updates">
+
+        <div class="panel-heading">
+            <h3>Latest Agriculture Updates</h3>
+            <span>Information centre</span>
+        </div>
+
+        <div class="updates-list">
+
+            <div class="update-item">
+
+                <div class="update-icon">📢</div>
+
+                <div class="update-info">
+                    <strong>Government Scheme Updates</strong>
+                    <span>Scheme announcements and information will appear here.</span>
+                </div>
+
+            </div>
+
+            <div class="update-item">
+
+                <div class="update-icon">🌦️</div>
+
+                <div class="update-info">
+                    <strong>Weather Updates</strong>
+                    <span>Weather information will appear here when connected.</span>
+                </div>
+
+            </div>
+
+            <div class="update-item">
+
+                <div class="update-icon">🌾</div>
+
+                <div class="update-info">
+                    <strong>Agriculture Information</strong>
+                    <span>New agriculture articles and announcements will appear here.</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        © 2026 Agron. All rights reserved. | User Dashboard
+    </footer>
+
+</main>
+
+
+<script>
+
+    // DISPLAY CURRENT DATE
+
+    const currentDate = document.getElementById("currentDate");
+
+    currentDate.textContent = new Date().toLocaleDateString(
+        "en-IN",
+        {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        }
+    );
+
+
+    // MOBILE SIDEBAR
+
+    const sidebar = document.getElementById("sidebar");
+
+    const menuButton = document.getElementById("menuButton");
+
+    const overlay = document.getElementById("sidebarOverlay");
+
+
+    function openSidebar() {
+
+        sidebar.classList.add("open");
+
+        overlay.classList.add("show");
+
+    }
+
+
+    function closeSidebar() {
+
+        sidebar.classList.remove("open");
+
+        overlay.classList.remove("show");
+
+    }
+
+
+    menuButton.addEventListener("click", openSidebar);
+
+    overlay.addEventListener("click", closeSidebar);
+
+
+    // SIDEBAR ACTIVE LINK
+
+    document.querySelectorAll(".nav-link").forEach(link => {
+
+        link.addEventListener("click", function () {
+
+            document.querySelectorAll(".nav-link").forEach(item => {
+
+                item.classList.remove("active");
+
+            });
+
+            this.classList.add("active");
+
+            closeSidebar();
+
+        });
+
+    });
+
+</script>
+
+</body>
+</html>

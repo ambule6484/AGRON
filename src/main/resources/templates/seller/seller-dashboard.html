@@ -1,0 +1,1219 @@
+
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Seller Dashboard | AGRON</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --green: #18864b;
+            --green-dark: #10683a;
+            --green-light: #eaf6ed;
+            --background: #f5f8f5;
+            --white: #ffffff;
+            --text: #1e3024;
+            --muted: #7b897f;
+            --border: #e9eee9;
+            --sidebar-width: 260px;
+            --shadow: 0 5px 25px rgba(28, 65, 40, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            padding: 25px 17px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 5px 10px 30px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            background: var(--green-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--green);
+            font-size: 23px;
+        }
+
+        .brand-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            color: var(--green-dark);
+            letter-spacing: 1px;
+        }
+
+        .brand-tag {
+            display: block;
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 1.2px;
+            font-weight: 700;
+            margin-top: -3px;
+        }
+
+        .seller-label {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #a0aaa2;
+            padding: 12px 12px;
+            text-transform: uppercase;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 14px;
+            border-radius: 10px;
+            color: #69776d;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .nav-link:hover {
+            background: var(--green-light);
+            color: var(--green);
+            transform: translateX(3px);
+        }
+
+        .nav-link.active {
+            background: var(--green);
+            color: white;
+            box-shadow: 0 5px 14px rgba(24, 134, 75, 0.18);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .help-card {
+            background: #f0f7f0;
+            padding: 16px;
+            border-radius: 13px;
+            margin: 15px 3px;
+        }
+
+        .help-card i {
+            color: var(--green);
+            font-size: 21px;
+            margin-bottom: 10px;
+        }
+
+        .help-card h4 {
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .help-card p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .help-card a {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .logout-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px;
+            color: #d45a5a;
+            font-size: 14px;
+            font-weight: 700;
+            border-top: 1px solid var(--border);
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 28px 35px 45px;
+        }
+
+        /* TOPBAR */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            gap: 15px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            width: 40px;
+            height: 40px;
+            font-size: 17px;
+            color: var(--green);
+            cursor: pointer;
+        }
+
+        .page-heading h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+        }
+
+        .notification {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #617166;
+            font-size: 17px;
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 9px;
+            right: 10px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ed7d42;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 16px;
+            border-left: 1px solid var(--border);
+        }
+
+        .profile-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--green-light);
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 13px;
+        }
+
+        .profile-info span {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        /* WELCOME BANNER */
+
+        .welcome-banner {
+            background: linear-gradient(110deg, #12683b, #249c5a);
+            border-radius: 18px;
+            padding: 30px 32px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 27px;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .welcome-content .welcome-tag {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            color: #c8efd4;
+            margin-bottom: 10px;
+        }
+
+        .welcome-content h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 27px;
+            margin-bottom: 9px;
+        }
+
+        .welcome-content p {
+            font-size: 13px;
+            color: #e1f3e6;
+            line-height: 1.7;
+        }
+
+        .banner-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            background: white;
+            color: var(--green-dark);
+            padding: 12px 17px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 800;
+            margin-top: 19px;
+            transition: 0.2s;
+        }
+
+        .banner-btn:hover {
+            background: #eaf6ed;
+            transform: translateY(-2px);
+        }
+
+        .banner-decoration {
+            position: absolute;
+            right: 80px;
+            top: -65px;
+            width: 260px;
+            height: 260px;
+            border: 35px solid rgba(255,255,255,0.08);
+            border-radius: 50%;
+        }
+
+        .banner-decoration i {
+            position: absolute;
+            top: 75px;
+            left: 70px;
+            font-size: 85px;
+            color: rgba(255,255,255,0.18);
+        }
+
+        /* STATISTICS */
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 17px;
+        }
+
+        .section-heading h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+        }
+
+        .section-heading p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .icon-green {
+            color: #18864b;
+            background: #e8f6ec;
+        }
+
+        .icon-orange {
+            color: #e58b3c;
+            background: #fff2e5;
+        }
+
+        .icon-blue {
+            color: #4e8bd1;
+            background: #eaf2ff;
+        }
+
+        .icon-purple {
+            color: #9871ce;
+            background: #f2ecfc;
+        }
+
+        .stat-card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 27px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* QUICK ACTIONS */
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .action-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 19px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: 0.25s;
+        }
+
+        .action-card:hover {
+            border-color: #9dd4ae;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .action-icon {
+            min-width: 43px;
+            height: 43px;
+            background: var(--green-light);
+            color: var(--green);
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .action-card h4 {
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .action-card p {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        /* PRODUCT TABLE */
+
+        .products-container {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .products-header {
+            padding: 19px 21px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .products-header h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 17px;
+        }
+
+        .view-all {
+            font-size: 12px;
+            color: var(--green);
+            font-weight: 800;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th {
+            background: #f7faf7;
+            color: #7c8a7e;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: left;
+            padding: 14px 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 15px 20px;
+            font-size: 12px;
+            border-top: 1px solid #f0f3f0;
+        }
+
+        .product-name {
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .product-category {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .status-active {
+            color: #18864b;
+            background: #e9f7ed;
+        }
+
+        .status-inactive {
+            color: #c47a32;
+            background: #fff2e5;
+        }
+
+        .empty-state {
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        .empty-state i {
+            font-size: 35px;
+            color: #a9cbb1;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h4 {
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 17px;
+        }
+
+        .primary-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: var(--green);
+            color: white;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .primary-btn:hover {
+            background: var(--green-dark);
+        }
+
+        .footer {
+            text-align: center;
+            color: #9aa59b;
+            font-size: 11px;
+            margin-top: 30px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 22px;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .main {
+                padding: 17px 13px;
+            }
+
+            .topbar {
+                margin-bottom: 23px;
+            }
+
+            .page-heading h1 {
+                font-size: 20px;
+            }
+
+            .page-heading p {
+                font-size: 11px;
+            }
+
+            .profile-info {
+                display: none;
+            }
+
+            .topbar-right {
+                gap: 9px;
+            }
+
+            .welcome-banner {
+                padding: 23px 20px;
+            }
+
+            .welcome-content h2 {
+                font-size: 21px;
+            }
+
+            .welcome-content p {
+                font-size: 11px;
+            }
+
+            .banner-decoration {
+                right: -140px;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card h2 {
+                font-size: 23px;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .section-heading h3 {
+                font-size: 16px;
+            }
+        }
+        .logout-form {
+    width: 100%;
+    margin: 0;
+}
+
+.logout-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.logout-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar" id="sidebar">
+
+    <a th:href="@{/seller/dashboard}" class="brand">
+        <div class="brand-icon">
+            <i class="fa-solid fa-seedling"></i>
+        </div>
+
+        <div>
+            <div class="brand-name">AGRON</div>
+            <span class="brand-tag">SMART AGRICULTURE</span>
+        </div>
+    </a>
+
+    <div class="seller-label">Seller Workspace</div>
+
+    <nav class="nav-menu">
+
+        <a th:href="@{/seller/dashboard}"
+           class="nav-link active">
+            <i class="fa-solid fa-house"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a th:href="@{/seller/products}"
+           class="nav-link">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>My Products</span>
+        </a>
+
+        <a th:href="@{/seller/products/add}"
+           class="nav-link">
+            <i class="fa-solid fa-circle-plus"></i>
+            <span>Add New Product</span>
+        </a>
+
+        <a th:href="@{/marketplace}"
+           class="nav-link">
+            <i class="fa-solid fa-store"></i>
+            <span>Marketplace</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <div class="help-card">
+            <i class="fa-solid fa-headset"></i>
+            <h4>Need Help?</h4>
+            <p>Have questions about selling your agricultural products?</p>
+            <a th:href="@{/contact}">
+                Contact Support <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+       <form th:action="@{/logout}" method="post" class="logout-form">
+
+    <input type="hidden"
+           th:name="${_csrf.parameterName}"
+           th:value="${_csrf.token}">
+
+    <button type="submit" class="logout-link">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Logout</span>
+    </button>
+
+</form>
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+        <div class="topbar-left">
+
+            <button class="menu-toggle"
+                    onclick="toggleSidebar()"
+                    aria-label="Toggle sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="page-heading">
+                <h1>Seller Dashboard</h1>
+                <p>Manage your agricultural business in one place.</p>
+            </div>
+
+        </div>
+
+        <div class="topbar-right">
+
+            <div class="notification">
+                <i class="fa-regular fa-bell"></i>
+                <span class="notification-dot"></span>
+            </div>
+
+            <div class="profile">
+
+                <div class="profile-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+                <div class="profile-info">
+                    <strong th:text="${seller != null ? seller.fullName : 'Seller'}">
+                        Seller Name
+                    </strong>
+                    <span>Verified Seller</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- WELCOME BANNER -->
+
+    <section class="welcome-banner">
+
+        <div class="welcome-content">
+
+            <div class="welcome-tag">
+                <i class="fa-solid fa-leaf"></i>
+                AGRON SELLER PORTAL
+            </div>
+
+            <h2>
+                Welcome back,
+                <span th:text="${seller != null ? seller.fullName : 'Seller'}">
+                    Seller
+                </span>!
+            </h2>
+
+            <p>
+                Grow your agricultural business with AGRON.
+                Manage products, reach customers and expand your market.
+            </p>
+
+            <a th:href="@{/seller/products/add}" class="banner-btn">
+                <i class="fa-solid fa-plus"></i>
+                Add New Product
+            </a>
+
+        </div>
+
+        <div class="banner-decoration">
+            <i class="fa-solid fa-seedling"></i>
+        </div>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <section>
+
+        <div class="section-heading">
+            <div>
+                <h3>Business Overview</h3>
+                <p>Summary of your marketplace activity</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-green">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                    </div>
+                </div>
+
+                <h2 th:text="${totalProducts != null ? totalProducts : 0}">
+                    0
+                </h2>
+
+                <p>Total Products</p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-blue">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+
+                <h2 th:text="${products != null ? #lists.size(products.?[available]) : 0}">
+                    0
+                </h2>
+
+                <p>Available Products</p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-orange">
+                        <i class="fa-solid fa-circle-pause"></i>
+                    </div>
+                </div>
+
+                <h2 th:text="${products != null ? #lists.size(products.?[!available]) : 0}">
+                    0
+                </h2>
+
+                <p>Unavailable Products</p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-purple">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                </div>
+
+                <h2>--</h2>
+
+                <p>Total Sales</p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- QUICK ACTIONS -->
+
+    <section>
+
+        <div class="section-heading">
+            <div>
+                <h3>Quick Actions</h3>
+                <p>Access your frequently used seller features</p>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+
+            <a th:href="@{/seller/products/add}"
+               class="action-card">
+
+                <div class="action-icon">
+                    <i class="fa-solid fa-plus"></i>
+                </div>
+
+                <div>
+                    <h4>Add Product</h4>
+                    <p>List a new agricultural product</p>
+                </div>
+
+            </a>
+
+            <a th:href="@{/seller/products}"
+               class="action-card">
+
+                <div class="action-icon">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+
+                <div>
+                    <h4>Manage Products</h4>
+                    <p>View and update your listings</p>
+                </div>
+
+            </a>
+
+            <a th:href="@{/marketplace}"
+               class="action-card">
+
+                <div class="action-icon">
+                    <i class="fa-solid fa-store"></i>
+                </div>
+
+                <div>
+                    <h4>Marketplace</h4>
+                    <p>Explore the AGRON marketplace</p>
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- RECENT PRODUCTS -->
+
+    <section>
+
+        <div class="section-heading">
+
+            <div>
+                <h3>Recently Added Products</h3>
+                <p>Keep track of your latest product listings</p>
+            </div>
+
+            <a th:href="@{/seller/products}" class="view-all">
+                View All <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <div class="products-container">
+
+            <div class="products-header">
+
+                <h3>Your Products</h3>
+
+                <a th:href="@{/seller/products/add}"
+                   class="primary-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Add Product
+                </a>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:if="${products != null and !#lists.isEmpty(products)}"
+                        th:each="product, iter : ${products}"
+                        th:if="${iter.index < 5}">
+
+                        <td>
+                            <div class="product-name"
+                                 th:text="${product.productName}">
+                                Wheat
+                            </div>
+                        </td>
+
+                        <td th:text="${product.category}">
+                            Grains
+                        </td>
+
+                        <td>
+                            ₹<span th:text="${product.price}">0</span>
+                            / <span th:text="${product.unit}">KG</span>
+                        </td>
+
+                        <td>
+                            <span th:text="${product.quantity}">0</span>
+                            <span th:text="${product.unit}">KG</span>
+                        </td>
+
+                        <td th:text="${product.location != null ? product.location : 'Not specified'}">
+                            Location
+                        </td>
+
+                        <td>
+                            <span th:if="${product.available}"
+                                  class="status status-active">
+                                Available
+                            </span>
+
+                            <span th:unless="${product.available}"
+                                  class="status status-inactive">
+                                Unavailable
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+                <div class="empty-state"
+                     th:if="${products == null or #lists.isEmpty(products)}">
+
+                    <i class="fa-solid fa-box-open"></i>
+
+                    <h4>No Products Added Yet</h4>
+
+                    <p>Start selling by adding your first agricultural product.</p>
+
+                    <a th:href="@{/seller/products/add}"
+                       class="primary-btn">
+                        <i class="fa-solid fa-plus"></i>
+                        Add Your First Product
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer class="footer">
+        © 2026 AGRON. Smart Agriculture. Smarter Decisions. Better Farming.
+    </footer>
+
+</main>
+
+
+<script>
+
+    function toggleSidebar() {
+
+        document.getElementById("sidebar")
+                .classList.toggle("show");
+
+    }
+
+    // Close mobile sidebar when clicking outside
+    document.addEventListener("click", function(event) {
+
+        const sidebar = document.getElementById("sidebar");
+        const toggle = document.querySelector(".menu-toggle");
+
+        if (
+            window.innerWidth <= 850 &&
+            !sidebar.contains(event.target) &&
+            !toggle.contains(event.target)
+        ) {
+            sidebar.classList.remove("show");
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
