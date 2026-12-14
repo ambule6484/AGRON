@@ -1,0 +1,854 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON | User Growth Analytics</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --sidebar-w: 272px;
+            --bg: #f5f8f5;
+            --white: #ffffff;
+            --green: #14532d;
+            --green2: #1f8a55;
+            --lime: #79ad36;
+            --text: #1c3024;
+            --muted: #819087;
+            --border: #e5ece6;
+            --radius: 16px;
+            --shadow: 0 5px 20px rgba(26, 65, 39, .05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button, select, input { font: inherit; }
+        button { cursor: pointer; }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: white;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            height: 82px;
+            padding: 0 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 21px;
+            background: linear-gradient(135deg, #14532d, #1f8a55, #79ad36);
+        }
+
+        .brand-name { font-size: 23px; font-weight: 800; letter-spacing: 1px; color: var(--green); }
+        .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 1.2px; }
+
+        .side-content { flex: 1; overflow-y: auto; padding: 20px 14px; }
+        .nav-label { padding: 13px 12px 8px; color: #9aa79e; font-size: 10px; font-weight: 800; letter-spacing: 1.1px; }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            margin: 3px 0;
+            border-radius: 10px;
+            color: #617268;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .nav-link i { width: 18px; text-align: center; font-size: 15px; }
+        .nav-link:hover { background: #f0f7f1; color: var(--green); }
+        .nav-link.active { background: #eaf5ec; color: var(--green); font-weight: 700; }
+
+        .side-footer { border-top: 1px solid var(--border); padding: 15px; }
+        .admin-info { display: flex; align-items: center; gap: 11px; padding: 7px; }
+        .avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            display: grid; place-items: center; color: white;
+            background: linear-gradient(135deg, var(--green), var(--lime));
+            font-weight: 800; font-size: 13px;
+        }
+        .admin-name { font-size: 12px; font-weight: 700; }
+        .admin-role { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+        .side-footer a {
+            text-decoration: none; color: #69796e; font-size: 12px;
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; border-radius: 8px;
+        }
+        .side-footer a:hover { background: #f0f7f1; color: var(--green); }
+
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+
+        .topbar {
+            height: 76px; background: white; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 32px; position: sticky; top: 0; z-index: 50;
+        }
+
+        .top-left { display: flex; align-items: center; gap: 15px; }
+        .menu-btn { display: none; border: 0; background: none; color: var(--green); font-size: 20px; }
+        .page-context { font-size: 12px; color: var(--muted); }
+        .page-context strong { color: var(--text); font-size: 13px; }
+
+        .top-right { display: flex; align-items: center; gap: 18px; }
+        .top-date { font-size: 12px; color: var(--muted); }
+        .icon-btn {
+            width: 38px; height: 38px; border: 1px solid var(--border);
+            background: white; border-radius: 11px; color: #617268;
+            display: grid; place-items: center; position: relative;
+        }
+        .notification-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: #e75c55; position: absolute; top: 7px; right: 7px;
+        }
+
+        .profile-wrap { position: relative; }
+        .profile-btn {
+            border: 0; background: transparent; display: flex;
+            align-items: center; gap: 9px; text-align: left;
+        }
+        .profile-btn .avatar { width: 35px; height: 35px; }
+        .profile-btn span { font-size: 12px; font-weight: 700; }
+        .profile-btn small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+        .dropdown {
+            display: none; position: absolute; right: 0; top: 48px;
+            background: white; border: 1px solid var(--border);
+            box-shadow: var(--shadow); border-radius: 12px;
+            min-width: 175px; padding: 7px; z-index: 200;
+        }
+        .dropdown.show { display: block; }
+        .dropdown a {
+            display: block; padding: 10px; color: #596b60;
+            text-decoration: none; font-size: 12px; border-radius: 7px;
+        }
+        .dropdown a:hover { background: #f0f7f1; color: var(--green); }
+
+        .content { padding: 30px 32px; max-width: 1600px; margin: auto; }
+
+        .welcome-row {
+            display: flex; align-items: flex-start; justify-content: space-between;
+            gap: 15px; margin-bottom: 24px;
+        }
+        .welcome-row h1 { font-size: 25px; font-weight: 800; }
+        .welcome-row p { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+        .btn {
+            border: 0; padding: 11px 16px; border-radius: 10px;
+            font-size: 12px; font-weight: 700; display: inline-flex;
+            align-items: center; justify-content: center; gap: 8px;
+            text-decoration: none; transition: .2s;
+        }
+        .btn-primary { color: white; background: linear-gradient(110deg, #14532d, #1f8a55, #79ad36); }
+        .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+        .btn-light { color: var(--green); background: #edf6ee; border: 1px solid #dcebdd; }
+        .btn-light:hover { background: #e1f0e3; }
+
+        .filter-bar {
+            background: white; border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 16px 19px;
+            display: flex; align-items: end; gap: 13px;
+            margin-bottom: 22px; box-shadow: var(--shadow);
+        }
+        .filter-field { flex: 1; }
+        .filter-field label {
+            display: block; font-size: 10px; font-weight: 700;
+            color: #718076; margin-bottom: 7px;
+        }
+        .filter-field select {
+            width: 100%; height: 39px; border: 1px solid var(--border);
+            border-radius: 9px; padding: 0 11px; background: white;
+            font-size: 12px; color: var(--text); outline: none;
+        }
+
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 17px; margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: white; border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 19px;
+            box-shadow: var(--shadow);
+        }
+        .stat-top { display: flex; align-items: center; justify-content: space-between; }
+        .stat-icon {
+            width: 42px; height: 42px; border-radius: 12px;
+            display: grid; place-items: center; font-size: 17px;
+        }
+        .green { background: #e9f6ec; color: #23834b; }
+        .blue { background: #eaf2ff; color: #4779c5; }
+        .orange { background: #fff3e5; color: #d88a32; }
+        .purple { background: #f2edff; color: #8061c8; }
+        .stat-label { color: var(--muted); font-size: 11px; font-weight: 600; margin-top: 15px; }
+        .stat-value { font-size: 25px; font-weight: 800; margin-top: 5px; }
+        .stat-note { font-size: 10px; color: #8a998f; margin-top: 5px; }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .chart-grid.second { grid-template-columns: 1fr 1fr; }
+
+        .panel {
+            background: white; border: 1px solid var(--border);
+            border-radius: var(--radius); box-shadow: var(--shadow);
+            overflow: hidden; margin-bottom: 20px;
+        }
+        .panel-header {
+            padding: 19px 21px; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        }
+        .panel-header h2 { font-size: 14px; font-weight: 800; }
+        .panel-header p { font-size: 10px; color: var(--muted); margin-top: 4px; }
+        .panel-body { padding: 20px; }
+
+        .chart-container { position: relative; height: 290px; width: 100%; }
+        .chart-container.small { height: 255px; }
+
+        .legend-list { display: flex; flex-direction: column; gap: 14px; }
+        .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .legend-name { display: flex; align-items: center; gap: 9px; font-size: 11px; color: #617268; }
+        .legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+        .legend-value { font-size: 12px; font-weight: 800; color: var(--text); }
+
+        .progress-track {
+            width: 100%; height: 7px; border-radius: 20px;
+            background: #edf2ed; overflow: hidden; margin-top: 7px;
+        }
+        .progress-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, #1f8a55, #79ad36); }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 650px; }
+        th {
+            background: #f8faf8; color: #839087; font-size: 10px;
+            font-weight: 800; letter-spacing: .5px; text-align: left;
+            padding: 13px 17px; white-space: nowrap;
+        }
+        td {
+            padding: 14px 17px; border-bottom: 1px solid #edf1ed;
+            font-size: 12px; color: #53645a; white-space: nowrap;
+        }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: #fbfdfb; }
+
+        .role-badge {
+            display: inline-block; padding: 5px 9px;
+            border-radius: 20px; font-size: 10px; font-weight: 700;
+            background: #edf6ee; color: #287346;
+        }
+
+        .growth-up { color: #23834b; font-weight: 700; }
+        .growth-down { color: #d45d5d; font-weight: 700; }
+
+        .empty-state { text-align: center; padding: 35px 15px; color: var(--muted); }
+        .empty-state i { font-size: 27px; color: #a8b8ab; margin-bottom: 10px; }
+        .empty-state h3 { color: var(--text); font-size: 13px; margin-bottom: 5px; }
+        .empty-state p { font-size: 11px; }
+
+        .page-footer {
+            text-align: center; color: #9aa79e;
+            font-size: 10px; padding: 15px 0 5px;
+        }
+
+        @media(max-width:1200px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .chart-grid { grid-template-columns: 1fr; }
+        }
+
+        @media(max-width:1000px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .menu-btn { display: block; }
+            .topbar { padding: 0 20px; }
+            .content { padding: 25px 20px; }
+            .sidebar-backdrop {
+                display: none; position: fixed; inset: 0;
+                background: #10231866; z-index: 90;
+            }
+            .sidebar-backdrop.show { display: block; }
+        }
+
+        @media(max-width:600px) {
+            .topbar { height: 66px; padding: 0 14px; }
+            .top-date, .profile-btn span, .profile-btn > i { display: none; }
+            .content { padding: 22px 14px; }
+            .welcome-row { flex-direction: column; }
+            .welcome-row h1 { font-size: 21px; }
+            .stats-grid { gap: 10px; }
+            .stat-card { padding: 14px; }
+            .stat-value { font-size: 21px; }
+            .filter-bar { flex-direction: column; align-items: stretch; }
+            .chart-grid.second { grid-template-columns: 1fr; }
+            .panel-header, .panel-body { padding: 15px; }
+            .chart-container { height: 250px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-seedling"></i></div>
+        <div>
+            <div class="brand-name">AGRON</div>
+            <div class="brand-sub">SMART AGRICULTURE</div>
+        </div>
+    </div>
+
+    <div class="side-content">
+        <div class="nav-label">USER MANAGEMENT</div>
+        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
+        <a th:href="@{/admin/farmers}" class="nav-link"><i class="fa-solid fa-tractor"></i> Farmers</a>
+        <a th:href="@{/admin/general-users}" class="nav-link"><i class="fa-solid fa-user"></i> General Users</a>
+        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
+        <a th:href="@{/admin/blocked-users}" class="nav-link"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+
+        <div class="nav-label">AGRICULTURE MANAGEMENT</div>
+        <a th:href="@{/admin/crop-information}" class="nav-link"><i class="fa-solid fa-leaf"></i> Crop Information</a>
+        <a th:href="@{/admin/disease-reports}" class="nav-link"><i class="fa-solid fa-virus"></i> Disease Reports</a>
+        <a th:href="@{/admin/soil-reports}" class="nav-link"><i class="fa-solid fa-flask"></i> Soil Reports</a>
+        <a th:href="@{/admin/mandi-prices}" class="nav-link"><i class="fa-solid fa-chart-line"></i> Mandi Prices</a>
+        <a th:href="@{/admin/government-schemes}" class="nav-link"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
+        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-book-open"></i> Agricultural Content</a>
+
+        <div class="nav-label">PLATFORM MANAGEMENT</div>
+        <a th:href="@{/admin/marketplace-management}" class="nav-link"><i class="fa-solid fa-store"></i> Marketplace</a>
+        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+        <a th:href="@{/admin/support-complaints}" class="nav-link"><i class="fa-solid fa-headset"></i> Support & Complaints</a>
+        <a th:href="@{/admin/feedback-management}" class="nav-link"><i class="fa-solid fa-comments"></i> Feedback Management</a>
+
+        <div class="nav-label">ANALYTICS & REPORTS</div>
+        <a th:href="@{/admin/platform-analytics}" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Platform Analytics</a>
+        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-robot"></i> AI Usage</a>
+        <a th:href="@{/admin/farmer-activity}" class="nav-link"><i class="fa-solid fa-chart-column"></i> Farmer Activity</a>
+        <a th:href="@{/admin/user-growth}" class="nav-link active"><i class="fa-solid fa-chart-line"></i> User Growth</a>
+        <a th:href="@{/admin/system-reports}" class="nav-link"><i class="fa-solid fa-file-lines"></i> System Reports</a>
+
+        <div class="nav-label">SYSTEM MANAGEMENT</div>
+        <a th:href="@{/admin/admin-profile}" class="nav-link"><i class="fa-solid fa-id-card"></i> Admin Profile</a>
+        <a th:href="@{/admin/account-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> Account Settings</a>
+        <a th:href="@{/admin/system-settings}" class="nav-link"><i class="fa-solid fa-sliders"></i> System Settings</a>
+    </div>
+
+    <div class="side-footer">
+        <div class="admin-info">
+            <div class="avatar">AD</div>
+            <div>
+                <div class="admin-name" th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</div>
+                <div class="admin-role">System Administrator</div>
+            </div>
+        </div>
+        <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> Admin Profile</a>
+        <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> Account Settings</a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" style="width:100%;border:0;background:transparent;text-align:left;cursor:pointer;color:#69796e;font-size:12px;padding:9px 12px;">
+                <i class="fa-solid fa-right-from-bracket" style="margin-right:9px;"></i> Logout
+            </button>
+        </form>
+    </div>
+</aside>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+<main class="main">
+
+    <header class="topbar">
+        <div class="top-left">
+            <button class="menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+            <div class="page-context">Analytics & Reports / <strong>User Growth</strong></div>
+        </div>
+
+        <div class="top-right">
+            <div class="top-date" id="currentDate"></div>
+            <button class="icon-btn" title="Notifications" onclick="toggleDropdown('notificationDropdown')">
+                <i class="fa-regular fa-bell"></i>
+                <span class="notification-dot"></span>
+            </button>
+            <div class="profile-wrap">
+                <button class="profile-btn" onclick="toggleDropdown('profileDropdown')">
+                    <div class="avatar">AD</div>
+                    <span>
+                        <span th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</span>
+                        <small>Administrator</small>
+                    </span>
+                    <i class="fa-solid fa-chevron-down" style="font-size:10px;color:#89968d;"></i>
+                </button>
+                <div class="dropdown" id="profileDropdown">
+                    <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> My Profile</a>
+                    <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> Account Settings</a>
+                    <a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+        <div class="dropdown" id="notificationDropdown" style="top:65px;right:95px;">
+            <a href="#"><i class="fa-solid fa-circle-info"></i> User growth analytics overview.</a>
+        </div>
+    </header>
+
+    <section class="content">
+
+        <div class="welcome-row">
+            <div>
+                <h1>User Growth Analytics</h1>
+                <p>Track user registrations, platform growth and user distribution across AGRON.</p>
+            </div>
+            <button class="btn btn-primary" onclick="downloadReport()">
+                <i class="fa-solid fa-download"></i> Export Report
+            </button>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filter-bar">
+            <div class="filter-field">
+                <label>Time Period</label>
+                <select id="periodFilter" onchange="updateCharts()">
+                    <option value="6">Last 6 Months</option>
+                    <option value="12" selected>Last 12 Months</option>
+                    <option value="all">All Available Data</option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label>User Category</label>
+                <select id="roleFilter" onchange="updateCharts()">
+                    <option value="all">All Users</option>
+                    <option value="farmer">Farmers</option>
+                    <option value="user">General Users</option>
+                    <option value="seller">Sellers</option>
+                    <option value="expert">Agriculture Experts</option>
+                </select>
+            </div>
+            <button class="btn btn-light" onclick="resetFilters()">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+        </div>
+
+        <!-- STATISTICS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon green"><i class="fa-solid fa-users"></i></div>
+                    <i class="fa-solid fa-chart-line" style="color:#8dbb91;"></i>
+                </div>
+                <div class="stat-label">Total Registered Users</div>
+                <div class="stat-value" th:text="${totalUsers != null ? totalUsers : 0}">0</div>
+                <div class="stat-note">All registered platform accounts</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon blue"><i class="fa-solid fa-user-plus"></i></div>
+                    <i class="fa-solid fa-arrow-trend-up" style="color:#80a9e1;"></i>
+                </div>
+                <div class="stat-label">New Users This Month</div>
+                <div class="stat-value" th:text="${newUsersThisMonth != null ? newUsersThisMonth : 0}">0</div>
+                <div class="stat-note">New registrations this month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon orange"><i class="fa-solid fa-calendar-week"></i></div>
+                    <i class="fa-solid fa-users" style="color:#e4ae6e;"></i>
+                </div>
+                <div class="stat-label">New Users This Week</div>
+                <div class="stat-value" th:text="${newUsersThisWeek != null ? newUsersThisWeek : 0}">0</div>
+                <div class="stat-note">Registrations in the last 7 days</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon purple"><i class="fa-solid fa-user-check"></i></div>
+                    <i class="fa-solid fa-circle-check" style="color:#a48cda;"></i>
+                </div>
+                <div class="stat-label">Active Users</div>
+                <div class="stat-value" th:text="${activeUsers != null ? activeUsers : 0}">0</div>
+                <div class="stat-note">Currently active platform accounts</div>
+            </div>
+        </div>
+
+        <!-- REGISTRATION TREND + USER DISTRIBUTION -->
+        <div class="chart-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2><i class="fa-solid fa-chart-line" style="color:#25834d;margin-right:7px;"></i> User Registration Trend</h2>
+                        <p>Monthly user registration growth over time.</p>
+                    </div>
+                    <span style="font-size:10px;color:#819087;">Monthly</span>
+                </div>
+                <div class="panel-body">
+                    <div class="chart-container">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2><i class="fa-solid fa-chart-pie" style="color:#25834d;margin-right:7px;"></i> User Distribution</h2>
+                        <p>Registered users by account category.</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="chart-container small">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                    <div class="legend-list" style="margin-top:18px;">
+                        <div class="legend-item">
+                            <div class="legend-name"><span class="legend-dot" style="background:#1f8a55;"></span> Farmers</div>
+                            <strong class="legend-value" th:text="${farmerCount != null ? farmerCount : 0}">0</strong>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-name"><span class="legend-dot" style="background:#78ad39;"></span> General Users</div>
+                            <strong class="legend-value" th:text="${generalUserCount != null ? generalUserCount : 0}">0</strong>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-name"><span class="legend-dot" style="background:#6395d6;"></span> Sellers</div>
+                            <strong class="legend-value" th:text="${sellerCount != null ? sellerCount : 0}">0</strong>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-name"><span class="legend-dot" style="background:#a48cda;"></span> Agriculture Experts</div>
+                            <strong class="legend-value" th:text="${expertCount != null ? expertCount : 0}">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MONTHLY GROWTH + ROLE COMPARISON -->
+        <div class="chart-grid second">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2><i class="fa-solid fa-chart-column" style="color:#25834d;margin-right:7px;"></i> Monthly New Registrations</h2>
+                        <p>New users added each month.</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="chart-container small">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2><i class="fa-solid fa-users-gear" style="color:#25834d;margin-right:7px;"></i> User Category Overview</h2>
+                        <p>Account distribution across AGRON.</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div style="display:flex;flex-direction:column;gap:19px;">
+                        <div>
+                            <div class="legend-item">
+                                <span class="legend-name">Farmers</span>
+                                <strong class="legend-value" th:text="${farmerCount != null ? farmerCount : 0}">0</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" th:style="'width:' + ${farmerPercentage != null ? farmerPercentage : 0} + '%'"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="legend-item">
+                                <span class="legend-name">General Users</span>
+                                <strong class="legend-value" th:text="${generalUserCount != null ? generalUserCount : 0}">0</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="background:linear-gradient(90deg,#78ad39,#a3c86b);"
+                                     th:style="'width:' + ${generalUserPercentage != null ? generalUserPercentage : 0} + '%'"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="legend-item">
+                                <span class="legend-name">Sellers</span>
+                                <strong class="legend-value" th:text="${sellerCount != null ? sellerCount : 0}">0</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="background:linear-gradient(90deg,#6395d6,#8eb6e8);"
+                                     th:style="'width:' + ${sellerPercentage != null ? sellerPercentage : 0} + '%'"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="legend-item">
+                                <span class="legend-name">Agriculture Experts</span>
+                                <strong class="legend-value" th:text="${expertCount != null ? expertCount : 0}">0</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="background:linear-gradient(90deg,#a48cda,#c1b2e8);"
+                                     th:style="'width:' + ${expertPercentage != null ? expertPercentage : 0} + '%'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECENT REGISTRATIONS -->
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2><i class="fa-solid fa-user-plus" style="color:#25834d;margin-right:7px;"></i> Recent User Registrations</h2>
+                    <p>Latest users registered on the AGRON platform.</p>
+                </div>
+                <a th:href="@{/admin/all-users}" class="btn btn-light">
+                    View All Users <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>USER</th>
+                        <th>EMAIL</th>
+                        <th>USER TYPE</th>
+                        <th>REGISTRATION DATE</th>
+                        <th>STATUS</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="user : ${recentUsers}">
+                        <td>
+                            <strong style="color:#2b4032;" th:text="${user.name}">User Name</strong>
+                        </td>
+                        <td th:text="${user.email}">user@example.com</td>
+                        <td>
+                            <span class="role-badge" th:text="${user.role}">FARMER</span>
+                        </td>
+                        <td th:text="${user.createdAt != null ? #temporals.format(user.createdAt, 'dd MMM yyyy') : '-'}">10 Dec 2026</td>
+                        <td>
+                            <span class="role-badge"
+                                  th:text="${user.enabled != null and user.enabled ? 'Active' : 'Inactive'}"
+                                  th:style="${user.enabled != null and user.enabled ? 'background:#e8f6ec;color:#24814a;' : 'background:#fff0f0;color:#c64c4c;'}">
+                                Active
+                            </span>
+                        </td>
+                    </tr>
+                    <tr th:if="${recentUsers == null or #lists.isEmpty(recentUsers)}">
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-users"></i>
+                                <h3>No Recent Registrations</h3>
+                                <p>New user registrations will appear here.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="page-footer">© 2026 AGRON · Smart Agriculture · Admin Console</div>
+    </section>
+</main>
+
+<script th:inline="javascript">
+    const growthLabels = /*[[${growthLabels}]]*/ [];
+    const growthData = /*[[${growthData}]]*/ [];
+    const monthlyLabels = /*[[${monthlyLabels}]]*/ [];
+    const monthlyData = /*[[${monthlyData}]]*/ [];
+
+    const farmerCount = Number(/*[[${farmerCount}]]*/ 0) || 0;
+    const generalUserCount = Number(/*[[${generalUserCount}]]*/ 0) || 0;
+    const sellerCount = Number(/*[[${sellerCount}]]*/ 0) || 0;
+    const expertCount = Number(/*[[${expertCount}]]*/ 0) || 0;
+
+    let growthChart;
+    let distributionChart;
+    let monthlyChart;
+
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarBackdrop').classList.toggle('show');
+    }
+
+    function toggleDropdown(id) {
+        document.querySelectorAll('.dropdown').forEach(dropdown => {
+            if (dropdown.id !== id) dropdown.classList.remove('show');
+        });
+        document.getElementById(id).classList.toggle('show');
+    }
+
+    document.addEventListener('click', function(event) {
+        if (!event.target.closest('.profile-wrap') &&
+            !event.target.closest('#notificationDropdown') &&
+            !event.target.closest('.icon-btn')) {
+            document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show'));
+        }
+    });
+
+    document.getElementById('currentDate').textContent =
+        new Date().toLocaleDateString('en-IN', {
+            day: '2-digit', month: 'short', year: 'numeric'
+        });
+
+    Chart.defaults.font.family = "'DM Sans', sans-serif";
+    Chart.defaults.color = '#819087';
+
+    function createCharts() {
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { backgroundColor: '#183e28', padding: 11, cornerRadius: 8 }
+            }
+        };
+
+        growthChart = new Chart(document.getElementById('growthChart'), {
+            type: 'line',
+            data: {
+                labels: growthLabels,
+                datasets: [{
+                    label: 'Registered Users',
+                    data: growthData,
+                    borderColor: '#1f8a55',
+                    backgroundColor: 'rgba(31,138,85,.10)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: .4,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#1f8a55'
+                }]
+            },
+            options: {
+                ...commonOptions,
+                interaction: { intersect: false, mode: 'index' },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#edf2ed' }, ticks: { precision: 0 } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        distributionChart = new Chart(document.getElementById('distributionChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Farmers', 'General Users', 'Sellers', 'Agriculture Experts'],
+                datasets: [{
+                    data: [farmerCount, generalUserCount, sellerCount, expertCount],
+                    backgroundColor: ['#1f8a55', '#78ad39', '#6395d6', '#a48cda'],
+                    borderWidth: 0,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                ...commonOptions,
+                cutout: '70%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { backgroundColor: '#183e28', padding: 11 }
+                }
+            }
+        });
+
+        monthlyChart = new Chart(document.getElementById('monthlyChart'), {
+            type: 'bar',
+            data: {
+                labels: monthlyLabels,
+                datasets: [{
+                    label: 'New Registrations',
+                    data: monthlyData,
+                    backgroundColor: '#3c9b62',
+                    borderRadius: 7,
+                    maxBarThickness: 35
+                }]
+            },
+            options: {
+                ...commonOptions,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#edf2ed' }, ticks: { precision: 0 } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    function updateCharts() {
+        const period = document.getElementById('periodFilter').value;
+        const role = document.getElementById('roleFilter').value;
+
+        // The selected filters are ready for server-side integration.
+        // Charts currently display the data supplied by the controller.
+        console.log('Selected period:', period, 'Selected role:', role);
+    }
+
+    function resetFilters() {
+        document.getElementById('periodFilter').value = '12';
+        document.getElementById('roleFilter').value = 'all';
+        updateCharts();
+    }
+
+    function downloadReport() {
+        const rows = [
+            ['Category', 'Count'],
+            ['Farmers', farmerCount],
+            ['General Users', generalUserCount],
+            ['Sellers', sellerCount],
+            ['Agriculture Experts', expertCount],
+            ['Total Users', farmerCount + generalUserCount + sellerCount + expertCount]
+        ];
+
+        const csv = rows.map(row => row.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = 'agron-user-growth-report.csv';
+        link.click();
+
+        URL.revokeObjectURL(url);
+    }
+
+    document.addEventListener('DOMContentLoaded', createCharts);
+</script>
+
+</body>
+</html>

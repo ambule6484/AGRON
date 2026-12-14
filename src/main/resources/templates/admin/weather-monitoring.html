@@ -1,0 +1,1081 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON | Weather Monitoring</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --sidebar-w: 272px;
+            --bg: #f5f8f5;
+            --white: #fff;
+            --green: #14532d;
+            --green2: #1f8a55;
+            --lime: #79ad36;
+            --text: #1c3024;
+            --muted: #819087;
+            --border: #e5ece6;
+            --radius: 16px;
+            --shadow: 0 5px 20px rgba(26,65,39,.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: white;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            height: 82px;
+            padding: 0 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 21px;
+            background: linear-gradient(135deg,#14532d,#1f8a55,#79ad36);
+        }
+
+        .brand-name {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--green);
+        }
+
+        .brand-sub {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 1.2px;
+        }
+
+        .side-content { flex: 1; overflow-y: auto; padding: 20px 14px; }
+
+        .nav-label {
+            padding: 13px 12px 8px;
+            color: #9aa79e;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            margin: 3px 0;
+            border-radius: 10px;
+            color: #617268;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .nav-link i { width: 18px; text-align: center; font-size: 15px; }
+        .nav-link:hover { background: #f0f7f1; color: var(--green); }
+        .nav-link.active { background: #eaf5ec; color: var(--green); font-weight: 700; }
+
+        .side-footer { border-top: 1px solid var(--border); padding: 15px; }
+        .admin-info { display: flex; align-items: center; gap: 11px; padding: 7px; }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: white;
+            background: linear-gradient(135deg,var(--green),var(--lime));
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .admin-name { font-size: 12px; font-weight: 700; }
+        .admin-role { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+        .side-footer a {
+            text-decoration: none;
+            color: #69796e;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+        }
+
+        .side-footer a:hover { background: #f0f7f1; color: var(--green); }
+
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+
+        .topbar {
+            height: 76px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .top-left { display: flex; align-items: center; gap: 15px; }
+        .menu-btn { display: none; border: 0; background: none; color: var(--green); font-size: 20px; }
+        .page-context { font-size: 12px; color: var(--muted); }
+        .page-context strong { color: var(--text); font-size: 13px; }
+
+        .top-right { display: flex; align-items: center; gap: 18px; }
+        .top-date { font-size: 12px; color: var(--muted); }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 11px;
+            color: #617268;
+            display: grid;
+            place-items: center;
+            position: relative;
+        }
+
+        .notification-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #e75c55;
+            position: absolute;
+            top: 7px;
+            right: 7px;
+        }
+
+        .profile-wrap { position: relative; }
+
+        .profile-btn {
+            border: 0;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            text-align: left;
+        }
+
+        .profile-btn .avatar { width: 35px; height: 35px; }
+        .profile-btn span { font-size: 12px; font-weight: 700; }
+        .profile-btn small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 48px;
+            background: white;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            border-radius: 12px;
+            min-width: 175px;
+            padding: 7px;
+            z-index: 200;
+        }
+
+        .dropdown.show { display: block; }
+        .dropdown a { display: block; padding: 10px; color: #596b60; text-decoration: none; font-size: 12px; border-radius: 7px; }
+        .dropdown a:hover { background: #f0f7f1; color: var(--green); }
+
+        .content { padding: 30px 32px; max-width: 1600px; margin: auto; }
+
+        .welcome-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .welcome-row h1 { font-size: 25px; font-weight: 800; }
+        .welcome-row p { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+        .btn {
+            border: 0;
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            color: white;
+            background: linear-gradient(110deg,#14532d,#1f8a55,#79ad36);
+        }
+
+        .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+        .btn-light { color: var(--green); background: #edf6ee; border: 1px solid #dcebdd; }
+        .btn-light:hover { background: #e1f0e3; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 17px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 19px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-top { display: flex; align-items: center; justify-content: space-between; }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+
+        .green { background: #e9f6ec; color: #23834b; }
+        .orange { background: #fff3e5; color: #d88a32; }
+        .blue { background: #eaf2ff; color: #4779c5; }
+        .red { background: #fff0f0; color: #d45d5d; }
+
+        .stat-label { color: var(--muted); font-size: 11px; font-weight: 600; margin-top: 15px; }
+        .stat-value { font-size: 25px; font-weight: 800; margin-top: 5px; }
+        .stat-note { font-size: 10px; color: #8a998f; margin-top: 5px; }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .panel-header {
+            padding: 19px 21px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .panel-header h2 { font-size: 14px; font-weight: 800; }
+        .panel-header p { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+        .toolbar {
+            padding: 17px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 220px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9aa79e;
+            font-size: 13px;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 40px;
+            padding: 0 13px 0 37px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+            font-size: 12px;
+            background: #fff;
+        }
+
+        .search-box input:focus, .filter-select:focus { border-color: #80b68d; }
+
+        .filter-select {
+            height: 40px;
+            min-width: 140px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: white;
+            color: #53645a;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 950px; }
+
+        th {
+            background: #f8faf8;
+            color: #839087;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            text-align: left;
+            padding: 14px 17px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 17px;
+            border-bottom: 1px solid #edf1ed;
+            font-size: 12px;
+            color: #53645a;
+            white-space: nowrap;
+        }
+
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: #fbfdfb; }
+
+        .location-cell { display: flex; align-items: center; gap: 10px; }
+
+        .location-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            background: #eaf5ec;
+            color: #287346;
+            display: grid;
+            place-items: center;
+            font-size: 14px;
+        }
+
+        .location-name { color: #2b4032; font-weight: 700; font-size: 12px; }
+        .location-sub { color: #93a097; font-size: 10px; margin-top: 3px; }
+
+        .weather-icon { font-size: 20px; margin-right: 6px; vertical-align: middle; }
+
+        .temperature { font-weight: 800; color: #34483a; font-size: 13px; }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status.normal { background: #e8f6ec; color: #24814a; }
+        .status.warning { background: #fff5e7; color: #c5832f; }
+        .status.danger { background: #fff0f0; color: #c64c4c; }
+        .status.info { background: #eaf2ff; color: #4779c5; }
+
+        .actions { display: flex; align-items: center; gap: 6px; }
+
+        .action-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            color: #718076;
+            font-size: 11px;
+        }
+
+        .action-btn:hover { background: #f0f7f1; color: var(--green); }
+
+        .empty-state { text-align: center; padding: 40px 15px; color: var(--muted); }
+        .empty-state i { font-size: 29px; color: #a8b8ab; margin-bottom: 12px; }
+        .empty-state h3 { color: var(--text); font-size: 14px; margin-bottom: 5px; }
+        .empty-state p { font-size: 11px; }
+
+        .pagination {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .pagination button {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border);
+            background: white;
+            color: #617268;
+            border-radius: 7px;
+            margin-left: 4px;
+        }
+
+        .pagination button:hover { background: #edf6ee; color: var(--green); }
+
+        .alert-list { padding: 5px 20px; }
+
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 15px 0;
+            border-bottom: 1px solid #edf1ed;
+        }
+
+        .alert-item:last-child { border-bottom: 0; }
+
+        .alert-icon {
+            width: 37px;
+            height: 37px;
+            flex-shrink: 0;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+        }
+
+        .alert-title { font-size: 12px; font-weight: 700; color: #34483a; }
+        .alert-description { font-size: 11px; color: #819087; margin-top: 4px; line-height: 1.5; }
+        .alert-time { font-size: 10px; color: #a0aaa3; margin-top: 5px; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,35,22,.48);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal {
+            width: 100%;
+            max-width: 540px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: white;
+            border-radius: 17px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.16);
+        }
+
+        .modal-header {
+            padding: 20px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 { font-size: 16px; font-weight: 800; }
+
+        .close-btn {
+            border: 0;
+            background: #f0f4f0;
+            color: #607166;
+            width: 31px;
+            height: 31px;
+            border-radius: 8px;
+        }
+
+        .modal-body { padding: 22px; }
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+        .detail-item label { display: block; color: #91a096; font-size: 10px; margin-bottom: 5px; font-weight: 700; }
+        .detail-item p { font-size: 12px; color: #34483a; font-weight: 600; }
+
+        .modal-footer {
+            padding: 15px 22px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+        }
+
+        .page-footer {
+            text-align: center;
+            color: #9aa79e;
+            font-size: 10px;
+            padding: 15px 0 5px;
+        }
+
+        @media(max-width:1200px) {
+            .stats-grid { grid-template-columns: repeat(2,1fr); }
+        }
+
+        @media(max-width:1000px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .menu-btn { display: block; }
+            .topbar { padding: 0 20px; }
+            .content { padding: 25px 20px; }
+
+            .sidebar-backdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: #10231866;
+                z-index: 90;
+            }
+
+            .sidebar-backdrop.show { display: block; }
+        }
+
+        @media(max-width:600px) {
+            .topbar { height: 66px; padding: 0 14px; }
+            .top-date, .profile-btn span, .profile-btn > i { display: none; }
+            .content { padding: 22px 14px; }
+            .welcome-row { flex-direction: column; }
+            .welcome-row h1 { font-size: 21px; }
+            .stats-grid { gap: 10px; }
+            .stat-card { padding: 14px; }
+            .stat-value { font-size: 21px; }
+            .toolbar { padding: 13px; }
+            .search-box { min-width: 100%; }
+            .filter-select { flex: 1; min-width: 0; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .pagination { gap: 10px; flex-wrap: wrap; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-seedling"></i></div>
+        <div>
+            <div class="brand-name">AGRON</div>
+            <div class="brand-sub">SMART AGRICULTURE</div>
+        </div>
+    </div>
+
+    <div class="side-content">
+        <div class="nav-label">USER MANAGEMENT</div>
+        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
+        <a th:href="@{/admin/farmers}" class="nav-link"><i class="fa-solid fa-tractor"></i> Farmers</a>
+        <a th:href="@{/admin/general-users}" class="nav-link"><i class="fa-solid fa-user"></i> General Users</a>
+        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
+        <a th:href="@{/admin/blocked-users}" class="nav-link"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+        <a th:href="@{/admin/user-verification}" class="nav-link"><i class="fa-solid fa-user-check"></i> User Verification</a>
+
+        <div class="nav-label">AGRICULTURE MANAGEMENT</div>
+        <a th:href="@{/admin/crop-information}" class="nav-link"><i class="fa-solid fa-leaf"></i> Crop Information</a>
+        <a th:href="@{/admin/disease-reports}" class="nav-link"><i class="fa-solid fa-virus"></i> Disease Reports</a>
+        <a th:href="@{/admin/soil-reports}" class="nav-link"><i class="fa-solid fa-flask"></i> Soil Reports</a>
+        <a th:href="@{/admin/mandi-prices}" class="nav-link"><i class="fa-solid fa-chart-line"></i> Mandi Prices</a>
+        <a th:href="@{/admin/weather-monitoring}" class="nav-link active"><i class="fa-solid fa-cloud-sun"></i> Weather Monitoring</a>
+        <a th:href="@{/admin/government-schemes}" class="nav-link"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
+        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-book-open"></i> Agricultural Content</a>
+
+        <div class="nav-label">PLATFORM MANAGEMENT</div>
+        <a th:href="@{/admin/marketplace-management}" class="nav-link"><i class="fa-solid fa-store"></i> Marketplace</a>
+        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+        <a th:href="@{/admin/support-complaints}" class="nav-link"><i class="fa-solid fa-headset"></i> Support & Complaints</a>
+        <a th:href="@{/admin/feedback-management}" class="nav-link"><i class="fa-solid fa-comments"></i> Feedback Management</a>
+
+        <div class="nav-label">ANALYTICS & REPORTS</div>
+        <a th:href="@{/admin/platform-analytics}" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Platform Analytics</a>
+        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-robot"></i> AI Usage</a>
+        <a th:href="@{/admin/farmer-activity}" class="nav-link"><i class="fa-solid fa-chart-column"></i> Farmer Activity</a>
+        <a th:href="@{/admin/user-growth}" class="nav-link"><i class="fa-solid fa-chart-line"></i> User Growth</a>
+        <a th:href="@{/admin/system-reports}" class="nav-link"><i class="fa-solid fa-file-lines"></i> System Reports</a>
+
+        <div class="nav-label">SYSTEM MANAGEMENT</div>
+        <a th:href="@{/admin/admin-profile}" class="nav-link"><i class="fa-solid fa-id-card"></i> Admin Profile</a>
+        <a th:href="@{/admin/account-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> Account Settings</a>
+        <a th:href="@{/admin/system-settings}" class="nav-link"><i class="fa-solid fa-sliders"></i> System Settings</a>
+    </div>
+
+    <div class="side-footer">
+        <div class="admin-info">
+            <div class="avatar">AD</div>
+            <div>
+                <div class="admin-name" th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</div>
+                <div class="admin-role">System Administrator</div>
+            </div>
+        </div>
+        <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> Admin Profile</a>
+        <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> Account Settings</a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" style="width:100%;border:0;background:transparent;text-align:left;cursor:pointer;color:#69796e;font-size:12px;padding:9px 12px;">
+                <i class="fa-solid fa-right-from-bracket" style="margin-right:9px;"></i> Logout
+            </button>
+        </form>
+    </div>
+</aside>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+<main class="main">
+
+    <header class="topbar">
+        <div class="top-left">
+            <button class="menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+            <div class="page-context">Agriculture Management / <strong>Weather Monitoring</strong></div>
+        </div>
+
+        <div class="top-right">
+            <div class="top-date" id="currentDate"></div>
+
+            <button class="icon-btn" title="Notifications" onclick="toggleDropdown('notificationDropdown')">
+                <i class="fa-regular fa-bell"></i>
+                <span class="notification-dot"></span>
+            </button>
+
+            <div class="profile-wrap">
+                <button class="profile-btn" onclick="toggleDropdown('profileDropdown')">
+                    <div class="avatar">AD</div>
+                    <span>
+                        <span th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</span>
+                        <small>Administrator</small>
+                    </span>
+                    <i class="fa-solid fa-chevron-down" style="font-size:10px;color:#89968d;"></i>
+                </button>
+                <div class="dropdown" id="profileDropdown">
+                    <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> My Profile</a>
+                    <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> Account Settings</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="dropdown" id="notificationDropdown" style="top:65px;right:95px;">
+            <a href="#"><i class="fa-solid fa-cloud-sun"></i> Check the latest weather alerts.</a>
+        </div>
+    </header>
+
+    <section class="content">
+
+        <div class="welcome-row">
+            <div>
+                <h1>Weather Monitoring</h1>
+                <p>Monitor weather conditions, temperature, rainfall and alerts across farming locations.</p>
+            </div>
+            <button class="btn btn-light" onclick="window.location.reload()">
+                <i class="fa-solid fa-rotate"></i> Refresh Data
+            </button>
+        </div>
+
+        <!-- WEATHER STATISTICS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon green"><i class="fa-solid fa-location-dot"></i></div>
+                    <i class="fa-solid fa-map-location-dot" style="color:#8dbb91;"></i>
+                </div>
+                <div class="stat-label">Monitored Locations</div>
+                <div class="stat-value" th:text="${totalLocations != null ? totalLocations : 0}">0</div>
+                <div class="stat-note">Locations currently monitored</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon blue"><i class="fa-solid fa-cloud-sun"></i></div>
+                    <i class="fa-solid fa-cloud" style="color:#80a9e1;"></i>
+                </div>
+                <div class="stat-label">Weather Updates</div>
+                <div class="stat-value" th:text="${totalWeatherUpdates != null ? totalWeatherUpdates : 0}">0</div>
+                <div class="stat-note">Available weather records</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <i class="fa-solid fa-bell" style="color:#e4ae6e;"></i>
+                </div>
+                <div class="stat-label">Active Weather Alerts</div>
+                <div class="stat-value" th:text="${activeAlerts != null ? activeAlerts : 0}">0</div>
+                <div class="stat-note">Alerts requiring attention</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon red"><i class="fa-solid fa-cloud-showers-heavy"></i></div>
+                    <i class="fa-solid fa-cloud-bolt" style="color:#df9292;"></i>
+                </div>
+                <div class="stat-label">Severe Weather Alerts</div>
+                <div class="stat-value" th:text="${severeAlerts != null ? severeAlerts : 0}">0</div>
+                <div class="stat-note">High-priority weather warnings</div>
+            </div>
+        </div>
+
+        <!-- WEATHER LOCATIONS TABLE -->
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2><i class="fa-solid fa-cloud-sun" style="color:#25834d;margin-right:7px;"></i> Location-wise Weather</h2>
+                    <p>Current weather information for monitored agricultural locations.</p>
+                </div>
+                <span class="status normal">
+                    <i class="fa-solid fa-circle"></i> Monitoring
+                </span>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-box">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search city, district or state..." oninput="filterWeather()">
+                </div>
+
+                <select class="filter-select" id="conditionFilter" onchange="filterWeather()">
+                    <option value="all">All Conditions</option>
+                    <option value="sunny">Sunny</option>
+                    <option value="cloudy">Cloudy</option>
+                    <option value="rainy">Rainy</option>
+                    <option value="storm">Storm</option>
+                    <option value="clear">Clear</option>
+                </select>
+
+                <select class="filter-select" id="alertFilter" onchange="filterWeather()">
+                    <option value="all">All Alert Levels</option>
+                    <option value="normal">Normal</option>
+                    <option value="warning">Warning</option>
+                    <option value="danger">Severe</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table id="weatherTable">
+                    <thead>
+                    <tr>
+                        <th>LOCATION</th>
+                        <th>CONDITION</th>
+                        <th>TEMPERATURE</th>
+                        <th>HUMIDITY</th>
+                        <th>RAINFALL</th>
+                        <th>WIND SPEED</th>
+                        <th>ALERT LEVEL</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="weather : ${weatherRecords}"
+                        th:attr="data-location=${weather.location},
+                                 data-condition=${weather.condition},
+                                 data-alert=${weather.alertLevel},
+                                 data-id=${weather.id}">
+
+                        <td>
+                            <div class="location-cell">
+                                <div class="location-icon"><i class="fa-solid fa-location-dot"></i></div>
+                                <div>
+                                    <div class="location-name" th:text="${weather.location}">Location</div>
+                                    <div class="location-sub" th:text="${weather.district != null ? weather.district : '-'}">District</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="weather-icon"
+                                  th:text="${weather.icon != null ? weather.icon : '🌤️'}">🌤️</span>
+                            <span th:text="${weather.condition}">Sunny</span>
+                        </td>
+
+                        <td>
+                            <span class="temperature" th:text="${weather.temperature != null ? weather.temperature + ' °C' : '-'}">28 °C</span>
+                        </td>
+
+                        <td th:text="${weather.humidity != null ? weather.humidity + '%' : '-'}">65%</td>
+
+                        <td th:text="${weather.rainfall != null ? weather.rainfall + ' mm' : '-'}">0 mm</td>
+
+                        <td th:text="${weather.windSpeed != null ? weather.windSpeed + ' km/h' : '-'}">12 km/h</td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${#strings.toLowerCase(weather.alertLevel) == 'severe' or #strings.toLowerCase(weather.alertLevel) == 'danger' ? ' danger' :
+                                  (#strings.toLowerCase(weather.alertLevel) == 'warning' ? ' warning' : ' normal')}"
+                                  th:text="${weather.alertLevel}">Normal</span>
+                        </td>
+
+                        <td>
+                            <div class="actions">
+                                <button type="button" class="action-btn"
+                                        title="View Details"
+                                        th:attr="data-id=${weather.id}"
+                                        onclick="viewWeather(this.dataset.id)">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${weatherRecords == null or #lists.isEmpty(weatherRecords)}">
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-cloud-sun"></i>
+                                <h3>No Weather Records Found</h3>
+                                <p>Weather monitoring records will appear here when available.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <span id="resultCount">Showing weather records</span>
+                <div>
+                    <button type="button" title="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button type="button" title="Next"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- WEATHER ALERTS -->
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2><i class="fa-solid fa-triangle-exclamation" style="color:#d88a32;margin-right:7px;"></i> Recent Weather Alerts</h2>
+                    <p>Important weather warnings for agricultural locations.</p>
+                </div>
+            </div>
+
+            <div class="alert-list">
+                <div class="alert-item" th:each="alert : ${weatherAlerts}">
+                    <div class="alert-icon"
+                         th:classappend="${#strings.toLowerCase(alert.severity) == 'severe' ? ' red' : ' orange'}">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div style="flex:1;">
+                        <div class="alert-title" th:text="${alert.title}">Weather Alert</div>
+                        <div class="alert-description" th:text="${alert.description}">Weather alert description</div>
+                        <div class="alert-time">
+                            <i class="fa-regular fa-clock"></i>
+                            <span th:text="${alert.createdAt != null ? #temporals.format(alert.createdAt,'dd MMM yyyy, hh:mm a') : '-'}">10 Dec 2026</span>
+                            ·
+                            <span th:text="${alert.location}">Location</span>
+                        </div>
+                    </div>
+                    <span class="status"
+                          th:classappend="${#strings.toLowerCase(alert.severity) == 'severe' ? ' danger' : ' warning'}"
+                          th:text="${alert.severity}">Warning</span>
+                </div>
+
+                <div class="empty-state"
+                     th:if="${weatherAlerts == null or #lists.isEmpty(weatherAlerts)}">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <h3>No Active Weather Alerts</h3>
+                    <p>There are no weather warnings to display.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-footer">© 2026 AGRON · Smart Agriculture · Admin Console</div>
+    </section>
+</main>
+
+<!-- WEATHER DETAILS MODAL -->
+<div class="modal-overlay" id="weatherModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2><i class="fa-solid fa-cloud-sun" style="color:#25834d;margin-right:7px;"></i> Weather Details</h2>
+            <button class="close-btn" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="modal-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <label>Location</label>
+                    <p id="detailLocation">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>District</label>
+                    <p id="detailDistrict">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Weather Condition</label>
+                    <p id="detailCondition">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Temperature</label>
+                    <p id="detailTemperature">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Humidity</label>
+                    <p id="detailHumidity">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Rainfall</label>
+                    <p id="detailRainfall">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Wind Speed</label>
+                    <p id="detailWind">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Alert Level</label>
+                    <p id="detailAlert">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Last Updated</label>
+                    <p id="detailUpdated">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Weather Source</label>
+                    <p id="detailSource">-</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-light" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarBackdrop').classList.toggle('show');
+    }
+
+    function toggleDropdown(id) {
+        document.querySelectorAll('.dropdown').forEach(dropdown => {
+            if (dropdown.id !== id) dropdown.classList.remove('show');
+        });
+        document.getElementById(id).classList.toggle('show');
+    }
+
+    document.addEventListener('click', function(event) {
+        if (!event.target.closest('.profile-wrap') &&
+            !event.target.closest('#notificationDropdown') &&
+            !event.target.closest('.icon-btn')) {
+            document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show'));
+        }
+    });
+
+    document.getElementById('currentDate').textContent =
+        new Date().toLocaleDateString('en-IN', {
+            day: '2-digit', month: 'short', year: 'numeric'
+        });
+
+    function filterWeather() {
+        const search = document.getElementById('searchInput').value.toLowerCase().trim();
+        const condition = document.getElementById('conditionFilter').value.toLowerCase();
+        const alert = document.getElementById('alertFilter').value.toLowerCase();
+
+        const rows = document.querySelectorAll('#weatherTable tbody tr[data-id]');
+        let visible = 0;
+
+        rows.forEach(row => {
+            const location = (row.dataset.location || '').toLowerCase();
+            const rowCondition = (row.dataset.condition || '').toLowerCase();
+            const rowAlert = (row.dataset.alert || '').toLowerCase();
+
+            const matchesSearch = location.includes(search);
+            const matchesCondition = condition === 'all' || rowCondition.includes(condition);
+            const matchesAlert = alert === 'all' ||
+                (alert === 'danger' ? ['danger', 'severe'].includes(rowAlert) : rowAlert === alert);
+
+            const show = matchesSearch && matchesCondition && matchesAlert;
+            row.style.display = show ? '' : 'none';
+
+            if (show) visible++;
+        });
+
+        document.getElementById('resultCount').textContent =
+            'Showing ' + visible + ' weather record(s)';
+    }
+
+    async function viewWeather(id) {
+        try {
+            const response = await fetch('/admin/weather-monitoring/' + encodeURIComponent(id) + '/data', {
+                headers: { 'Accept': 'application/json' }
+            });
+
+            if (!response.ok) throw new Error('Unable to load weather details.');
+
+            const data = await response.json();
+
+            document.getElementById('detailLocation').textContent = data.location ?? '-';
+            document.getElementById('detailDistrict').textContent = data.district ?? '-';
+            document.getElementById('detailCondition').textContent = data.condition ?? '-';
+            document.getElementById('detailTemperature').textContent =
+                data.temperature != null ? data.temperature + ' °C' : '-';
+            document.getElementById('detailHumidity').textContent =
+                data.humidity != null ? data.humidity + '%' : '-';
+            document.getElementById('detailRainfall').textContent =
+                data.rainfall != null ? data.rainfall + ' mm' : '-';
+            document.getElementById('detailWind').textContent =
+                data.windSpeed != null ? data.windSpeed + ' km/h' : '-';
+            document.getElementById('detailAlert').textContent = data.alertLevel ?? '-';
+            document.getElementById('detailUpdated').textContent = data.updatedAt ?? '-';
+            document.getElementById('detailSource').textContent = data.source ?? '-';
+
+            document.getElementById('weatherModal').classList.add('show');
+        } catch (error) {
+            alert(error.message || 'Could not load weather details.');
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('weatherModal').classList.remove('show');
+    }
+
+    document.getElementById('weatherModal').addEventListener('click', function(event) {
+        if (event.target === this) closeModal();
+    });
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') closeModal();
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1142 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON | System Settings</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --sidebar-w: 272px;
+            --bg: #f5f8f5;
+            --white: #ffffff;
+            --green: #14532d;
+            --green2: #1f8a55;
+            --lime: #79ad36;
+            --text: #1c3024;
+            --muted: #819087;
+            --border: #e5ece6;
+            --radius: 16px;
+            --shadow: 0 5px 20px rgba(26, 65, 39, .05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button, input, select, textarea { font: inherit; }
+        button { cursor: pointer; }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: white;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            height: 82px;
+            padding: 0 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 21px;
+            background: linear-gradient(135deg, #14532d, #1f8a55, #79ad36);
+        }
+
+        .brand-name { font-size: 23px; font-weight: 800; letter-spacing: 1px; color: var(--green); }
+        .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 1.2px; }
+
+        .side-content { flex: 1; overflow-y: auto; padding: 20px 14px; }
+        .nav-label { padding: 13px 12px 8px; color: #9aa79e; font-size: 10px; font-weight: 800; letter-spacing: 1.1px; }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            margin: 3px 0;
+            border-radius: 10px;
+            color: #617268;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .nav-link i { width: 18px; text-align: center; font-size: 15px; }
+        .nav-link:hover { background: #f0f7f1; color: var(--green); }
+        .nav-link.active { background: #eaf5ec; color: var(--green); font-weight: 700; }
+
+        .side-footer { border-top: 1px solid var(--border); padding: 15px; }
+        .admin-info { display: flex; align-items: center; gap: 11px; padding: 7px; }
+        .avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            display: grid; place-items: center; color: white;
+            background: linear-gradient(135deg, var(--green), var(--lime));
+            font-weight: 800; font-size: 13px;
+        }
+        .admin-name { font-size: 12px; font-weight: 700; }
+        .admin-role { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+        .side-footer a {
+            text-decoration: none; color: #69796e; font-size: 12px;
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; border-radius: 8px;
+        }
+        .side-footer a:hover { background: #f0f7f1; color: var(--green); }
+
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+
+        .topbar {
+            height: 76px; background: white; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 32px; position: sticky; top: 0; z-index: 50;
+        }
+
+        .top-left { display: flex; align-items: center; gap: 15px; }
+        .menu-btn { display: none; border: 0; background: none; color: var(--green); font-size: 20px; }
+        .page-context { font-size: 12px; color: var(--muted); }
+        .page-context strong { color: var(--text); font-size: 13px; }
+
+        .top-right { display: flex; align-items: center; gap: 18px; }
+        .top-date { font-size: 12px; color: var(--muted); }
+        .icon-btn {
+            width: 38px; height: 38px; border: 1px solid var(--border);
+            background: white; border-radius: 11px; color: #617268;
+            display: grid; place-items: center; position: relative;
+        }
+        .notification-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: #e75c55; position: absolute; top: 7px; right: 7px;
+        }
+
+        .profile-wrap { position: relative; }
+        .profile-btn {
+            border: 0; background: transparent; display: flex;
+            align-items: center; gap: 9px; text-align: left;
+        }
+        .profile-btn .avatar { width: 35px; height: 35px; }
+        .profile-btn span { font-size: 12px; font-weight: 700; }
+        .profile-btn small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+        .dropdown {
+            display: none; position: absolute; right: 0; top: 48px;
+            background: white; border: 1px solid var(--border);
+            box-shadow: var(--shadow); border-radius: 12px;
+            min-width: 175px; padding: 7px; z-index: 200;
+        }
+        .dropdown.show { display: block; }
+        .dropdown a {
+            display: block; padding: 10px; color: #596b60;
+            text-decoration: none; font-size: 12px; border-radius: 7px;
+        }
+        .dropdown a:hover { background: #f0f7f1; color: var(--green); }
+
+        .content { padding: 30px 32px; max-width: 1500px; margin: auto; }
+
+        .welcome-row {
+            display: flex; align-items: flex-start; justify-content: space-between;
+            gap: 15px; margin-bottom: 25px;
+        }
+        .welcome-row h1 { font-size: 25px; font-weight: 800; }
+        .welcome-row p { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+        .btn {
+            border: 0; padding: 11px 17px; border-radius: 10px;
+            font-size: 12px; font-weight: 700; display: inline-flex;
+            align-items: center; justify-content: center; gap: 8px;
+            text-decoration: none; transition: .2s;
+        }
+        .btn-primary { color: white; background: linear-gradient(110deg, #14532d, #1f8a55, #79ad36); }
+        .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+        .btn-light { color: var(--green); background: #edf6ee; border: 1px solid #dcebdd; }
+        .btn-light:hover { background: #e1f0e3; }
+        .btn-danger { color: #c64c4c; background: #fff0f0; border: 1px solid #f5dddd; }
+
+        .settings-layout {
+            display: grid;
+            grid-template-columns: 225px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .settings-nav {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 96px;
+        }
+
+        .settings-nav-title {
+            padding: 10px 11px;
+            font-size: 10px;
+            font-weight: 800;
+            color: #9aa79e;
+            letter-spacing: 1px;
+        }
+
+        .settings-tab {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            padding: 12px 11px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-align: left;
+            color: #65766b;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 9px;
+            margin-bottom: 3px;
+        }
+
+        .settings-tab i { width: 17px; text-align: center; }
+        .settings-tab:hover { background: #f2f7f2; color: var(--green); }
+        .settings-tab.active { background: #eaf5ec; color: var(--green); font-weight: 700; }
+
+        .settings-section { display: none; }
+        .settings-section.active { display: block; }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 19px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 19px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .panel-header h2 { font-size: 15px; font-weight: 800; }
+        .panel-header p { font-size: 11px; color: var(--muted); margin-top: 4px; }
+        .panel-body { padding: 22px; }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .field.full { grid-column: 1 / -1; }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            color: #65766b;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .field input, .field select, .field textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 11px 12px;
+            outline: none;
+            color: var(--text);
+            background: white;
+            font-size: 12px;
+        }
+
+        .field input, .field select { height: 42px; }
+        .field textarea { resize: vertical; min-height: 85px; }
+        .field input:focus, .field select:focus, .field textarea:focus {
+            border-color: #69a77b;
+            box-shadow: 0 0 0 3px #eaf5ec;
+        }
+
+        .field-hint { font-size: 10px; color: #9aa79e; margin-top: 6px; }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 16px 0;
+            border-bottom: 1px solid #edf1ed;
+        }
+        .setting-row:first-child { padding-top: 0; }
+        .setting-row:last-child { border-bottom: 0; padding-bottom: 0; }
+        .setting-info { flex: 1; }
+        .setting-info strong { font-size: 12px; display: block; }
+        .setting-info p { font-size: 10px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+        .switch {
+            position: relative;
+            width: 43px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            inset: 0;
+            background: #d7e0d8;
+            border-radius: 30px;
+            transition: .25s;
+        }
+        .slider:before {
+            content: "";
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            top: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: .25s;
+            box-shadow: 0 1px 4px #0002;
+        }
+        .switch input:checked + .slider { background: #25854d; }
+        .switch input:checked + .slider:before { transform: translateX(19px); }
+
+        .status-card {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            background: #f0f8f1;
+            border: 1px solid #dceedd;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .status-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: #dff1e2;
+            color: #23834b;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+        .status-card strong { display: block; font-size: 12px; color: #24663b; }
+        .status-card span { display: block; font-size: 10px; color: #64836b; margin-top: 4px; }
+
+        .warning-card {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 14px;
+            background: #fff8e9;
+            border: 1px solid #f2e4c3;
+            border-radius: 11px;
+            margin-bottom: 18px;
+        }
+        .warning-card i { color: #ce933c; margin-top: 2px; }
+        .warning-card strong { font-size: 11px; color: #9a6b26; }
+        .warning-card p { font-size: 10px; color: #9b825c; margin-top: 4px; line-height: 1.5; }
+
+        .section-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 16px 0 5px;
+        }
+
+        .page-footer {
+            text-align: center;
+            color: #9aa79e;
+            font-size: 10px;
+            padding: 18px 0 5px;
+        }
+
+        .toast {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            background: #185b35;
+            color: white;
+            padding: 13px 18px;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px #0002;
+            font-size: 12px;
+            z-index: 500;
+            display: none;
+        }
+        .toast.show { display: block; }
+
+        @media(max-width:1100px) {
+            .settings-layout { grid-template-columns: 190px minmax(0, 1fr); }
+        }
+
+        @media(max-width:1000px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .menu-btn { display: block; }
+            .topbar { padding: 0 20px; }
+            .content { padding: 25px 20px; }
+            .sidebar-backdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: #10231866;
+                z-index: 90;
+            }
+            .sidebar-backdrop.show { display: block; }
+        }
+
+        @media(max-width:700px) {
+            .settings-layout { grid-template-columns: 1fr; }
+            .settings-nav {
+                position: static;
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+            .settings-nav-title { display: none; }
+            .settings-tab {
+                width: auto;
+                white-space: nowrap;
+                margin: 0;
+            }
+        }
+
+        @media(max-width:600px) {
+            .topbar { height: 66px; padding: 0 14px; }
+            .top-date, .profile-btn span, .profile-btn > i { display: none; }
+            .content { padding: 22px 14px; }
+            .welcome-row { flex-direction: column; }
+            .welcome-row h1 { font-size: 21px; }
+            .field-grid { grid-template-columns: 1fr; }
+            .field.full { grid-column: auto; }
+            .panel-header, .panel-body { padding: 16px; }
+            .setting-row { align-items: flex-start; }
+            .section-actions { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-seedling"></i></div>
+        <div>
+            <div class="brand-name">AGRON</div>
+            <div class="brand-sub">SMART AGRICULTURE</div>
+        </div>
+    </div>
+
+    <div class="side-content">
+        <div class="nav-label">USER MANAGEMENT</div>
+        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
+        <a th:href="@{/admin/farmers}" class="nav-link"><i class="fa-solid fa-tractor"></i> Farmers</a>
+        <a th:href="@{/admin/general-users}" class="nav-link"><i class="fa-solid fa-user"></i> General Users</a>
+        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
+        <a th:href="@{/admin/blocked-users}" class="nav-link"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+
+        <div class="nav-label">AGRICULTURE MANAGEMENT</div>
+        <a th:href="@{/admin/crop-information}" class="nav-link"><i class="fa-solid fa-leaf"></i> Crop Information</a>
+        <a th:href="@{/admin/disease-reports}" class="nav-link"><i class="fa-solid fa-virus"></i> Disease Reports</a>
+        <a th:href="@{/admin/soil-reports}" class="nav-link"><i class="fa-solid fa-flask"></i> Soil Reports</a>
+        <a th:href="@{/admin/mandi-prices}" class="nav-link"><i class="fa-solid fa-chart-line"></i> Mandi Prices</a>
+        <a th:href="@{/admin/government-schemes}" class="nav-link"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
+        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-book-open"></i> Agricultural Content</a>
+
+        <div class="nav-label">PLATFORM MANAGEMENT</div>
+        <a th:href="@{/admin/marketplace-management}" class="nav-link"><i class="fa-solid fa-store"></i> Marketplace</a>
+        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+        <a th:href="@{/admin/support-complaints}" class="nav-link"><i class="fa-solid fa-headset"></i> Support & Complaints</a>
+        <a th:href="@{/admin/feedback-management}" class="nav-link"><i class="fa-solid fa-comments"></i> Feedback Management</a>
+
+        <div class="nav-label">ANALYTICS & REPORTS</div>
+        <a th:href="@{/admin/platform-analytics}" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Platform Analytics</a>
+        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-robot"></i> AI Usage</a>
+        <a th:href="@{/admin/farmer-activity}" class="nav-link"><i class="fa-solid fa-chart-column"></i> Farmer Activity</a>
+        <a th:href="@{/admin/system-reports}" class="nav-link"><i class="fa-solid fa-file-lines"></i> System Reports</a>
+
+        <div class="nav-label">SYSTEM MANAGEMENT</div>
+        <a th:href="@{/admin/admin-profile}" class="nav-link"><i class="fa-solid fa-id-card"></i> Admin Profile</a>
+        <a th:href="@{/admin/account-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> Account Settings</a>
+        <a th:href="@{/admin/system-settings}" class="nav-link active"><i class="fa-solid fa-sliders"></i> System Settings</a>
+    </div>
+
+    <div class="side-footer">
+        <div class="admin-info">
+            <div class="avatar">AD</div>
+            <div>
+                <div class="admin-name" th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</div>
+                <div class="admin-role">System Administrator</div>
+            </div>
+        </div>
+        <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> Admin Profile</a>
+        <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> Account Settings</a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" style="width:100%;border:0;background:transparent;text-align:left;cursor:pointer;color:#69796e;font-size:12px;padding:9px 12px;">
+                <i class="fa-solid fa-right-from-bracket" style="margin-right:9px;"></i> Logout
+            </button>
+        </form>
+    </div>
+</aside>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+<main class="main">
+    <header class="topbar">
+        <div class="top-left">
+            <button class="menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+            <div class="page-context">System Management / <strong>System Settings</strong></div>
+        </div>
+
+        <div class="top-right">
+            <div class="top-date" id="currentDate"></div>
+            <button class="icon-btn" title="Notifications" onclick="toggleDropdown('notificationDropdown')">
+                <i class="fa-regular fa-bell"></i>
+                <span class="notification-dot"></span>
+            </button>
+            <div class="profile-wrap">
+                <button class="profile-btn" onclick="toggleDropdown('profileDropdown')">
+                    <div class="avatar">AD</div>
+                    <span>
+                        <span th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</span>
+                        <small>Administrator</small>
+                    </span>
+                    <i class="fa-solid fa-chevron-down" style="font-size:10px;color:#89968d;"></i>
+                </button>
+                <div class="dropdown" id="profileDropdown">
+                    <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> My Profile</a>
+                    <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> Account Settings</a>
+                    <a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+        <div class="dropdown" id="notificationDropdown" style="top:65px;right:95px;">
+            <a href="#"><i class="fa-solid fa-circle-info"></i> System settings are available here.</a>
+        </div>
+    </header>
+
+    <section class="content">
+        <div class="welcome-row">
+            <div>
+                <h1>System Settings</h1>
+                <p>Configure AGRON platform preferences, notifications, security and system operations.</p>
+            </div>
+            <button class="btn btn-primary" onclick="saveCurrentSettings()">
+                <i class="fa-solid fa-floppy-disk"></i> Save Changes
+            </button>
+        </div>
+
+        <div class="status-card">
+            <div class="status-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+                <strong>AGRON System is Running</strong>
+                <span>Platform settings and configuration management.</span>
+            </div>
+        </div>
+
+        <div class="settings-layout">
+
+            <nav class="settings-nav">
+                <div class="settings-nav-title">SETTINGS MENU</div>
+                <button class="settings-tab active" data-section="general">
+                    <i class="fa-solid fa-sliders"></i> General Settings
+                </button>
+                <button class="settings-tab" data-section="platform">
+                    <i class="fa-solid fa-globe"></i> Platform Settings
+                </button>
+                <button class="settings-tab" data-section="notifications">
+                    <i class="fa-regular fa-bell"></i> Notifications
+                </button>
+                <button class="settings-tab" data-section="security">
+                    <i class="fa-solid fa-shield-halved"></i> Security Settings
+                </button>
+                <button class="settings-tab" data-section="maintenance">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> Maintenance
+                </button>
+                <button class="settings-tab" data-section="ai">
+                    <i class="fa-solid fa-robot"></i> AI Configuration
+                </button>
+            </nav>
+
+            <div class="settings-content">
+
+                <!-- GENERAL SETTINGS -->
+                <section class="settings-section active" id="general">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2><i class="fa-solid fa-sliders" style="color:#25834d;margin-right:7px;"></i> General Settings</h2>
+                                <p>Manage the basic information and default preferences of AGRON.</p>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="field-grid">
+                                <div class="field">
+                                    <label>Platform Name</label>
+                                    <input type="text" id="platformName" name="platformName"
+                                           th:value="${platformName != null ? platformName : 'AGRON'}">
+                                </div>
+                                <div class="field">
+                                    <label>Platform Tagline</label>
+                                    <input type="text" id="tagline" name="tagline"
+                                           th:value="${tagline != null ? tagline : 'Smart Agriculture. Smarter Decisions. Better Farming.'}">
+                                </div>
+                                <div class="field">
+                                    <label>Support Email</label>
+                                    <input type="email" id="supportEmail" name="supportEmail"
+                                           th:value="${supportEmail}" placeholder="support@agron.com">
+                                </div>
+                                <div class="field">
+                                    <label>Contact Number</label>
+                                    <input type="tel" id="contactNumber" name="contactNumber"
+                                           th:value="${contactNumber}" placeholder="+91 00000 00000">
+                                </div>
+                                <div class="field">
+                                    <label>Default Language</label>
+                                    <select id="defaultLanguage" name="defaultLanguage">
+                                        <option value="English" th:selected="${defaultLanguage == 'English' or defaultLanguage == null}">English</option>
+                                        <option value="Hindi" th:selected="${defaultLanguage == 'Hindi'}">Hindi</option>
+                                        <option value="Marathi" th:selected="${defaultLanguage == 'Marathi'}">Marathi</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Default Time Zone</label>
+                                    <select id="timezone" name="timezone">
+                                        <option value="Asia/Kolkata" selected>India Standard Time (IST)</option>
+                                        <option value="UTC">UTC</option>
+                                    </select>
+                                </div>
+                                <div class="field full">
+                                    <label>Platform Description</label>
+                                    <textarea id="platformDescription" name="platformDescription"
+                                              placeholder="Enter platform description..."
+                                              th:text="${platformDescription}"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn-light" onclick="resetSection('general')">Reset</button>
+                        <button class="btn btn-primary" onclick="saveCurrentSettings()">Save General Settings</button>
+                    </div>
+                </section>
+
+                <!-- PLATFORM SETTINGS -->
+                <section class="settings-section" id="platform">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2><i class="fa-solid fa-globe" style="color:#25834d;margin-right:7px;"></i> Platform Settings</h2>
+                                <p>Control user access and general platform behaviour.</p>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Allow New User Registration</strong>
+                                    <p>Allow new farmers and general users to create accounts.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="registrationEnabled" name="registrationEnabled"
+                                           th:checked="${registrationEnabled == null or registrationEnabled}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Enable Marketplace</strong>
+                                    <p>Allow users to access agriculture marketplace features.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="marketplaceEnabled" name="marketplaceEnabled"
+                                           th:checked="${marketplaceEnabled == null or marketplaceEnabled}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Enable Government Schemes</strong>
+                                    <p>Display government agriculture schemes to platform users.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="schemesEnabled" name="schemesEnabled"
+                                           th:checked="${schemesEnabled == null or schemesEnabled}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Enable Weather Services</strong>
+                                    <p>Allow weather information and alert services.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="weatherEnabled" name="weatherEnabled"
+                                           th:checked="${weatherEnabled == null or weatherEnabled}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Enable Soil Reports</strong>
+                                    <p>Allow farmers to submit and view soil test reports.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="soilReportsEnabled" name="soilReportsEnabled"
+                                           th:checked="${soilReportsEnabled == null or soilReportsEnabled}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Enable AI Disease Detection</strong>
+                                    <p>Allow users to access AI-based crop disease detection.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="aiDiseaseEnabled" name="aiDiseaseEnabled"
+                                           th:checked="${aiDiseaseEnabled == null or aiDiseaseEnabled}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn-light" onclick="resetSection('platform')">Reset</button>
+                        <button class="btn btn-primary" onclick="saveCurrentSettings()">Save Platform Settings</button>
+                    </div>
+                </section>
+
+                <!-- NOTIFICATION SETTINGS -->
+                <section class="settings-section" id="notifications">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2><i class="fa-regular fa-bell" style="color:#25834d;margin-right:7px;"></i> Notification Preferences</h2>
+                                <p>Configure platform notifications and alert preferences.</p>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Email Notifications</strong>
+                                    <p>Send important platform notifications through email.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="emailNotifications" name="emailNotifications" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>New User Alerts</strong>
+                                    <p>Notify administrators when a new user registers.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="newUserAlerts" name="newUserAlerts" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>System Error Alerts</strong>
+                                    <p>Receive notifications about application errors and failures.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="errorAlerts" name="errorAlerts" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>AI Activity Alerts</strong>
+                                    <p>Receive alerts about AI service usage and availability.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="aiAlerts" name="aiAlerts">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Daily System Summary</strong>
+                                    <p>Receive a daily summary of important platform activities.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="dailySummary" name="dailySummary">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn-light" onclick="resetSection('notifications')">Reset</button>
+                        <button class="btn btn-primary" onclick="saveCurrentSettings()">Save Notification Settings</button>
+                    </div>
+                </section>
+
+                <!-- SECURITY SETTINGS -->
+                <section class="settings-section" id="security">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2><i class="fa-solid fa-shield-halved" style="color:#25834d;margin-right:7px;"></i> Security Settings</h2>
+                                <p>Manage authentication and platform security preferences.</p>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="field-grid">
+                                <div class="field">
+                                    <label>Maximum Login Attempts</label>
+                                    <input type="number" id="maxLoginAttempts" name="maxLoginAttempts"
+                                           min="1" max="10" value="3">
+                                    <div class="field-hint">Maximum unsuccessful login attempts allowed.</div>
+                                </div>
+                                <div class="field">
+                                    <label>Account Lock Duration (Minutes)</label>
+                                    <input type="number" id="lockDuration" name="lockDuration"
+                                           min="1" max="1440" value="5">
+                                    <div class="field-hint">Duration before another login attempt is allowed.</div>
+                                </div>
+                                <div class="field">
+                                    <label>Session Timeout (Minutes)</label>
+                                    <input type="number" id="sessionTimeout" name="sessionTimeout"
+                                           min="5" max="1440" value="30">
+                                </div>
+                                <div class="field">
+                                    <label>Password Minimum Length</label>
+                                    <input type="number" id="passwordLength" name="passwordLength"
+                                           min="6" max="32" value="8">
+                                </div>
+                            </div>
+
+                            <div style="height:20px;"></div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Enable Account Lockout</strong>
+                                    <p>Temporarily lock accounts after repeated unsuccessful login attempts.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="accountLockout" name="accountLockout" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Require Email Verification</strong>
+                                    <p>Require users to verify their email addresses during registration.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="emailVerification" name="emailVerification">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Enable Secure HTTPS</strong>
+                                    <p>Use HTTPS for secure communication when deployed with SSL configured.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="httpsEnabled" name="httpsEnabled">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn-light" onclick="resetSection('security')">Reset</button>
+                        <button class="btn btn-primary" onclick="saveCurrentSettings()">Save Security Settings</button>
+                    </div>
+                </section>
+
+                <!-- MAINTENANCE SETTINGS -->
+                <section class="settings-section" id="maintenance">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2><i class="fa-solid fa-screwdriver-wrench" style="color:#25834d;margin-right:7px;"></i> Maintenance & Operations</h2>
+                                <p>Manage maintenance mode and operational preferences.</p>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="warning-card">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <div>
+                                    <strong>Important: Maintenance Mode</strong>
+                                    <p>Enabling maintenance mode may restrict access for regular users. Make sure the backend supports this setting before activating it.</p>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Maintenance Mode</strong>
+                                    <p>Temporarily restrict normal platform access during maintenance.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="maintenanceMode" name="maintenanceMode">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Enable System Logging</strong>
+                                    <p>Record application events for troubleshooting and monitoring.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="systemLogging" name="systemLogging" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Enable Error Tracking</strong>
+                                    <p>Track application errors for system maintenance.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="errorTracking" name="errorTracking" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div style="height:20px;"></div>
+
+                            <div class="field">
+                                <label>Maintenance Message</label>
+                                <textarea id="maintenanceMessage" name="maintenanceMessage"
+                                          placeholder="We are improving AGRON. Please try again later."></textarea>
+                                <div class="field-hint">Message shown to users during maintenance, if implemented by the backend.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn-light" onclick="resetSection('maintenance')">Reset</button>
+                        <button class="btn btn-primary" onclick="saveCurrentSettings()">Save Maintenance Settings</button>
+                    </div>
+                </section>
+
+                <!-- AI CONFIGURATION -->
+                <section class="settings-section" id="ai">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2><i class="fa-solid fa-robot" style="color:#25834d;margin-right:7px;"></i> AI Configuration</h2>
+                                <p>Manage AI service preferences for AGRON intelligent agriculture features.</p>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="status-card">
+                                <div class="status-icon"><i class="fa-solid fa-brain"></i></div>
+                                <div>
+                                    <strong>AI Service Configuration</strong>
+                                    <span>Configure AI feature availability and request handling.</span>
+                                </div>
+                            </div>
+
+                            <div class="field-grid">
+                                <div class="field">
+                                    <label>AI Provider</label>
+                                    <select id="aiProvider" name="aiProvider">
+                                        <option value="Groq">Groq</option>
+                                        <option value="OpenAI">OpenAI</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>AI Model Name</label>
+                                    <input type="text" id="aiModel" name="aiModel"
+                                           placeholder="Enter configured model name">
+                                </div>
+                                <div class="field">
+                                    <label>Request Timeout (Seconds)</label>
+                                    <input type="number" id="aiTimeout" name="aiTimeout"
+                                           min="10" max="600" value="60">
+                                </div>
+                                <div class="field">
+                                    <label>Maximum Requests Per Minute</label>
+                                    <input type="number" id="aiRateLimit" name="aiRateLimit"
+                                           min="1" max="1000" value="60">
+                                </div>
+                            </div>
+
+                            <div style="height:20px;"></div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>Enable AI Services</strong>
+                                    <p>Allow AGRON to use configured AI services.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="aiEnabled" name="aiEnabled" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>AI Disease Detection</strong>
+                                    <p>Enable AI-powered crop disease identification.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="aiDiseaseDetection" name="aiDiseaseDetection" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <strong>AI Crop Advisory</strong>
+                                    <p>Enable AI-based crop recommendations and farming guidance.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="aiCropAdvisory" name="aiCropAdvisory" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="warning-card" style="margin-top:20px;margin-bottom:0;">
+                                <i class="fa-solid fa-lock"></i>
+                                <div>
+                                    <strong>API Key Security</strong>
+                                    <p>Keep AI provider API keys in environment variables or secure server-side configuration. Never expose secret keys in HTML or browser JavaScript.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn-light" onclick="resetSection('ai')">Reset</button>
+                        <button class="btn btn-primary" onclick="saveCurrentSettings()">Save AI Settings</button>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+
+        <div class="page-footer">© 2026 AGRON · Smart Agriculture · Admin Console</div>
+    </section>
+</main>
+
+<div class="toast" id="toast">
+    <i class="fa-solid fa-circle-check" style="margin-right:7px;"></i>
+    <span id="toastMessage">Settings saved.</span>
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarBackdrop').classList.toggle('show');
+    }
+
+    function toggleDropdown(id) {
+        document.querySelectorAll('.dropdown').forEach(dropdown => {
+            if (dropdown.id !== id) dropdown.classList.remove('show');
+        });
+        document.getElementById(id).classList.toggle('show');
+    }
+
+    document.addEventListener('click', function(event) {
+        if (!event.target.closest('.profile-wrap') &&
+            !event.target.closest('#notificationDropdown') &&
+            !event.target.closest('.icon-btn')) {
+            document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show'));
+        }
+    });
+
+    document.getElementById('currentDate').textContent =
+        new Date().toLocaleDateString('en-IN', {
+            day: '2-digit', month: 'short', year: 'numeric'
+        });
+
+    // Settings tab navigation
+    document.querySelectorAll('.settings-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            const sectionId = this.dataset.section;
+
+            document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+
+            this.classList.add('active');
+            document.getElementById(sectionId).classList.add('active');
+        });
+    });
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMessage').textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Collect currently visible section settings
+    function saveCurrentSettings() {
+        const activeSection = document.querySelector('.settings-section.active');
+        if (!activeSection) return;
+
+        const settings = {};
+
+        activeSection.querySelectorAll('input, select, textarea').forEach(input => {
+            if (!input.name) return;
+            settings[input.name] = input.type === 'checkbox' ? input.checked : input.value;
+        });
+
+        // This is a frontend preview. Connect this payload to your Spring Boot save endpoint.
+        console.log('Settings to save:', settings);
+        showToast('Settings prepared. Connect the backend to save permanently.');
+    }
+
+    function resetSection(sectionId) {
+        const section = document.getElementById(sectionId);
+        if (!section) return;
+
+        section.querySelectorAll('input, select, textarea').forEach(input => {
+            if (input.type === 'checkbox') {
+                input.checked = input.defaultChecked;
+            } else {
+                input.value = input.defaultValue;
+            }
+        });
+
+        showToast('Section values have been reset.');
+    }
+</script>
+
+</body>
+</html>

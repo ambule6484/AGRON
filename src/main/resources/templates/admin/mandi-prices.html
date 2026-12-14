@@ -1,470 +1,698 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AGRON | Mandi Prices</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGRON | Mandi Prices</title>
 
-    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
-    <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'}">
+<meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
+<meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'}">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <style>
-        :root {
-            --sidebar-w: 272px;
-            --bg: #f5f8f5;
-            --surface: #ffffff;
-            --primary: #166534;
-            --primary-dark: #14532d;
-            --green: #1f8a55;
-            --lime: #79ad36;
-            --text: #1d2b21;
-            --muted: #7b897e;
-            --border: #e5ece6;
-            --shadow: 0 5px 20px rgba(25, 65, 39, .055);
-            --radius: 16px;
-        }
+<style>
+/* =========================================================
+   1. THEME TOKENS (shared with Admin Dashboard)
+   ========================================================= */
+:root{
+ --sidebar-w:280px;
+ --toggle-size:38px;
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+ --bg:#f6f9f6;
+ --sidebar:#ffffff;
+ --surface:#ffffff;
+ --surface-hover:#f1f8f2;
+ --border:#e4ebe5;
+ --border-strong:#d3dfd5;
 
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-        }
+ --heading:#1b3023;
+ --text:#425348;
+ --muted:#849187;
 
-        button, input, select { font: inherit; }
-        a { text-decoration: none; color: inherit; }
+ --green:#23834f;
+ --green-deep:#176b43;
+ --lime:#6f9f46;
+ --green-soft:#eef7ef;
+ --green-tint:#e2f1e5;
+ --green-line:#d6e9da;
 
-        .sidebar {
-            width: var(--sidebar-w);
-            height: 100vh;
-            position: fixed;
-            inset: 0 auto 0 0;
-            background: #fff;
-            border-right: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            z-index: 1000;
-            transition: transform .3s ease;
-        }
+ --danger:#d94d4d;
+ --danger-bg:#fff3f2;
+ --danger-border:#f4ceca;
+ --warning:#bd8527;
 
-        .brand {
-            height: 82px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 25px;
-            border-bottom: 1px solid var(--border);
-        }
+ --radius:14px;
+ --radius-sm:10px;
+ --shadow:0 2px 12px rgba(27,48,35,.05);
+ --shadow-lg:0 12px 32px rgba(27,48,35,.10);
+ --ease:cubic-bezier(.4,0,.2,1);
+}
 
-        .brand-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 13px;
-            display: grid;
-            place-items: center;
-            color: #fff;
-            font-size: 21px;
-            background: linear-gradient(135deg, #14532d, #1f8a55, #79ad36);
-        }
+/* =========================================================
+   2. BASE
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+ font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+ font-size:14px;line-height:1.5;color:var(--text);background:var(--bg);
+ min-height:100vh;overflow-x:hidden
+}
+body.no-scroll{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#d3dfd5;border-radius:10px}
 
-        .brand-name { font-size: 23px; font-weight: 800; letter-spacing: 1px; color: var(--primary-dark); }
-        .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; font-weight: 700; }
+.card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--radius);box-shadow:var(--shadow)
+}
 
-        .side-scroll { flex: 1; overflow-y: auto; padding: 18px 14px; }
+/* =========================================================
+   3. SIDEBAR
+   ========================================================= */
+.sidebar{
+ position:fixed;top:0;bottom:0;left:0;z-index:1000;width:var(--sidebar-w);
+ display:flex;flex-direction:column;
+ background:linear-gradient(180deg,#f3faf4 0,#ffffff 170px);
+ border-right:1px solid var(--border);
+ transition:transform .3s var(--ease),visibility 0s linear 0s
+}
+.sidebar-brand{
+ display:flex;align-items:center;gap:14px;flex-shrink:0;
+ padding:20px 22px 18px;margin:0 0 6px;border-bottom:1px solid var(--border)
+}
+.brand-icon{
+ width:46px;height:46px;flex-shrink:0;display:grid;place-items:center;border-radius:14px;
+ font-size:21px;color:#fff;background:linear-gradient(145deg,#38a76b,var(--green-deep));
+ box-shadow:0 6px 14px rgba(35,131,79,.28),inset 0 1px 0 rgba(255,255,255,.28)
+}
+.brand-name{font-size:23px;font-weight:800;letter-spacing:2px;line-height:1.1;color:var(--heading)}
+.brand-tagline{display:block;margin-top:3px;font-size:11.5px;font-weight:600;letter-spacing:.4px;color:var(--green)}
 
-        .nav-label {
-            font-size: 10px;
-            font-weight: 800;
-            color: #9aa69d;
-            letter-spacing: 1.2px;
-            padding: 15px 12px 8px;
-            text-transform: uppercase;
-        }
+.sidebar-scroll{
+ flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 16px;
+ scrollbar-width:thin;scrollbar-color:#cfdcd2 transparent
+}
+.sidebar-scroll::-webkit-scrollbar{width:5px}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:#cfdcd2}
 
-        .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 11px 13px;
-            border-radius: 10px;
-            color: #66756a;
-            font-size: 13px;
-            font-weight: 600;
-            margin: 3px 0;
-            transition: .2s;
-        }
+.nav-label{
+ display:flex;align-items:center;gap:10px;padding:18px 10px 8px;
+ font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#8a9a8f
+}
+.nav-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
 
-        .nav-link i { width: 19px; text-align: center; font-size: 15px; }
-        .nav-link:hover { background: #f0f7f1; color: var(--primary); }
-        .nav-link.active {
-            background: #eaf5ec;
-            color: var(--primary);
-            font-weight: 800;
-        }
+.nav-link{
+ position:relative;display:flex;align-items:center;gap:12px;width:100%;
+ padding:6px 10px 6px 7px;margin:2px 0;border:1px solid transparent;border-radius:12px;
+ background:none;font-size:13.5px;font-weight:500;line-height:1.3;text-align:left;color:var(--text);
+ transition:background .2s var(--ease),color .2s var(--ease),transform .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)
+}
+.nav-link i{
+ width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;border-radius:9px;
+ font-size:13px;color:#6f8577;background:#f2f6f3;
+ transition:background .2s var(--ease),color .2s var(--ease)
+}
+.nav-link:hover{background:var(--surface-hover);color:var(--green-deep);transform:translateX(3px)}
+.nav-link:hover i{background:var(--green-tint);color:var(--green)}
+.nav-link.active{
+ background:var(--green-soft);border-color:var(--green-line);color:var(--green-deep);font-weight:700;
+ box-shadow:0 2px 8px rgba(35,131,79,.08)
+}
+.nav-link.active::before{
+ content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 4px 4px 0;background:var(--green)
+}
+.nav-link.active i{background:var(--green);color:#fff;box-shadow:0 3px 8px rgba(35,131,79,.30)}
+.nav-empty{display:none;padding:18px 12px;font-size:12.5px;color:var(--muted)}
 
-        .sidebar-bottom { padding: 15px; border-top: 1px solid var(--border); }
-        .admin-mini { display: flex; align-items: center; gap: 10px; padding: 8px; }
-        .avatar {
-            width: 37px; height: 37px; border-radius: 50%;
-            background: linear-gradient(135deg, #14532d, #79ad36);
-            display: grid; place-items: center; color: white; font-weight: 800;
-        }
-        .admin-mini strong { display: block; font-size: 12px; }
-        .admin-mini small { color: var(--muted); font-size: 10px; }
+.sidebar-footer{
+ flex-shrink:0;padding:12px 14px 14px;border-top:1px solid var(--border);background:#fff;
+ box-shadow:0 -10px 18px -12px rgba(27,48,35,.14)
+}
+.profile-card{
+ display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;
+ background:var(--green-soft);border:1px solid var(--green-line)
+}
+.avatar{
+ position:relative;width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;
+ font-size:16px;font-weight:700;color:#fff;background:linear-gradient(145deg,#38a76b,var(--green-deep));
+ box-shadow:0 0 0 3px #fff
+}
+.profile-card .avatar::after{
+ content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;
+ background:#34c26f;border:2px solid #fff
+}
+.sidebar-user-text{min-width:0}
+.sidebar-user-text strong{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--heading)}
+.sidebar-user-text small{display:block;font-size:12px;color:var(--green-deep)}
 
-        .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+.acct-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.acct-btn{
+ display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;
+ border:1px solid var(--border);border-radius:12px;background:#fff;
+ font-size:11.5px;font-weight:600;line-height:1.2;color:var(--text);
+ transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease),box-shadow .2s var(--ease)
+}
+.acct-btn i{font-size:15px;color:var(--green)}
+.acct-btn:hover{background:var(--surface-hover);border-color:var(--green-line);color:var(--green-deep);transform:translateY(-2px);box-shadow:0 6px 14px rgba(27,48,35,.08)}
+.acct-btn.active{background:var(--green-soft);border-color:var(--green);color:var(--green-deep)}
+.acct-btn.nav-logout{color:var(--danger);border-color:var(--danger-border);background:var(--danger-bg)}
+.acct-btn.nav-logout i{color:var(--danger)}
+.acct-btn.nav-logout:hover{background:#ffe7e5;border-color:var(--danger);color:var(--danger)}
+.acct-btn:disabled{opacity:.7;cursor:wait}
 
-        .topbar {
-            height: 76px;
-            background: rgba(255,255,255,.96);
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 32px;
-            position: sticky;
-            top: 0;
-            z-index: 500;
-        }
+.sidebar-overlay{
+ position:fixed;inset:0;z-index:900;background:rgba(15,30,20,.42);
+ opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility .3s
+}
+.sidebar-overlay.show{opacity:1;visibility:visible}
 
-        .top-left { display: flex; align-items: center; gap: 15px; }
-        .menu-btn {
-            display: none; border: 0; background: #f0f5f0;
-            width: 39px; height: 39px; border-radius: 10px;
-            color: var(--primary); cursor: pointer;
-        }
+/* =========================================================
+   4. SIDEBAR TOGGLE (floating)
+   ========================================================= */
+.sidebar-toggle{
+ position:fixed;top:28px;left:calc(var(--sidebar-w) - (var(--toggle-size) / 2));z-index:1100;
+ width:var(--toggle-size);height:var(--toggle-size);display:grid;place-items:center;
+ border-radius:50%;border:1px solid var(--border-strong);background:#fff;color:var(--green-deep);
+ font-size:15px;box-shadow:0 3px 10px rgba(27,48,35,.12);
+ transition:left .3s var(--ease),transform .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease)
+}
+.sidebar-toggle:hover{background:var(--green-soft);box-shadow:0 5px 14px rgba(27,48,35,.16);transform:scale(1.07)}
+.sidebar-toggle:active{transform:scale(.93)}
 
-        .breadcrumb { font-size: 12px; color: var(--muted); }
-        .breadcrumb strong { color: var(--primary); }
+/* =========================================================
+   5. MAIN + TOPBAR
+   ========================================================= */
+.main{
+ margin-left:var(--sidebar-w);min-width:0;min-height:100vh;padding:0 32px 30px;
+ transition:margin-left .3s var(--ease),padding .3s var(--ease)
+}
+.topbar{
+ position:sticky;top:12px;z-index:60;display:flex;align-items:center;gap:12px;
+ padding:11px 14px;margin:14px 0 24px
+}
+.icon-btn{
+ position:relative;width:40px;height:40px;display:grid;place-items:center;flex-shrink:0;border-radius:var(--radius-sm);
+ border:1px solid var(--border);background:#fff;color:var(--text);
+ transition:background .2s,color .2s,transform .2s
+}
+.icon-btn:hover{background:var(--surface-hover);color:var(--green-deep);transform:translateY(-1px)}
+.notification-dot{
+ position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;
+ background:#ef6464;border:2px solid #fff
+}
+.page-title-block{min-width:170px}
+.page-heading-sm{font-size:20px;font-weight:700;line-height:1.2;color:var(--heading)}
+.breadcrumb{margin-top:2px;font-size:12px;color:var(--muted)}
+.search{position:relative;flex:1;max-width:340px;margin-left:auto}
+.search i{position:absolute;left:13px;top:13px;font-size:13px;color:var(--muted);pointer-events:none}
+.search input{
+ width:100%;height:40px;padding:0 12px 0 36px;background:#f8fbf8;border:1px solid var(--border);
+ border-radius:var(--radius-sm);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s
+}
+.search input::placeholder{color:#a0aca3}
+.search input:focus{border-color:#7fbf92;background:#fff;box-shadow:0 0 0 3px rgba(35,131,79,.10)}
+.top-date{font-size:12px;color:var(--muted);white-space:nowrap}
 
-        .top-right { display: flex; align-items: center; gap: 18px; }
-        .top-date { font-size: 12px; color: var(--muted); }
-        .top-icon {
-            width: 38px; height: 38px; border-radius: 11px;
-            background: #f4f7f4; color: #607267;
-            display: grid; place-items: center; position: relative;
-        }
-        .notification-dot {
-            position: absolute; top: 8px; right: 8px;
-            width: 7px; height: 7px; background: #ef6464;
-            border-radius: 50%; border: 1px solid white;
-        }
+.dd{position:relative}
+.dd-menu{
+ position:absolute;right:0;top:50px;z-index:80;width:230px;padding:8px;background:#fff;
+ border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);
+ opacity:0;visibility:hidden;transform:translateY(-6px);
+ transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s
+}
+.dd.open .dd-menu{opacity:1;visibility:visible;transform:none}
+.dd-menu h4{padding:8px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.dd-menu a,.dd-menu button,.dd-menu .dd-text{
+ display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:0;background:none;
+ border-radius:8px;font-size:13px;font-weight:500;text-align:left;color:var(--text);
+ transition:background .2s,color .2s
+}
+.dd-menu a i,.dd-menu .dd-text i{width:16px;text-align:center;color:var(--green)}
+.dd-menu a:hover,.dd-menu button:hover{background:var(--surface-hover);color:var(--green-deep)}
+.dd-menu .dd-danger,.dd-menu .dd-danger i{color:var(--danger)}
+.dd-menu .dd-danger:hover{background:var(--danger-bg);color:var(--danger)}
+.user-btn{
+ display:flex;align-items:center;gap:9px;padding:4px 12px 4px 4px;border-radius:30px;
+ background:#fff;border:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text);
+ transition:background .2s
+}
+.user-btn:hover{background:var(--surface-hover)}
+.user-btn .avatar{width:32px;height:32px;font-size:14px;box-shadow:none}
+.user-btn .fa-chevron-down{font-size:10px;color:var(--muted)}
 
-        .profile-menu { position: relative; }
-        .profile-trigger {
-            display: flex; align-items: center; gap: 9px;
-            border: 0; background: transparent; cursor: pointer; text-align: left;
-        }
-        .profile-trigger .avatar { width: 38px; height: 38px; }
-        .profile-trigger strong { display: block; font-size: 12px; }
-        .profile-trigger small { font-size: 10px; color: var(--muted); }
-        .dropdown {
-            display: none; position: absolute; right: 0; top: 50px;
-            width: 190px; padding: 8px; background: white;
-            border: 1px solid var(--border); border-radius: 12px;
-            box-shadow: var(--shadow); z-index: 100;
-        }
-        .dropdown.show { display: block; }
-        .dropdown a, .dropdown button {
-            display: flex; width: 100%; gap: 9px; align-items: center;
-            padding: 10px; border: 0; background: none; cursor: pointer;
-            border-radius: 8px; font-size: 12px; color: #526257;
-        }
-        .dropdown a:hover, .dropdown button:hover { background: #f0f7f1; color: var(--primary); }
+/* =========================================================
+   6. PAGE CONTENT
+   ========================================================= */
+.content{max-width:1600px;margin:0 auto}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.page-heading h1{font-size:24px;font-weight:700;line-height:1.25;color:var(--heading)}
+.page-heading p{margin-top:5px;font-size:13px;color:var(--muted)}
+.heading-tag{
+ display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:30px;
+ background:var(--green-soft);border:1px solid var(--green-line);color:var(--green-deep);
+ font-size:12px;font-weight:600;white-space:nowrap
+}
 
-        .content { padding: 30px 32px; max-width: 1600px; margin: auto; }
+.info-banner{
+ position:relative;overflow:hidden;display:flex;gap:13px;align-items:flex-start;margin-bottom:22px;
+ padding:16px 20px;border:1px solid var(--green-line);border-left:5px solid var(--green);
+ border-radius:var(--radius);background:linear-gradient(120deg,#ffffff 45%,#eef7ef);box-shadow:var(--shadow)
+}
+.info-banner > i{margin-top:3px;color:var(--green)}
+.info-banner strong{display:block;margin-bottom:3px;font-size:14px;font-weight:600;color:var(--heading)}
+.info-banner p{font-size:13px;line-height:1.6;color:var(--text)}
 
-        .page-heading {
-            display: flex; justify-content: space-between;
-            align-items: center; gap: 15px; margin-bottom: 25px;
-        }
-        .page-heading h1 { font-size: 25px; font-weight: 800; letter-spacing: -.5px; }
-        .page-heading p { color: var(--muted); font-size: 13px; margin-top: 5px; }
-        .heading-tag {
-            display: inline-flex; align-items: center; gap: 7px;
-            padding: 8px 12px; background: #eaf5ec; color: var(--primary);
-            border-radius: 9px; font-size: 11px; font-weight: 700;
-        }
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stat-card{
+ position:relative;overflow:hidden;padding:18px;
+ transition:transform .25s var(--ease),box-shadow .25s var(--ease)
+}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.stat-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent,var(--green))}
+.stat-card.s-green{--accent:#23834f}
+.stat-card.s-blue{--accent:#3b82f6}
+.stat-card.s-orange{--accent:#f97316}
+.stat-card.s-purple{--accent:#8b5cf6}
+.stat-top{display:flex;align-items:center;justify-content:space-between}
+.stat-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;font-size:16px}
+.stat-icon.green{background:#e8f5eb;color:#23834b}
+.stat-icon.blue{background:#eaf2fc;color:#3976bd}
+.stat-icon.orange{background:#fff3e5;color:#dc8b32}
+.stat-icon.purple{background:#f2edfc;color:#8761c5}
+.stat-value{margin-top:14px;font-size:28px;font-weight:700;line-height:1.15;color:var(--heading)}
+.stat-label{margin-top:4px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.stat-note{margin-top:8px;font-size:11.5px;font-weight:600;color:#23834b}
 
-        .stats-grid {
-            display: grid; grid-template-columns: repeat(4, 1fr);
-            gap: 17px; margin-bottom: 23px;
-        }
-        .stat-card {
-            background: white; border: 1px solid var(--border);
-            border-radius: var(--radius); padding: 19px;
-            box-shadow: var(--shadow);
-        }
-        .stat-top { display: flex; align-items: center; justify-content: space-between; }
-        .stat-icon {
-            width: 42px; height: 42px; border-radius: 12px;
-            display: grid; place-items: center; font-size: 17px;
-        }
-        .stat-icon.green { background: #e8f5eb; color: #23834b; }
-        .stat-icon.blue { background: #eaf2fc; color: #3976bd; }
-        .stat-icon.orange { background: #fff3e5; color: #dc8b32; }
-        .stat-icon.purple { background: #f2edfc; color: #8761c5; }
-        .stat-value { font-size: 26px; font-weight: 800; margin-top: 13px; }
-        .stat-label { color: var(--muted); font-size: 12px; margin-top: 3px; }
-        .stat-note { font-size: 10px; color: #23834b; margin-top: 9px; font-weight: 700; }
+/* PANEL */
+.panel{margin-bottom:22px;overflow:hidden}
+.panel-header{
+ display:flex;justify-content:space-between;align-items:center;gap:12px;
+ padding:20px 22px;border-bottom:1px solid var(--border)
+}
+.panel-header h2{font-size:16px;font-weight:600;color:var(--heading)}
+.panel-header h2 i{margin-right:7px;color:var(--green)}
+.panel-header p{margin-top:3px;font-size:12px;color:var(--muted)}
 
-        .panel {
-            background: white; border: 1px solid var(--border);
-            border-radius: var(--radius); box-shadow: var(--shadow);
-            margin-bottom: 22px; overflow: hidden;
-        }
-        .panel-header {
-            padding: 19px 22px; display: flex; justify-content: space-between;
-            align-items: center; border-bottom: 1px solid var(--border);
-            gap: 12px;
-        }
-        .panel-header h2 { font-size: 15px; font-weight: 800; }
-        .panel-header p { color: var(--muted); font-size: 11px; margin-top: 4px; }
+.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 22px;border-bottom:1px solid var(--border)}
+.search-box{position:relative;flex:1;min-width:210px}
+.search-box i{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);pointer-events:none}
+.search-box input{
+ width:100%;height:40px;padding:0 12px 0 36px;background:#f8fbf8;border:1px solid var(--border);
+ border-radius:var(--radius-sm);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s
+}
+.search-box input::placeholder{color:#a0aca3}
+.search-box input:focus,.filter-select:focus{border-color:#7fbf92;background:#fff;box-shadow:0 0 0 3px rgba(35,131,79,.10)}
+.filter-select{
+ height:40px;min-width:145px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);
+ background:#f8fbf8;color:var(--text);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s
+}
 
-        .filters {
-            padding: 17px 22px; display: flex; align-items: center;
-            gap: 11px; flex-wrap: wrap;
-        }
-        .search-box {
-            position: relative; flex: 1; min-width: 210px;
-        }
-        .search-box i {
-            position: absolute; left: 13px; top: 50%;
-            transform: translateY(-50%); color: #99a69c; font-size: 13px;
-        }
-        .search-box input {
-            width: 100%; height: 40px; border: 1px solid var(--border);
-            border-radius: 9px; padding: 0 12px 0 37px;
-            outline: none; font-size: 12px; background: #fbfdfb;
-        }
-        .search-box input:focus, .filter-select:focus {
-            border-color: #65a879; box-shadow: 0 0 0 3px rgba(31,138,85,.08);
-        }
-        .filter-select {
-            height: 40px; min-width: 145px; padding: 0 12px;
-            border: 1px solid var(--border); border-radius: 9px;
-            background: #fbfdfb; color: #58685d; font-size: 12px; outline: none;
-        }
-        .btn {
-            border: 0; border-radius: 9px; padding: 11px 15px;
-            display: inline-flex; align-items: center; justify-content: center;
-            gap: 8px; cursor: pointer; font-size: 12px; font-weight: 700;
-            transition: .2s;
-        }
-        .btn-primary { background: linear-gradient(120deg, #14532d, #1f8a55); color: white; }
-        .btn-primary:hover { box-shadow: 0 5px 13px rgba(31,138,85,.2); transform: translateY(-1px); }
-        .btn-light { background: #eff5ef; color: var(--primary); }
-        .btn-light:hover { background: #e4f0e5; }
+.btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;
+ border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:600;
+ transition:transform .2s var(--ease),filter .2s,box-shadow .2s,background .2s,color .2s
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{border-color:var(--green);background:var(--green);color:#fff;box-shadow:0 4px 10px rgba(35,131,79,.18)}
+.btn-secondary{background:#f7f9f7;color:var(--text)}
+.btn-light{background:#fff;color:var(--text)}
+.btn-light:hover{background:var(--green-soft);color:var(--green-deep);border-color:var(--green-line)}
 
-        .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; min-width: 850px; }
-        thead { background: #f8faf8; }
-        th {
-            padding: 13px 17px; text-align: left; color: #829087;
-            font-size: 10px; text-transform: uppercase; letter-spacing: .6px;
-            font-weight: 800; white-space: nowrap;
-        }
-        td {
-            padding: 15px 17px; border-top: 1px solid #edf1ed;
-            font-size: 12px; color: #526157; white-space: nowrap;
-        }
-        tbody tr:hover { background: #fbfdfb; }
-        .commodity { display: flex; align-items: center; gap: 10px; }
-        .crop-icon {
-            width: 35px; height: 35px; border-radius: 10px;
-            background: #edf6ed; display: grid; place-items: center;
-            color: #4b8b43; font-size: 15px;
-        }
-        .commodity strong { display: block; color: #27372b; font-size: 12px; }
-        .commodity small { color: #96a198; font-size: 10px; }
-        .price { font-weight: 800; color: #243a2b; }
-        .price-unit { font-size: 10px; color: #9aa59d; font-weight: 500; }
-        .trend { font-size: 11px; font-weight: 800; }
-        .trend.up { color: #239452; }
-        .trend.down { color: #d65b5b; }
-        .trend.stable { color: #9a8b42; }
-        .status {
-            padding: 5px 9px; border-radius: 20px;
-            font-size: 10px; font-weight: 800; display: inline-block;
-        }
-        .status.active { background: #e8f5eb; color: #23834b; }
-        .status.inactive { background: #f1f2f1; color: #7b857d; }
-        .action-btn {
-            width: 30px; height: 30px; border: 1px solid var(--border);
-            border-radius: 8px; background: white; color: #718075;
-            cursor: pointer;
-        }
-        .action-btn:hover { color: var(--primary); background: #edf6ee; }
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:900px;border-collapse:collapse}
+thead{background:#f8fbf8}
+th{
+ padding:12px 17px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.7px;
+ text-transform:uppercase;color:var(--muted);white-space:nowrap
+}
+td{padding:14px 17px;border-top:1px solid #edf2ee;font-size:13px;color:var(--text);white-space:nowrap}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:#f6faf6}
+.commodity{display:flex;align-items:center;gap:11px}
+.crop-icon{
+ width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;border-radius:10px;
+ background:var(--green-soft);border:1px solid var(--green-line);color:var(--lime);font-size:15px
+}
+.commodity strong{display:block;font-size:13px;font-weight:600;color:var(--heading)}
+.commodity small{font-size:11.5px;color:var(--muted)}
+.price{font-weight:700;color:var(--heading)}
+.price-unit{font-size:11px;font-weight:500;color:var(--muted)}
+.trend{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700}
+.trend.up{color:#1d7a4a}
+.trend.down{color:#cf4242}
+.trend.stable{color:#a8741a}
+.status{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:600}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.active{background:#e8f6ee;color:#1d7a4a}
+.status.inactive{background:#f0f3f0;color:#748077}
 
-        .empty-state { text-align: center; padding: 45px 15px; color: var(--muted); }
-        .empty-state i { font-size: 30px; color: #b7c8ba; margin-bottom: 12px; }
-        .empty-state h3 { font-size: 14px; color: #526157; margin-bottom: 5px; }
-        .empty-state p { font-size: 12px; }
+.empty-state{text-align:center;padding:50px 15px;color:var(--muted)}
+.empty-state i{margin-bottom:12px;font-size:30px;color:#b4c6b9}
+.empty-state h3{margin-bottom:5px;font-size:15px;font-weight:600;color:var(--text)}
+.empty-state p{font-size:12px}
 
-        .table-footer {
-            padding: 14px 20px; display: flex; justify-content: space-between;
-            align-items: center; color: var(--muted); font-size: 11px;
-            border-top: 1px solid var(--border);
-        }
+.table-footer{
+ display:flex;justify-content:space-between;align-items:center;gap:12px;
+ padding:14px 22px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)
+}
+.table-footer i{color:var(--green)}
+.page-footer{padding:16px 10px 4px;text-align:center;font-size:12px;color:#9aa69d}
 
-        .info-banner {
-            display: flex; gap: 12px; align-items: flex-start;
-            background: #edf6ee; border: 1px solid #dcebdd;
-            border-radius: 13px; padding: 15px 17px; margin-bottom: 22px;
-            color: #356d43;
-        }
-        .info-banner i { margin-top: 2px; }
-        .info-banner strong { display: block; font-size: 12px; margin-bottom: 3px; }
-        .info-banner p { font-size: 11px; line-height: 1.6; color: #64836a; }
+/* TOAST + CONFIRM DIALOG */
+.toast{
+ position:fixed;bottom:22px;right:22px;z-index:1300;display:none;
+ padding:13px 17px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--green);
+ border-radius:12px;font-size:13px;font-weight:600;color:var(--text);box-shadow:var(--shadow-lg)
+}
+.toast.error{border-left-color:var(--danger)}
+.toast.show{display:block;animation:toast-in .3s var(--ease)}
+@keyframes toast-in{from{opacity:0;transform:translateX(24px)}}
 
-        .page-footer {
-            text-align: center; padding: 20px 10px 8px;
-            color: #9aa69d; font-size: 10px;
-        }
+.confirm-dialog{
+ width:min(420px,calc(100% - 32px));margin:auto;padding:0;border:1px solid var(--border);
+ border-radius:var(--radius);background:#fff;color:var(--text);box-shadow:0 25px 70px rgba(0,0,0,.18)
+}
+.confirm-dialog[open]{animation:dialog-in .25s var(--ease)}
+.confirm-dialog::backdrop{background:rgba(20,40,25,.40);backdrop-filter:blur(3px)}
+.confirm-dialog[open]::backdrop{animation:fade-in .25s ease}
+@keyframes dialog-in{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes fade-in{from{opacity:0}}
+.confirm-box{padding:26px}
+.confirm-box h3{margin-bottom:8px;font-size:18px;font-weight:600;color:var(--heading)}
+.confirm-box p{font-size:14px;line-height:1.65;color:var(--muted)}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 
-        .overlay {
-            display: none; position: fixed; inset: 0;
-            background: rgba(15,35,21,.35); z-index: 900;
-        }
-        .overlay.show { display: block; }
-
-        @media(max-width:1200px) {
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media(max-width:1000px) {
-            .sidebar { transform: translateX(-100%); }
-            .sidebar.open { transform: translateX(0); }
-            .main { margin-left: 0; }
-            .menu-btn { display: grid; place-items: center; }
-        }
-        @media(max-width:650px) {
-            .topbar { padding: 0 15px; height: 66px; }
-            .content { padding: 22px 14px; }
-            .page-heading { align-items: flex-start; flex-direction: column; }
-            .stats-grid { gap: 10px; }
-            .stat-card { padding: 14px; }
-            .stat-value { font-size: 22px; }
-            .top-date, .profile-trigger div:not(.avatar), .profile-trigger > i { display: none; }
-            .filters { padding: 14px; }
-            .search-box { min-width: 100%; }
-            .filter-select { flex: 1; min-width: 120px; }
-            .panel-header { padding: 16px; }
-        }
-    </style>
+/* =========================================================
+   7. SIDEBAR COLLAPSE + RESPONSIVE
+   ========================================================= */
+@media(min-width:1001px){
+ body.sidebar-hidden .sidebar{transform:translateX(-100%);visibility:hidden;transition:transform .3s var(--ease),visibility 0s linear .3s}
+ body.sidebar-hidden .main{margin-left:0;padding-left:70px}
+ body.sidebar-hidden .sidebar-toggle{left:16px}
+}
+@media(max-width:1250px){
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:1000px){
+ .sidebar{width:min(300px,86vw);transform:translateX(-100%);visibility:hidden;transition:transform .3s var(--ease),visibility 0s linear .3s}
+ .sidebar.open{transform:translateX(0);visibility:visible;transition:transform .3s var(--ease),visibility 0s}
+ .sidebar-toggle{left:14px;top:14px}
+ body.drawer-open .sidebar-toggle{left:calc(min(300px,86vw) - (var(--toggle-size) / 2))}
+ .main{margin-left:0;padding:62px 18px 26px}
+ .topbar{position:static;margin:0 0 20px}
+ .top-date{display:none}
+}
+@media(max-width:650px){
+ .main{padding:62px 14px 24px}
+ .topbar{flex-wrap:wrap;padding:10px 12px}
+ .page-title-block{flex:1;min-width:0}
+ .page-heading-sm{font-size:17px}
+ .breadcrumb{display:none}
+ .search{order:5;flex-basis:100%;max-width:none;margin:0}
+ .user-btn span:not(.avatar),.user-btn .fa-chevron-down{display:none}
+ .user-btn{padding-right:4px}
+ .dd-menu{position:fixed;left:16px;right:16px;top:auto;width:auto;margin-top:8px}
+ .page-heading{align-items:flex-start;flex-direction:column}
+ .page-heading h1{font-size:21px}
+ .stats-grid{gap:10px}
+ .stat-card{padding:14px}
+ .stat-value{font-size:23px}
+ .filters{padding:14px}
+ .search-box{min-width:100%}
+ .filter-select{flex:1;min-width:120px}
+ .panel-header{padding:16px}
+ .table-footer{flex-direction:column;align-items:flex-start}
+ .confirm-actions{flex-direction:column-reverse}
+ .confirm-actions .btn{width:100%}
+}
+@media(max-width:380px){
+ .stats-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:760px){
+ .sidebar-brand{padding-top:14px;padding-bottom:12px}
+ .nav-label{padding-top:12px;padding-bottom:6px}
+ .nav-link{padding-top:4px;padding-bottom:4px}
+ .nav-link i{width:30px;height:30px}
+ .sidebar-footer{padding-top:8px;padding-bottom:10px}
+ .profile-card{padding:7px 10px}
+ .acct-grid{margin-top:8px}
+ .acct-btn{padding:7px 4px 6px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 
 <body>
 
-<aside class="sidebar" id="sidebar">
-    <div class="brand">
-        <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+<form id="logoutForm" th:action="@{/logout}" method="post" hidden></form>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Floating sidebar toggle -->
+<button class="sidebar-toggle" id="sidebarToggle" type="button"
+        aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true">
+    <i class="fa-solid fa-bars"></i>
+</button>
+
+<!-- =========================================================
+     SIDEBAR
+     ========================================================= -->
+<aside class="sidebar" id="sidebar" aria-label="Admin sidebar">
+
+    <a th:href="@{/admin/dashboard}" class="sidebar-brand" aria-label="AGRON dashboard">
+        <div class="brand-icon">
+            <i class="fa-solid fa-leaf"></i>
+        </div>
         <div>
             <div class="brand-name">AGRON</div>
-            <div class="brand-sub">SMART AGRICULTURE</div>
+            <span class="brand-tagline">Smart Agriculture</span>
         </div>
-    </div>
+    </a>
 
-    <div class="side-scroll">
-        <div class="nav-label">Overview</div>
-        <a th:href="@{/admin/dashboard}" class="nav-link">
-            <i class="fa-solid fa-chart-pie"></i> Dashboard
-        </a>
+    <nav class="sidebar-scroll" id="sidebarNav" aria-label="Main navigation">
 
-        <div class="nav-label">User Management</div>
-        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
-        <a th:href="@{/admin/farmers}" class="nav-link"><i class="fa-solid fa-tractor"></i> Farmers</a>
-        <a th:href="@{/admin/general-users}" class="nav-link"><i class="fa-solid fa-user"></i> General Users</a>
-        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
-        <a th:href="@{/admin/blocked-users}" class="nav-link"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+        <div class="nav-section">
+            <div class="nav-label">Overview</div>
+            <a th:href="@{/admin/dashboard}" class="nav-link">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard Overview
+            </a>
+        </div>
 
-        <div class="nav-label">Agriculture Management</div>
-        <a th:href="@{/admin/crop-information}" class="nav-link"><i class="fa-solid fa-seedling"></i> Crop Information</a>
-        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-book-open"></i> Agricultural Content</a>
-        <a th:href="@{/admin/mandi-prices}" class="nav-link active"><i class="fa-solid fa-indian-rupee-sign"></i> Mandi Prices</a>
-        <a th:href="@{/admin/disease-reports}" class="nav-link"><i class="fa-solid fa-virus"></i> Disease Reports</a>
+        <div class="nav-section">
+            <div class="nav-label">User Management</div>
+            <a th:href="@{/admin/all-users}" class="nav-link">
+                <i class="fa-solid fa-users"></i> All Users
+            </a>
+            <a th:href="@{/admin/farmers}" class="nav-link">
+                <i class="fa-solid fa-tractor"></i> Manage Farmers
+            </a>
+            <a th:href="@{/admin/general-users}" class="nav-link">
+                <i class="fa-solid fa-user"></i> General Users
+            </a>
+            <a th:href="@{/admin/administrators}" class="nav-link">
+                <i class="fa-solid fa-user-shield"></i> Administrators
+            </a>
+            <a th:href="@{/admin/user-verification}" class="nav-link">
+                <i class="fa-solid fa-user-check"></i> User Verification
+            </a>
+            <a th:href="@{/admin/blocked-users}" class="nav-link">
+                <i class="fa-solid fa-user-slash"></i> Blocked / Suspended Users
+            </a>
+        </div>
 
-        <div class="nav-label">Platform Management</div>
-        <a th:href="@{/admin/government-schemes}" class="nav-link"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
-        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
-        <a th:href="@{/admin/feedback-management}" class="nav-link"><i class="fa-solid fa-comments"></i> Feedback</a>
+        <div class="nav-section">
+            <div class="nav-label">Agriculture Management</div>
+            <a th:href="@{/admin/disease-reports}" class="nav-link">
+                <i class="fa-solid fa-bug"></i> Crop Disease Reports
+            </a>
+            <a th:href="@{/admin/soil-reports}" class="nav-link">
+                <i class="fa-solid fa-mountain"></i> Soil Health Reports
+            </a>
+            <a th:href="@{/admin/weather}" class="nav-link">
+                <i class="fa-solid fa-cloud-sun-rain"></i> Weather Monitoring
+            </a>
+            <a th:href="@{/admin/mandi-prices}" class="nav-link active" aria-current="page">
+                <i class="fa-solid fa-indian-rupee-sign"></i> Mandi Prices
+            </a>
+            <a th:href="@{/admin/crop-info}" class="nav-link">
+                <i class="fa-solid fa-leaf"></i> Crop Information
+            </a>
+        </div>
 
-        <div class="nav-label">Analytics & Reports</div>
-        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-robot"></i> AI Usage</a>
-        <a th:href="@{/admin/farmer-activity}" class="nav-link"><i class="fa-solid fa-chart-line"></i> Farmer Activity</a>
+        <div class="nav-section">
+            <div class="nav-label">Platform Management</div>
+            <a th:href="@{/admin/marketplace}" class="nav-link">
+                <i class="fa-solid fa-store"></i> Marketplace Management
+            </a>
+            <a th:href="@{/admin/schemes}" class="nav-link">
+                <i class="fa-solid fa-landmark"></i> Government Schemes
+            </a>
+            <a th:href="@{/admin/content}" class="nav-link">
+                <i class="fa-solid fa-newspaper"></i> Manage Agricultural Content
+            </a>
+            <a th:href="@{/admin/announcements}" class="nav-link">
+                <i class="fa-solid fa-bullhorn"></i> Announcements
+            </a>
+        </div>
 
-        <div class="nav-label">System Management</div>
-        <a th:href="@{/admin/account-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> Account Settings</a>
-        <a th:href="@{/admin/admin-profile}" class="nav-link"><i class="fa-solid fa-id-card"></i> Admin Profile</a>
-    </div>
+        <div class="nav-section">
+            <div class="nav-label">Analytics &amp; Reports</div>
+            <a th:href="@{/admin/platform-analytics}" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i> Platform Analytics
+            </a>
+            <a th:href="@{/admin/user-growth}" class="nav-link">
+                <i class="fa-solid fa-arrow-trend-up"></i> User Growth
+            </a>
+            <a th:href="@{/admin/farmer-activity}" class="nav-link">
+                <i class="fa-solid fa-chart-column"></i> Farmer Activity
+            </a>
+            <a th:href="@{/admin/ai-usage}" class="nav-link">
+                <i class="fa-solid fa-robot"></i> AI Usage Statistics
+            </a>
+            <a th:href="@{/admin/system-reports}" class="nav-link">
+                <i class="fa-solid fa-file-invoice"></i> System Reports
+            </a>
+        </div>
 
-    <div class="sidebar-bottom">
-        <div class="admin-mini">
-            <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
-            <div>
+        <div class="nav-section">
+            <div class="nav-label">System Management</div>
+            <a th:href="@{/admin/activity-logs}" class="nav-link">
+                <i class="fa-solid fa-clock-rotate-left"></i> Activity Logs
+            </a>
+            <a th:href="@{/admin/feedback}" class="nav-link">
+                <i class="fa-solid fa-comment-dots"></i> Feedback
+            </a>
+            <a th:href="@{/admin/support}" class="nav-link">
+                <i class="fa-solid fa-headset"></i> Support &amp; Complaints
+            </a>
+            <a th:href="@{/admin/settings}" class="nav-link">
+                <i class="fa-solid fa-gears"></i> System Settings
+            </a>
+        </div>
+
+        <p class="nav-empty" id="navEmpty">No matching menu items.</p>
+
+    </nav>
+
+    <div class="sidebar-footer">
+
+        <div class="profile-card">
+            <div class="avatar"
+                 th:text="${adminName != null and !#strings.isEmpty(adminName) ? #strings.toUpperCase(#strings.substring(adminName,0,1)) : 'A'}">A</div>
+            <div class="sidebar-user-text">
                 <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
-                <small>System Admin</small>
+                <small th:text="${adminRole != null ? adminRole : 'Super Admin'}">Super Admin</small>
             </div>
         </div>
-        <a th:href="@{/admin/admin-profile}" class="nav-link">
-            <i class="fa-regular fa-user"></i> My Profile
-        </a>
-        <a th:href="@{/admin/account-settings}" class="nav-link">
-            <i class="fa-solid fa-sliders"></i> Account Settings
-        </a>
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" class="nav-link" style="width:100%;border:0;background:transparent;cursor:pointer;text-align:left;">
-                <i class="fa-solid fa-right-from-bracket"></i> Logout
+
+        <div class="acct-grid">
+
+            <a th:href="@{/admin/admin-profile}" class="acct-btn"
+               title="Admin Profile" aria-label="Admin Profile">
+                <i class="fa-solid fa-id-badge"></i>
+                <span>Profile</span>
+            </a>
+
+            <a th:href="@{/admin/account-settings}" class="acct-btn"
+               title="Account Settings" aria-label="Account Settings">
+                <i class="fa-solid fa-user-gear"></i>
+                <span>Settings</span>
+            </a>
+
+            <button type="button" class="acct-btn nav-logout" data-logout
+                    title="Logout" aria-label="Logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
             </button>
-        </form>
+
+        </div>
+
     </div>
+
 </aside>
 
-<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
-
+<!-- =========================================================
+     MAIN
+     ========================================================= -->
 <main class="main">
-    <header class="topbar">
-        <div class="top-left">
-            <button class="menu-btn" onclick="toggleSidebar()" aria-label="Open menu">
-                <i class="fa-solid fa-bars"></i>
-            </button>
-            <div class="breadcrumb">Agriculture Management <span>/</span> <strong>Mandi Prices</strong></div>
+
+    <!-- TOPBAR -->
+    <header class="topbar card">
+
+        <div class="page-title-block">
+            <div class="page-heading-sm">Mandi Prices</div>
+            <div class="breadcrumb">Admin / Agriculture Management / Mandi Prices</div>
         </div>
 
-        <div class="top-right">
-            <span class="top-date" id="currentDate"></span>
-            <div class="top-icon">
+        <div class="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="search" type="search" placeholder="Search any menu item..." aria-label="Search menu items">
+        </div>
+
+        <span class="top-date" id="currentDate"></span>
+
+        <!-- NOTIFICATIONS -->
+        <div class="dd">
+            <button class="icon-btn dd-toggle" type="button" aria-label="Notifications"
+                    aria-haspopup="true" aria-expanded="false">
                 <i class="fa-regular fa-bell"></i>
                 <span class="notification-dot"></span>
-            </div>
-            <div class="profile-menu">
-                <button class="profile-trigger" onclick="toggleProfileMenu()">
-                    <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
-                    <div>
-                        <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
-                        <small>Administrator</small>
-                    </div>
-                    <i class="fa-solid fa-chevron-down" style="font-size:10px;color:#8b988e;"></i>
-                </button>
-                <div class="dropdown" id="profileDropdown">
-                    <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> Admin Profile</a>
-                    <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> Account Settings</a>
-                    <form th:action="@{/logout}" method="post">
-                        <button type="submit"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
-                    </form>
-                </div>
+            </button>
+
+            <div class="dd-menu">
+                <h4>Notifications</h4>
+                <a th:href="@{/admin/user-verification}">
+                    <i class="fa-solid fa-user-plus"></i> New user verification
+                </a>
+                <a th:href="@{/admin/disease-reports}">
+                    <i class="fa-solid fa-bug"></i> New disease report
+                </a>
+                <a th:href="@{/admin/marketplace}">
+                    <i class="fa-solid fa-store"></i> Marketplace listing update
+                </a>
             </div>
         </div>
+
+        <!-- PROFILE DROPDOWN -->
+        <div class="dd">
+            <button class="user-btn dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                <span class="avatar"
+                      th:text="${adminName != null and !#strings.isEmpty(adminName) ? #strings.toUpperCase(#strings.substring(adminName,0,1)) : 'A'}">A</span>
+                <span th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+
+            <div class="dd-menu">
+                <h4>Account</h4>
+                <a th:href="@{/admin/admin-profile}">
+                    <i class="fa-regular fa-user"></i> Admin Profile
+                </a>
+                <a th:href="@{/admin/account-settings}">
+                    <i class="fa-solid fa-gear"></i> Account Settings
+                </a>
+                <button type="button" class="dd-danger" data-logout>
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </div>
+
     </header>
 
     <section class="content">
+
         <div class="page-heading">
             <div>
                 <h1>Mandi Prices</h1>
@@ -481,8 +709,9 @@
             </div>
         </div>
 
+        <!-- STATS -->
         <div class="stats-grid">
-            <div class="stat-card">
+            <div class="card stat-card s-green">
                 <div class="stat-top">
                     <div class="stat-icon green"><i class="fa-solid fa-wheat-awn"></i></div>
                     <i class="fa-solid fa-arrow-trend-up" style="color:#239452;"></i>
@@ -492,7 +721,7 @@
                 <div class="stat-note">Listed commodities</div>
             </div>
 
-            <div class="stat-card">
+            <div class="card stat-card s-blue">
                 <div class="stat-top">
                     <div class="stat-icon blue"><i class="fa-solid fa-shop"></i></div>
                     <i class="fa-solid fa-location-dot" style="color:#3976bd;"></i>
@@ -502,7 +731,7 @@
                 <div class="stat-note" style="color:#3976bd;">Market locations</div>
             </div>
 
-            <div class="stat-card">
+            <div class="card stat-card s-orange">
                 <div class="stat-top">
                     <div class="stat-icon orange"><i class="fa-solid fa-indian-rupee-sign"></i></div>
                     <i class="fa-solid fa-chart-simple" style="color:#dc8b32;"></i>
@@ -514,7 +743,7 @@
                 <div class="stat-note" style="color:#dc8b32;">Per quintal</div>
             </div>
 
-            <div class="stat-card">
+            <div class="card stat-card s-purple">
                 <div class="stat-top">
                     <div class="stat-icon purple"><i class="fa-solid fa-calendar-check"></i></div>
                     <i class="fa-solid fa-clock" style="color:#8761c5;"></i>
@@ -525,13 +754,14 @@
             </div>
         </div>
 
-        <div class="panel">
+        <!-- PRICE TABLE -->
+        <div class="card panel">
             <div class="panel-header">
                 <div>
-                    <h2><i class="fa-solid fa-table-list" style="color:#23834b;margin-right:7px;"></i> Commodity Market Prices</h2>
+                    <h2><i class="fa-solid fa-table-list"></i> Commodity Market Prices</h2>
                     <p>Search and filter available mandi price records.</p>
                 </div>
-                <button class="btn btn-light" onclick="exportCSV()">
+                <button class="btn btn-light" type="button" onclick="exportCSV()">
                     <i class="fa-solid fa-download"></i> Export CSV
                 </button>
             </div>
@@ -539,10 +769,13 @@
             <div class="filters">
                 <div class="search-box">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="searchInput" placeholder="Search commodity, market or state..." oninput="filterTable()">
+                    <input type="text" id="searchInput"
+                           placeholder="Search commodity, market or state..."
+                           aria-label="Search price records"
+                           oninput="filterTable()">
                 </div>
 
-                <select class="filter-select" id="commodityFilter" onchange="filterTable()">
+                <select class="filter-select" id="commodityFilter" aria-label="Filter by commodity" onchange="filterTable()">
                     <option value="">All Commodities</option>
                     <option th:each="commodity : ${commodityNames}"
                             th:if="${commodityNames != null}"
@@ -550,7 +783,7 @@
                             th:text="${commodity}">Wheat</option>
                 </select>
 
-                <select class="filter-select" id="stateFilter" onchange="filterTable()">
+                <select class="filter-select" id="stateFilter" aria-label="Filter by state" onchange="filterTable()">
                     <option value="">All States</option>
                     <option th:each="state : ${marketStates}"
                             th:if="${marketStates != null}"
@@ -558,7 +791,7 @@
                             th:text="${state}">Maharashtra</option>
                 </select>
 
-                <button class="btn btn-light" onclick="resetFilters()">
+                <button class="btn btn-light" type="button" onclick="resetFilters()">
                     <i class="fa-solid fa-rotate-left"></i> Reset
                 </button>
             </div>
@@ -646,42 +879,46 @@
 
             <div class="table-footer">
                 <span id="recordCount">Showing available records</span>
-                <span><i class="fa-solid fa-circle-check" style="color:#239452;"></i> AGRON Market Data</span>
+                <span><i class="fa-solid fa-circle-check"></i> AGRON Market Data</span>
             </div>
         </div>
 
         <div class="page-footer">
-            © 2026 AGRON · Smart Agriculture · Admin Console
+            &copy; 2026 AGRON · Smart Agriculture · Admin Console
         </div>
     </section>
 </main>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Confirmation dialog (logout) -->
+<dialog class="confirm-dialog" id="confirmDialog"
+        aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="confirm-box">
+        <h3 id="confirmTitle">Are you sure?</h3>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-secondary" id="confirmCancel">Cancel</button>
+            <button type="button" class="btn btn-primary" id="confirmOk">Confirm</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- Table helpers (used by inline handlers) -->
 <script>
-    function toggleSidebar() {
-        document.getElementById('sidebar').classList.toggle('open');
-        document.getElementById('overlay').classList.toggle('show');
-    }
+    // TOAST
+    function showToast(message, type) {
+        var toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.toggle('error', type === 'error');
+        toast.classList.remove('show');
+        void toast.offsetWidth;
+        toast.classList.add('show');
 
-    function toggleProfileMenu() {
-        document.getElementById('profileDropdown').classList.toggle('show');
-    }
-
-    document.addEventListener('click', function(event) {
-        const menu = document.getElementById('profileDropdown');
-        const trigger = document.querySelector('.profile-trigger');
-
-        if (menu && !menu.contains(event.target) && !trigger.contains(event.target)) {
-            menu.classList.remove('show');
-        }
-    });
-
-    function updateDate() {
-        const dateElement = document.getElementById('currentDate');
-        dateElement.textContent = new Date().toLocaleDateString('en-IN', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric'
-        });
+        clearTimeout(window.toastTimeout);
+        window.toastTimeout = setTimeout(function () {
+            toast.classList.remove('show');
+        }, 2800);
     }
 
     function filterTable() {
@@ -727,7 +964,7 @@
             .filter(row => row.style.display !== 'none');
 
         if (!rows.length) {
-            alert('No records available to export.');
+            showToast('No records available to export.', 'error');
             return;
         }
 
@@ -767,10 +1004,224 @@
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
+
+        showToast('Mandi prices exported successfully.');
     }
 
-    updateDate();
     filterTable();
+</script>
+
+<!-- Sidebar, dropdowns, search and logout -->
+<script>
+(function () {
+    'use strict';
+
+    /* ==========================================
+       SIDEBAR: toggle
+       Mobile / tablet (<=1000px): slide-in drawer with overlay
+       Desktop: collapse / expand
+    ========================================== */
+    var MOBILE_MAX = 1000;
+    var sidebar = document.getElementById('sidebar');
+    var overlay = document.getElementById('sidebarOverlay');
+    var toggleBtn = document.getElementById('sidebarToggle');
+    var body = document.body;
+
+    function isMobile() { return window.innerWidth <= MOBILE_MAX; }
+
+    function setDrawer(open) {
+        sidebar.classList.toggle('open', open);
+        overlay.classList.toggle('show', open);
+        body.classList.toggle('no-scroll', open);
+        body.classList.toggle('drawer-open', open);
+        toggleBtn.setAttribute('aria-expanded', String(open));
+    }
+
+    toggleBtn.addEventListener('click', function () {
+        if (isMobile()) {
+            setDrawer(!sidebar.classList.contains('open'));
+        } else {
+            var hidden = body.classList.toggle('sidebar-hidden');
+            toggleBtn.setAttribute('aria-expanded', String(!hidden));
+        }
+    });
+
+    overlay.addEventListener('click', function () { setDrawer(false); });
+
+    function syncToggleState() {
+        if (isMobile()) {
+            toggleBtn.setAttribute('aria-expanded', String(sidebar.classList.contains('open')));
+        } else {
+            if (sidebar.classList.contains('open')) { setDrawer(false); }
+            toggleBtn.setAttribute('aria-expanded', String(!body.classList.contains('sidebar-hidden')));
+        }
+    }
+    syncToggleState();
+    window.addEventListener('resize', syncToggleState);
+
+    var allNavLinks = Array.prototype.slice.call(sidebar.querySelectorAll('a.nav-link, a.acct-btn'));
+
+    allNavLinks.forEach(function (link) {
+        link.addEventListener('click', function () { if (isMobile()) { setDrawer(false); } });
+    });
+
+    /* ==========================================
+       SIDEBAR: highlight the link for the current URL
+    ========================================== */
+    var currentPath = window.location.pathname.replace(/\/+$/, '');
+
+    allNavLinks.forEach(function (link) {
+        var linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '');
+        if (linkPath === currentPath) {
+            allNavLinks.forEach(function (item) {
+                item.classList.remove('active');
+                item.removeAttribute('aria-current');
+            });
+            link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
+        }
+    });
+
+    /* ==========================================
+       SIDEBAR: menu search
+    ========================================== */
+    var search = document.getElementById('search');
+    var navRoot = document.getElementById('sidebarNav');
+    var navEmpty = document.getElementById('navEmpty');
+    var sections = Array.prototype.slice.call(navRoot.querySelectorAll('.nav-section'));
+
+    search.addEventListener('input', function () {
+        var query = search.value.trim().toLowerCase();
+        var totalMatches = 0;
+
+        sections.forEach(function (section) {
+            var any = false;
+            section.querySelectorAll('.nav-link').forEach(function (link) {
+                var match = !query || link.textContent.toLowerCase().indexOf(query) !== -1;
+                link.style.display = match ? '' : 'none';
+                if (match) { any = true; totalMatches++; }
+            });
+            section.style.display = any ? '' : 'none';
+        });
+
+        navEmpty.style.display = (query && totalMatches === 0) ? 'block' : 'none';
+
+        if (query && !isMobile() && body.classList.contains('sidebar-hidden')) {
+            body.classList.remove('sidebar-hidden');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+        }
+    });
+
+    search.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter') { return; }
+        var query = search.value.trim().toLowerCase();
+        if (!query) { return; }
+
+        var match = Array.prototype.slice.call(navRoot.querySelectorAll('.nav-link')).find(function (link) {
+            return link.style.display !== 'none' && link.textContent.toLowerCase().indexOf(query) !== -1;
+        });
+
+        if (match) { window.location.href = match.href; }
+        else { showToast('No matching menu item found.', 'error'); }
+    });
+
+    /* ==========================================
+       DROPDOWNS + ESC
+    ========================================== */
+    function closeDropdowns() {
+        document.querySelectorAll('.dd').forEach(function (dd) {
+            dd.classList.remove('open');
+            var t = dd.querySelector('.dd-toggle');
+            if (t) { t.setAttribute('aria-expanded', 'false'); }
+        });
+    }
+
+    document.querySelectorAll('.dd-toggle').forEach(function (button) {
+        button.addEventListener('click', function (event) {
+            event.stopPropagation();
+            var dd = button.closest('.dd');
+            var wasOpen = dd.classList.contains('open');
+            closeDropdowns();
+            dd.classList.toggle('open', !wasOpen);
+            button.setAttribute('aria-expanded', String(!wasOpen));
+        });
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!event.target.closest('.dd')) { closeDropdowns(); }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            setDrawer(false);
+            closeDropdowns();
+        }
+    });
+
+    /* ==========================================
+       DATE
+    ========================================== */
+    document.getElementById('currentDate').textContent =
+        new Date().toLocaleDateString('en-IN', {
+            weekday: 'short',
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+
+    /* ==========================================
+       LOGOUT with confirmation dialog
+    ========================================== */
+    var dialog = document.getElementById('confirmDialog');
+    var pendingAction = null;
+
+    function confirmAction(options, onConfirm) {
+
+        if (typeof dialog.showModal !== 'function') {
+            if (window.confirm(options.message)) { onConfirm(); }
+            return;
+        }
+
+        document.getElementById('confirmTitle').textContent = options.title;
+        document.getElementById('confirmMessage').textContent = options.message;
+        document.getElementById('confirmOk').textContent = options.confirmLabel;
+        pendingAction = onConfirm;
+        dialog.showModal();
+    }
+
+    document.getElementById('confirmCancel').addEventListener('click', function () {
+        pendingAction = null;
+        dialog.close();
+    });
+
+    document.getElementById('confirmOk').addEventListener('click', function () {
+        var action = pendingAction;
+        pendingAction = null;
+        dialog.close();
+        if (action) { action(); }
+    });
+
+    dialog.addEventListener('click', function (e) {
+        if (e.target === dialog) {
+            pendingAction = null;
+            dialog.close();
+        }
+    });
+
+    document.querySelectorAll('[data-logout]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            closeDropdowns();
+            confirmAction({
+                title: 'Sign out?',
+                message: 'You will be signed out of your AGRON administrator account and your current session will end.',
+                confirmLabel: 'Logout'
+            }, function () {
+                document.getElementById('logoutForm').submit();
+            });
+        });
+    });
+
+})();
 </script>
 
 </body>

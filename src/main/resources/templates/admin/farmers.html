@@ -2,1027 +2,1443 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AGRON | Farmers Management</title>
-
-<meta name="_csrf" th:content="${_csrf.token}">
-<meta name="_csrf_parameter" th:content="${_csrf.parameterName}">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-<style>
-:root {
-    --sidebar-w: 272px;
-    --bg: #f5f8f5;
-    --surface: #ffffff;
-    --primary: #14532d;
-    --green: #1f8a55;
-    --lime: #79ad36;
-    --text: #1b2b20;
-    --muted: #718078;
-    --border: #e5ece6;
-    --danger: #dc5252;
-    --warning: #d99428;
-    --shadow: 0 5px 22px rgba(25,65,39,.055);
-    --radius: 16px;
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-}
-
-button, input, select, textarea { font: inherit; }
-a { text-decoration: none; color: inherit; }
-
-.sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: var(--sidebar-w);
-    background: #fff;
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    z-index: 100;
-    transition: transform .3s ease;
-}
-
-.brand {
-    height: 82px;
-    padding: 0 25px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid var(--border);
-}
-
-.brand-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
-    display: grid;
-    place-items: center;
-    color: white;
-    font-size: 20px;
-    background: linear-gradient(135deg,#14532d,#1f8a55,#79ad36);
-}
-
-.brand-name { font-size: 23px; font-weight: 800; letter-spacing: 1px; color: var(--primary); }
-.brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 1.3px; }
-
-.sidebar-scroll { flex: 1; overflow-y: auto; padding: 20px 14px; }
-
-.nav-heading {
-    font-size: 10px;
-    color: #9aa69d;
-    font-weight: 800;
-    letter-spacing: 1.3px;
-    padding: 15px 12px 8px;
-    text-transform: uppercase;
-}
-
-.nav-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 13px;
-    margin: 3px 0;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #68766d;
-    transition: .2s;
-}
-
-.nav-link i { width: 18px; text-align: center; font-size: 15px; }
-.nav-link:hover { background: #f0f7f1; color: var(--green); }
-.nav-link.active { color: var(--primary); background: #eaf5ed; font-weight: 700; }
-.nav-link.active i { color: var(--green); }
-
-.sidebar-footer { border-top: 1px solid var(--border); padding: 15px; }
-
-.admin-mini {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 5px 13px;
-}
-
-.avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: linear-gradient(135deg,#14532d,#79ad36);
-    color: white;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-}
-
-.admin-mini strong { display: block; font-size: 12px; }
-.admin-mini small { color: var(--muted); font-size: 10px; }
-
-.sidebar-footer a {
-    display: block;
-    padding: 9px 10px;
-    color: #69776e;
-    font-size: 12px;
-    border-radius: 8px;
-}
-
-.sidebar-footer a:hover { background: #f0f7f1; color: var(--green); }
-.sidebar-footer a i { width: 21px; }
-
-.main { margin-left: var(--sidebar-w); min-height: 100vh; }
-
-.topbar {
-    height: 75px;
-    background: rgba(255,255,255,.96);
-    border-bottom: 1px solid var(--border);
-    padding: 0 32px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 50;
-}
-
-.top-left { display: flex; align-items: center; gap: 15px; }
-.menu-btn { display: none; border: 0; background: none; font-size: 19px; color: var(--text); cursor: pointer; }
-.top-title { font-size: 17px; font-weight: 800; }
-.top-subtitle { font-size: 11px; color: var(--muted); margin-top: 2px; }
-.top-right { display: flex; align-items: center; gap: 20px; }
-
-.top-search {
-    width: 220px;
-    height: 38px;
-    border: 1px solid var(--border);
-    background: #f8faf8;
-    border-radius: 9px;
-    display: flex;
-    align-items: center;
-    padding: 0 11px;
-    gap: 8px;
-    color: #89968d;
-}
-
-.top-search input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 12px; }
-.top-date { color: var(--muted); font-size: 11px; white-space: nowrap; }
-
-.icon-btn {
-    width: 37px;
-    height: 37px;
-    display: grid;
-    place-items: center;
-    background: #f5f8f5;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: #64736a;
-    cursor: pointer;
-}
-
-.page-content { padding: 28px 32px 35px; max-width: 1600px; margin: auto; }
-.breadcrumb { color: var(--muted); font-size: 11px; margin-bottom: 12px; }
-.breadcrumb span { color: var(--green); font-weight: 700; }
-
-.page-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 23px;
-}
-
-.page-heading h1 { font-size: 25px; font-weight: 800; letter-spacing: -.5px; }
-.page-heading p { color: var(--muted); font-size: 12px; margin-top: 6px; }
-
-.btn {
-    border: 0;
-    border-radius: 9px;
-    padding: 11px 16px;
-    font-size: 12px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.btn-primary {
-    color: white;
-    background: linear-gradient(110deg,var(--primary),var(--green));
-    box-shadow: 0 4px 10px rgba(31,138,85,.15);
-}
-
-.btn-primary:hover { transform: translateY(-1px); }
-.btn-light { background: white; color: #56665b; border: 1px solid var(--border); }
-.btn-light:hover { background: #f2f7f3; }
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4,1fr);
-    gap: 17px;
-    margin-bottom: 22px;
-}
-
-.stat-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 19px;
-    box-shadow: var(--shadow);
-}
-
-.stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-
-.stat-icon {
-    width: 39px;
-    height: 39px;
-    border-radius: 11px;
-    display: grid;
-    place-items: center;
-    font-size: 16px;
-}
-
-.stat-icon.green { color: #218a54; background: #e8f5ec; }
-.stat-icon.orange { color: #d18b25; background: #fff4df; }
-.stat-icon.red { color: #d64d4d; background: #fff0ef; }
-.stat-icon.blue { color: #4381bd; background: #edf5fd; }
-
-.stat-label { color: var(--muted); font-size: 11px; font-weight: 600; }
-.stat-value { font-size: 25px; font-weight: 800; margin-top: 4px; }
-.stat-note { font-size: 10px; color: var(--muted); margin-top: 6px; }
-
-.panel {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    margin-bottom: 20px;
-}
-
-.panel-header {
-    padding: 19px 21px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-}
-
-.panel-header h3 { font-size: 14px; font-weight: 800; }
-.panel-header p { font-size: 10px; color: var(--muted); margin-top: 4px; }
-
-.filter-bar {
-    padding: 15px 20px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    border-bottom: 1px solid var(--border);
-}
-
-.filter-search {
-    height: 37px;
-    min-width: 220px;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 11px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    color: #87958b;
-}
-
-.filter-search input { border: 0; outline: 0; width: 100%; font-size: 11px; }
-
-.filter-bar select {
-    height: 37px;
-    padding: 0 30px 0 11px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    color: #64736a;
-    background: white;
-    outline: none;
-    font-size: 11px;
-}
-
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 950px; }
-thead { background: #f8faf8; }
-
-th {
-    padding: 13px 16px;
-    text-align: left;
-    color: #87938b;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .5px;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-td {
-    padding: 14px 16px;
-    border-top: 1px solid #edf1ed;
-    font-size: 11px;
-    color: #526157;
-    vertical-align: middle;
-}
-
-tbody tr:hover { background: #fbfdfb; }
-
-.farmer-info { display: flex; align-items: center; gap: 10px; min-width: 170px; }
-
-.farmer-avatar {
-    width: 37px;
-    height: 37px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: #eaf5ed;
-    color: var(--green);
-    font-size: 12px;
-    font-weight: 800;
-    flex-shrink: 0;
-}
-
-.farmer-info strong { display: block; color: #34463a; font-size: 11px; }
-.farmer-info small { display: block; color: #89958c; font-size: 9px; margin-top: 3px; }
-
-.contact-text { color: #68786d; font-size: 10px; }
-.location-text { color: #68786d; }
-
-.status {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    border-radius: 20px;
-    padding: 5px 9px;
-    font-size: 9px;
-    font-weight: 800;
-    white-space: nowrap;
-}
-
-.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.status.active { color: #258553; background: #e9f6ed; }
-.status.inactive { color: #8a9690; background: #f0f2f0; }
-.status.blocked { color: #d34c4c; background: #fff0ef; }
-
-.action-group { display: flex; gap: 6px; }
-
-.action-btn {
-    border: 1px solid var(--border);
-    width: 30px;
-    height: 30px;
-    background: white;
-    color: #6d7b71;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.action-btn:hover { background: #edf6ee; color: var(--green); }
-.action-btn.danger:hover { background: #fff0ef; color: var(--danger); }
-
-.empty-state { text-align: center; padding: 42px 20px; color: var(--muted); }
-.empty-state i { font-size: 28px; color: #b6c9ba; margin-bottom: 10px; }
-.empty-state strong { display: block; color: #526157; font-size: 13px; }
-.empty-state p { font-size: 11px; margin-top: 5px; }
-
-.pagination {
-    padding: 14px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: var(--muted);
-    font-size: 10px;
-    border-top: 1px solid var(--border);
-}
-
-.pagination-actions { display: flex; gap: 6px; }
-.pagination button {
-    width: 29px;
-    height: 29px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    background: white;
-    color: #64736a;
-    cursor: pointer;
-}
-.pagination button.current { color: white; background: var(--green); border-color: var(--green); }
-
-.footer { text-align: center; color: #97a39a; font-size: 10px; padding: 15px 0 5px; }
-
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(13,34,20,.45);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 300;
-}
-
-.modal-overlay.show { display: flex; }
-
-.modal {
-    width: 100%;
-    max-width: 520px;
-    background: white;
-    border-radius: 17px;
-    box-shadow: 0 20px 70px rgba(0,0,0,.18);
-    overflow: hidden;
-}
-
-.modal-header {
-    padding: 19px 22px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.modal-header h3 { font-size: 15px; font-weight: 800; }
-.modal-close { border: 0; background: none; color: #7d8b81; font-size: 19px; cursor: pointer; }
-
-.modal-body { padding: 22px; }
-.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
-.detail-item.full { grid-column: 1 / -1; }
-.detail-item label {
-    display: block;
-    color: #91a096;
-    font-size: 10px;
-    font-weight: 800;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-}
-.detail-item p { color: #34463a; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
-
-.modal-footer {
-    padding: 14px 22px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-}
-
-.overlay-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 90; display: none; }
-.overlay-bg.show { display: block; }
-
-@media(max-width:1200px) {
-    .stats-grid { grid-template-columns: repeat(2,1fr); }
-    .top-date { display: none; }
-}
-
-@media(max-width:1000px) {
-    .sidebar { transform: translateX(-100%); }
-    .sidebar.open { transform: translateX(0); }
-    .main { margin-left: 0; }
-    .menu-btn { display: block; }
-    .page-content { padding: 24px 20px; }
-    .topbar { padding: 0 20px; }
-}
-
-@media(max-width:600px) {
-    .top-search { display: none; }
-    .topbar { height: 65px; }
-    .page-content { padding: 20px 13px; }
-    .page-heading { flex-direction: column; }
-    .page-heading h1 { font-size: 21px; }
-    .stats-grid { gap: 10px; }
-    .stat-card { padding: 14px; }
-    .stat-value { font-size: 21px; }
-    .filter-search { min-width: 100%; }
-    .filter-bar select { flex: 1; }
-    .detail-grid { grid-template-columns: 1fr; }
-    .detail-item.full { grid-column: auto; }
-    .pagination { gap: 10px; flex-wrap: wrap; }
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON | Farmers Management</title>
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_parameter" th:content="${_csrf.parameterName}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --sidebar-w:280px;
+            --bg:#f6f9f6;
+            --surface:#fff;
+            --border:#e4ebe5;
+            --heading:#1b3023;
+            --text:#425348;
+            --muted:#849187;
+            --green:#23834f;
+            --green-deep:#176b43;
+            --green-soft:#eef7ef;
+            --green-tint:#e2f1e5;
+            --danger:#d94d4d;
+            --danger-bg:#fff3f2;
+            --warning:#bd8527;
+            --radius:14px;
+            --shadow:0 2px 12px rgba(27,48,35,.05);
+            --shadow-lg:0 12px 32px rgba(27,48,35,.10);
+            --ease:cubic-bezier(.4,0,.2,1);
+        }
+
+        * {box-sizing:border-box;margin:0;padding:0}
+        html {-webkit-text-size-adjust:100%}
+        body {
+            font-family:'DM Sans',sans-serif;
+            font-size:14px;
+            line-height:1.5;
+            color:var(--text);
+            background:var(--bg);
+            min-height:100vh;
+            overflow-x:hidden;
+        }
+        body.no-scroll {overflow:hidden}
+        a {color:inherit;text-decoration:none}
+        button,input,select {font:inherit;color:inherit}
+        button {cursor:pointer}
+        :focus-visible {outline:2px solid var(--green);outline-offset:2px}
+        ::-webkit-scrollbar {width:6px;height:6px}
+        ::-webkit-scrollbar-thumb {background:#d3dfd5;border-radius:10px}
+
+        .card {
+            background:var(--surface);
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            box-shadow:var(--shadow);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position:fixed;top:0;bottom:0;left:0;z-index:1000;
+            width:var(--sidebar-w);
+            display:flex;flex-direction:column;
+            background:linear-gradient(180deg,#f3faf4 0,#fff 170px);
+            border-right:1px solid var(--border);
+            transition:transform .3s var(--ease),visibility .3s;
+        }
+        .sidebar-brand {
+            display:flex;align-items:center;gap:14px;
+            padding:20px 22px 18px;
+            border-bottom:1px solid var(--border);
+        }
+        .brand-icon {
+            width:46px;height:46px;flex-shrink:0;
+            display:grid;place-items:center;
+            border-radius:14px;font-size:21px;color:#fff;
+            background:linear-gradient(145deg,#38a76b,var(--green-deep));
+            box-shadow:0 6px 14px rgba(35,131,79,.28);
+        }
+        .brand-name {font-size:23px;font-weight:800;letter-spacing:2px;color:var(--heading)}
+        .brand-tagline {display:block;font-size:11.5px;font-weight:600;color:var(--green)}
+
+        .sidebar-scroll {
+            flex:1;min-height:0;overflow-y:auto;
+            padding:0 14px 16px;
+        }
+        .nav-label {
+            display:flex;align-items:center;gap:10px;
+            padding:18px 10px 8px;
+            font-size:10.5px;font-weight:700;
+            letter-spacing:1.4px;text-transform:uppercase;color:#8a9a8f;
+        }
+        .nav-label:after {
+            content:"";flex:1;height:1px;
+            background:linear-gradient(90deg,var(--border),transparent);
+        }
+        .nav-link {
+            display:flex;align-items:center;gap:12px;
+            width:100%;padding:6px 10px 6px 7px;
+            margin:2px 0;border:1px solid transparent;
+            border-radius:12px;background:none;
+            font-size:13.5px;font-weight:500;text-align:left;
+            color:var(--text);transition:.2s;
+        }
+        .nav-link i {
+            width:32px;height:32px;flex-shrink:0;
+            display:grid;place-items:center;border-radius:9px;
+            font-size:13px;color:#6f8577;background:#f2f6f3;
+        }
+        .nav-link:hover {
+            background:var(--green-soft);
+            color:var(--green-deep);
+            transform:translateX(3px);
+        }
+        .nav-link.active {
+            background:var(--green-soft);
+            border-color:#d6e9da;
+            color:var(--green-deep);
+            font-weight:700;
+        }
+        .nav-link.active i {background:var(--green);color:#fff}
+        .nav-link.active:before {
+            content:"";width:3px;position:absolute;
+            left:0;top:9px;bottom:9px;
+            border-radius:0 4px 4px 0;background:var(--green);
+        }
+        .nav-link.active {position:relative}
+        .nav-empty {display:none;padding:18px 12px;color:var(--muted)}
+
+        .sidebar-footer {
+            flex-shrink:0;padding:12px 14px 14px;
+            border-top:1px solid var(--border);background:#fff;
+        }
+        .profile-card {
+            display:flex;align-items:center;gap:12px;
+            padding:10px 12px;border-radius:14px;
+            background:var(--green-soft);border:1px solid #d6e9da;
+        }
+        .avatar {
+            width:40px;height:40px;flex-shrink:0;
+            display:grid;place-items:center;border-radius:50%;
+            font-size:16px;font-weight:700;color:#fff;
+            background:linear-gradient(145deg,#38a76b,var(--green-deep));
+        }
+        .sidebar-user-text {min-width:0}
+        .sidebar-user-text strong {
+            display:block;font-size:13.5px;color:var(--heading);
+            white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+        }
+        .sidebar-user-text small {font-size:12px;color:var(--green-deep)}
+        .acct-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+        .acct-btn {
+            display:flex;flex-direction:column;align-items:center;gap:5px;
+            padding:10px 4px 8px;border:1px solid var(--border);
+            border-radius:12px;background:#fff;
+            font-size:11.5px;font-weight:600;color:var(--text);
+        }
+        .acct-btn i {font-size:15px;color:var(--green)}
+        .acct-btn:hover {background:var(--green-soft);border-color:#d6e9da}
+        .acct-btn.nav-logout {color:var(--danger);background:var(--danger-bg)}
+        .acct-btn.nav-logout i {color:var(--danger)}
+
+        .sidebar-overlay {
+            position:fixed;inset:0;z-index:900;
+            background:rgba(15,30,20,.42);
+            opacity:0;visibility:hidden;transition:.3s;
+        }
+        .sidebar-overlay.show {opacity:1;visibility:visible}
+
+        .sidebar-toggle {
+            position:fixed;top:28px;
+            left:calc(var(--sidebar-w) - 19px);
+            z-index:1100;width:38px;height:38px;
+            display:grid;place-items:center;
+            border-radius:50%;border:1px solid #d3dfd5;
+            background:#fff;color:var(--green-deep);
+            box-shadow:0 3px 10px rgba(27,48,35,.12);
+            transition:left .3s var(--ease);
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left:var(--sidebar-w);
+            min-width:0;min-height:100vh;
+            padding:0 32px 26px;
+            transition:margin-left .3s var(--ease),padding .3s var(--ease);
+        }
+        .topbar {
+            position:sticky;top:12px;z-index:60;
+            display:flex;align-items:center;gap:12px;
+            padding:11px 14px;margin:14px 0 24px;
+        }
+        .page-title {min-width:170px}
+        .page-title h1 {font-size:22px;font-weight:700;color:var(--heading)}
+        .breadcrumb {font-size:12px;color:var(--muted)}
+        .search {position:relative;flex:1;max-width:340px;margin-left:auto}
+        .search i {
+            position:absolute;left:13px;top:13px;
+            font-size:13px;color:var(--muted);
+        }
+        .search input {
+            width:100%;height:40px;padding:0 12px 0 36px;
+            background:#f8fbf8;border:1px solid var(--border);
+            border-radius:10px;font-size:13px;outline:none;
+        }
+        .search input:focus,.filter-search input:focus,.filter-bar select:focus {
+            border-color:#7fbf92;background:#fff;
+            box-shadow:0 0 0 3px rgba(35,131,79,.10);
+        }
+        .date {font-size:12px;color:var(--muted);white-space:nowrap}
+
+        .dd {position:relative}
+        .icon-btn {
+            width:40px;height:40px;display:grid;place-items:center;
+            border:1px solid var(--border);border-radius:10px;
+            background:#fff;color:var(--text);
+        }
+        .icon-btn:hover {background:var(--green-soft);color:var(--green)}
+        .dd-menu {
+            position:absolute;right:0;top:50px;z-index:80;
+            width:250px;padding:8px;background:#fff;
+            border:1px solid var(--border);border-radius:14px;
+            box-shadow:var(--shadow-lg);
+            opacity:0;visibility:hidden;transform:translateY(-6px);
+            transition:.2s;
+        }
+        .dd.open .dd-menu {opacity:1;visibility:visible;transform:none}
+        .dd-menu h4 {
+            padding:8px;font-size:11px;letter-spacing:.8px;
+            text-transform:uppercase;color:var(--muted);
+        }
+        .dd-menu a,.dd-menu button {
+            display:flex;align-items:center;gap:8px;
+            width:100%;padding:10px;border:0;
+            border-radius:8px;background:none;
+            font-size:13px;text-align:left;color:var(--text);
+        }
+        .dd-menu a:hover,.dd-menu button:hover {background:var(--green-soft)}
+        .user-btn {
+            display:flex;align-items:center;gap:9px;
+            padding:4px 12px 4px 4px;border-radius:30px;
+            background:#fff;border:1px solid var(--border);
+            font-size:13px;font-weight:600;
+        }
+        .user-btn .avatar {width:32px;height:32px;font-size:14px}
+        .user-btn .fa-chevron-down {font-size:10px;color:var(--muted)}
+
+        /* PAGE HEADING */
+        .page-heading {
+            display:flex;justify-content:space-between;
+            align-items:flex-start;gap:14px;margin:4px 2px 18px;
+        }
+        .page-heading h2 {font-size:20px;color:var(--heading)}
+        .page-heading p {margin-top:3px;font-size:13px;color:var(--muted)}
+
+        .btn {
+            display:inline-flex;align-items:center;justify-content:center;gap:8px;
+            padding:11px 20px;border:1px solid var(--border);
+            border-radius:10px;font-size:13.5px;font-weight:600;
+            transition:.2s;
+        }
+        .btn:hover {transform:translateY(-2px)}
+        .btn-secondary {background:#f7f9f7;color:var(--text)}
+        .btn-primary {border-color:var(--green);background:var(--green);color:#fff}
+        .btn-danger {border-color:var(--danger);background:var(--danger);color:#fff}
+
+        /* STATISTICS */
+        .stats {
+            display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+            gap:16px;margin-bottom:24px;
+        }
+        .stat {
+            position:relative;overflow:hidden;
+            padding:18px;min-height:140px;
+            display:flex;flex-direction:column;
+            transition:.25s;
+        }
+        .stat:hover {transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+        .stat:before {
+            content:"";position:absolute;top:0;left:0;right:0;
+            height:3px;background:var(--accent);
+        }
+        .stat-icon {
+            width:42px;height:42px;display:grid;place-items:center;
+            border-radius:12px;font-size:16px;color:var(--accent);
+            background:color-mix(in srgb,var(--accent) 13%,#fff);
+        }
+        .stat-value {
+            margin-top:auto;padding-top:14px;
+            font-size:30px;font-weight:700;color:var(--heading);
+        }
+        .stat-label {font-size:12.5px;color:var(--muted)}
+        .emerald {--accent:#23834f}
+        .teal {--accent:#14b8a6}
+        .rose {--accent:#f43f5e}
+
+        /* TABLE AND FILTERS */
+        .panel {padding:20px;min-width:0;margin-bottom:18px}
+        .panel-head {
+            display:flex;justify-content:space-between;
+            align-items:center;gap:8px;margin-bottom:16px;
+        }
+        .panel-head h3 {font-size:15px;color:var(--heading)}
+        .panel-head h3 i {margin-right:6px;color:var(--green)}
+        .panel-head span {font-size:12px;color:var(--muted)}
+
+        .filter-bar {
+            display:flex;align-items:center;flex-wrap:wrap;
+            gap:10px;margin-bottom:16px;
+        }
+        .filter-search {position:relative;flex:1;min-width:220px}
+        .filter-search i {
+            position:absolute;left:13px;top:13px;
+            font-size:13px;color:var(--muted);
+        }
+        .filter-search input,.filter-bar select {
+            height:40px;background:#f8fbf8;
+            border:1px solid var(--border);
+            border-radius:10px;font-size:13px;outline:none;
+        }
+        .filter-search input {width:100%;padding:0 12px 0 36px}
+        .filter-bar select {padding:0 30px 0 12px}
+        .filter-bar .btn {height:40px;padding:0 16px}
+
+        .table-wrap {overflow-x:auto}
+        table {width:100%;min-width:760px;border-collapse:collapse;font-size:13px}
+        th {
+            padding:11px 10px;text-align:left;
+            font-size:11px;font-weight:700;letter-spacing:.7px;
+            text-transform:uppercase;color:var(--muted);
+            background:#f8fbf8;white-space:nowrap;
+        }
+        th:first-child {border-radius:8px 0 0 8px}
+        th:last-child {border-radius:0 8px 8px 0}
+        td {
+            height:62px;padding:8px 10px;
+            border-bottom:1px solid #edf2ee;
+            color:var(--text);white-space:nowrap;vertical-align:middle;
+        }
+        tbody tr:last-child td {border-bottom:0}
+        tbody tr:hover {background:#f6faf6}
+        td strong {font-weight:600;color:var(--heading)}
+        td small {display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}
+
+        .farmer-info {display:flex;align-items:center;gap:10px}
+        .farmer-avatar {
+            width:36px;height:36px;flex-shrink:0;
+            display:grid;place-items:center;border-radius:50%;
+            font-size:13px;font-weight:700;
+            color:var(--green-deep);background:var(--green-soft);
+        }
+        .contact-text div:first-child {color:var(--heading)}
+        .contact-text div+div {margin-top:2px;font-size:12px;color:var(--muted)}
+
+        .status {
+            display:inline-flex;align-items:center;gap:6px;
+            padding:4px 10px;border-radius:20px;
+            font-size:11.5px;font-weight:600;
+        }
+        .status:before {content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+        .status.active {color:#1d7a4a;background:#e8f6ee}
+        .status.blocked {color:#cf4242;background:#fdecec}
+
+        .action-group {display:flex;gap:6px}
+        .action-btn {
+            width:34px;height:34px;display:grid;place-items:center;
+            border:1px solid var(--border);border-radius:9px;
+            background:#fff;color:var(--text);transition:.2s;
+        }
+        .action-btn:hover {background:var(--green-soft);color:var(--green-deep)}
+        .action-btn.danger {color:var(--danger)}
+        .action-btn.danger:hover {background:var(--danger-bg)}
+
+        .empty-state {
+            padding:38px 20px;text-align:center;
+            color:var(--muted);white-space:normal;
+        }
+        .empty-state i {display:block;margin-bottom:10px;font-size:28px;color:#b6c9ba}
+        .empty-state strong {display:block;font-size:14px;color:var(--heading)}
+        .empty-state p {margin-top:4px;font-size:12.5px}
+
+        .pagination {
+            display:flex;justify-content:space-between;
+            align-items:center;gap:10px;flex-wrap:wrap;
+            padding-top:16px;margin-top:4px;
+            border-top:1px solid #edf2ee;
+            font-size:12px;color:var(--muted);
+        }
+        .pagination-actions {display:flex;gap:6px}
+        .pagination-actions button {
+            min-width:32px;height:32px;padding:0 8px;
+            border:1px solid var(--border);border-radius:8px;
+            background:#fff;font-size:12px;font-weight:600;
+        }
+        .pagination-actions button.current {background:var(--green);color:#fff;border-color:var(--green)}
+        .pagination-actions button:disabled {opacity:.45;cursor:not-allowed}
+
+        .footer {padding:20px 0 4px;text-align:center;font-size:12px;color:#9aa69d}
+
+        /* DIALOGS AND TOASTS */
+        .toasts {
+            position:fixed;right:20px;bottom:20px;z-index:1300;
+            display:grid;gap:10px;
+        }
+        .toast {
+            padding:13px 17px;background:#fff;
+            border:1px solid var(--border);border-left:4px solid var(--green);
+            border-radius:12px;font-size:13px;font-weight:600;
+            box-shadow:var(--shadow-lg);
+        }
+        .confirm-dialog {
+            width:min(420px,calc(100% - 32px));
+            margin:auto;padding:0;border:1px solid var(--border);
+            border-radius:14px;background:#fff;color:var(--text);
+            box-shadow:0 25px 70px rgba(0,0,0,.18);
+        }
+        .confirm-dialog.wide {width:min(520px,calc(100% - 32px))}
+        .confirm-dialog::backdrop {background:rgba(20,40,25,.40);backdrop-filter:blur(3px)}
+        .confirm-box {padding:26px}
+        .confirm-box h3 {margin-bottom:8px;font-size:18px;color:var(--heading)}
+        .confirm-box p {font-size:14px;line-height:1.65;color:var(--muted)}
+        .confirm-actions {display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+        .detail-grid {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+        .detail-item label {
+            display:block;margin-bottom:4px;
+            font-size:11px;font-weight:700;letter-spacing:.8px;
+            text-transform:uppercase;color:var(--muted);
+        }
+        .detail-item p {font-size:13.5px;color:var(--heading);overflow-wrap:anywhere}
+
+        /* RESPONSIVE */
+        @media(min-width:1001px) {
+            body.sidebar-hidden .sidebar {transform:translateX(-100%);visibility:hidden}
+            body.sidebar-hidden .main {margin-left:0;padding-left:70px}
+            body.sidebar-hidden .sidebar-toggle {left:16px}
+        }
+        @media(max-width:1250px) {
+            .stats {grid-template-columns:repeat(3,minmax(0,1fr))}
+        }
+        @media(max-width:1000px) {
+            .sidebar {
+                width:min(300px,86vw);
+                transform:translateX(-100%);visibility:hidden;
+            }
+            .sidebar.open {transform:translateX(0);visibility:visible}
+            .sidebar-toggle {left:14px;top:14px}
+            body.drawer-open .sidebar-toggle {left:calc(min(300px,86vw) - 19px)}
+            .main {margin-left:0;padding:62px 16px 22px}
+            .topbar {position:static;margin:0 0 20px}
+            .date {display:none}
+        }
+        @media(max-width:640px) {
+            .topbar {flex-wrap:wrap}
+            .page-title {flex:1;min-width:0}
+            .page-title h1 {font-size:19px}
+            .breadcrumb {display:none}
+            .search {order:5;flex-basis:100%;max-width:none;margin:0}
+            .user-btn span:not(.avatar) {display:none}
+            .stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+            .stat {padding:14px;min-height:125px}
+            .stat-value {font-size:25px}
+            .page-heading {flex-direction:column}
+            .panel {padding:16px}
+            .filter-search {min-width:100%}
+            .filter-bar select {flex:1}
+            .dd-menu {position:fixed;left:16px;right:16px;top:auto;width:auto;margin-top:8px}
+            .confirm-actions {flex-direction:column-reverse}
+            .confirm-actions .btn {width:100%}
+            .detail-grid {grid-template-columns:1fr}
+        }
+        @media(max-width:380px) {
+            .stats {grid-template-columns:1fr}
+        }
+        @media(prefers-reduced-motion:reduce) {
+            *,*::before,*::after {animation:none!important;transition:none!important}
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="overlay-bg" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<form id="logoutForm" th:action="@{/logout}" method="post" hidden></form>
 
-<aside class="sidebar" id="sidebar">
-    <div class="brand">
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<button class="sidebar-toggle" id="sidebarToggle" type="button"
+        aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true">
+    <i class="fa-solid fa-bars"></i>
+</button>
+
+<aside class="sidebar" id="sidebar" aria-label="Admin sidebar">
+
+    <a th:href="@{/admin/dashboard}" class="sidebar-brand">
         <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
         <div>
             <div class="brand-name">AGRON</div>
-            <div class="brand-sub">SMART AGRICULTURE</div>
+            <span class="brand-tagline">Smart Agriculture</span>
         </div>
-    </div>
+    </a>
 
-    <div class="sidebar-scroll">
-        <div class="nav-heading">User Management</div>
-        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
-        <a th:href="@{/admin/farmers}" class="nav-link active"><i class="fa-solid fa-tractor"></i> Farmers</a>
-        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
-        <a th:href="@{/admin/blocked-users}" class="nav-link"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+    <nav class="sidebar-scroll" id="sidebarNav">
 
-        <div class="nav-heading">Agriculture Management</div>
-        <a th:href="@{/admin/crop-information}" class="nav-link"><i class="fa-solid fa-seedling"></i> Crop Information</a>
-        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-book-open"></i> Agricultural Content</a>
-        <a th:href="@{/admin/disease-reports}" class="nav-link"><i class="fa-solid fa-virus"></i> Disease Reports</a>
+        <div class="nav-section">
+            <div class="nav-label">Overview</div>
+            <a th:href="@{/admin/dashboard}" class="nav-link">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard Overview
+            </a>
+        </div>
 
-        <div class="nav-heading">Platform Management</div>
-        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
-        <a th:href="@{/admin/marketplace}" class="nav-link"><i class="fa-solid fa-store"></i> Marketplace</a>
-        <a th:href="@{/admin/government-schemes}" class="nav-link"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
+        <div class="nav-section">
+            <div class="nav-label">User Management</div>
+            <a th:href="@{/admin/all-users}" class="nav-link">
+                <i class="fa-solid fa-users"></i> All Users
+            </a>
+            <a th:href="@{/admin/farmers}" class="nav-link active" aria-current="page">
+                <i class="fa-solid fa-tractor"></i> Manage Farmers
+            </a>
+            <a th:href="@{/admin/general-users}" class="nav-link">
+                <i class="fa-solid fa-user"></i> General Users
+            </a>
+            <a th:href="@{/admin/administrators}" class="nav-link">
+                <i class="fa-solid fa-user-shield"></i> Administrators
+            </a>
+            <a th:href="@{/admin/user-verification}" class="nav-link">
+                <i class="fa-solid fa-user-check"></i> User Verification
+            </a>
+            <a th:href="@{/admin/blocked-users}" class="nav-link">
+                <i class="fa-solid fa-user-slash"></i> Blocked / Suspended Users
+            </a>
+        </div>
 
-        <div class="nav-heading">Analytics &amp; Reports</div>
-        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-chart-line"></i> AI Usage</a>
-        <a th:href="@{/admin/farmer-activity}" class="nav-link"><i class="fa-solid fa-chart-column"></i> Farmer Activity</a>
-        <a th:href="@{/admin/reports}" class="nav-link"><i class="fa-solid fa-file-lines"></i> Platform Reports</a>
+        <div class="nav-section">
+            <div class="nav-label">Agriculture Management</div>
+            <a th:href="@{/admin/disease-reports}" class="nav-link">
+                <i class="fa-solid fa-bug"></i> Crop Disease Reports
+            </a>
+            <a th:href="@{/admin/soil-reports}" class="nav-link">
+                <i class="fa-solid fa-mountain"></i> Soil Health Reports
+            </a>
+            <a th:href="@{/admin/weather}" class="nav-link">
+                <i class="fa-solid fa-cloud-sun-rain"></i> Weather Monitoring
+            </a>
+            <a th:href="@{/admin/mandi-prices}" class="nav-link">
+                <i class="fa-solid fa-indian-rupee-sign"></i> Mandi Prices
+            </a>
+            <a th:href="@{/admin/crop-info}" class="nav-link">
+                <i class="fa-solid fa-leaf"></i> Crop Information
+            </a>
+        </div>
 
-        <div class="nav-heading">System Management</div>
-        <a th:href="@{/admin/system-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> System Settings</a>
-    </div>
+        <div class="nav-section">
+            <div class="nav-label">Platform Management</div>
+            <a th:href="@{/admin/marketplace}" class="nav-link">
+                <i class="fa-solid fa-store"></i> Marketplace Management
+            </a>
+            <a th:href="@{/admin/schemes}" class="nav-link">
+                <i class="fa-solid fa-landmark"></i> Government Schemes
+            </a>
+            <a th:href="@{/admin/content}" class="nav-link">
+                <i class="fa-solid fa-newspaper"></i> Manage Agricultural Content
+            </a>
+            <a th:href="@{/admin/announcements}" class="nav-link">
+                <i class="fa-solid fa-bullhorn"></i> Announcements
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">Analytics &amp; Reports</div>
+            <a th:href="@{/admin/platform-analytics}" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i> Platform Analytics
+            </a>
+            <a th:href="@{/admin/user-growth}" class="nav-link">
+                <i class="fa-solid fa-arrow-trend-up"></i> User Growth
+            </a>
+            <a th:href="@{/admin/farmer-activity}" class="nav-link">
+                <i class="fa-solid fa-chart-column"></i> Farmer Activity
+            </a>
+            <a th:href="@{/admin/ai-usage}" class="nav-link">
+                <i class="fa-solid fa-robot"></i> AI Usage Statistics
+            </a>
+            <a th:href="@{/admin/system-reports}" class="nav-link">
+                <i class="fa-solid fa-file-invoice"></i> System Reports
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">System Management</div>
+            <a th:href="@{/admin/activity-logs}" class="nav-link">
+                <i class="fa-solid fa-clock-rotate-left"></i> Activity Logs
+            </a>
+            <a th:href="@{/admin/feedback}" class="nav-link">
+                <i class="fa-solid fa-comment-dots"></i> Feedback
+            </a>
+            <a th:href="@{/admin/support}" class="nav-link">
+                <i class="fa-solid fa-headset"></i> Support &amp; Complaints
+            </a>
+            <a th:href="@{/admin/settings}" class="nav-link">
+                <i class="fa-solid fa-gears"></i> System Settings
+            </a>
+        </div>
+
+        <p class="nav-empty" id="navEmpty">No matching menu items.</p>
+    </nav>
 
     <div class="sidebar-footer">
-        <div class="admin-mini">
-            <div class="avatar">
-                <span th:text="${adminName != null and !#strings.isEmpty(adminName) ? #strings.substring(adminName,0,1).toUpperCase() : 'A'}">A</span>
-            </div>
-            <div>
-                <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
-                <small>System Administrator</small>
+        <div class="profile-card">
+            <div class="avatar"
+                 th:text="${adminName != null and !#strings.isEmpty(adminName) ? #strings.toUpperCase(#strings.substring(adminName,0,1)) : 'A'}">A</div>
+            <div class="sidebar-user-text">
+                <strong th:text="${adminName ?: 'Administrator'}">Administrator</strong>
+                <small th:text="${adminRole ?: 'Super Admin'}">Super Admin</small>
             </div>
         </div>
-        <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> Admin Profile</a>
-        <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-sliders"></i> Account Settings</a>
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" style="width:100%;border:0;background:transparent;text-align:left;padding:9px 10px;color:#69776e;font-size:12px;cursor:pointer;border-radius:8px;">
-                <i class="fa-solid fa-right-from-bracket" style="width:21px;"></i> Logout
+
+        <div class="acct-grid">
+            <a th:href="@{/admin/admin-profile}" class="acct-btn">
+                <i class="fa-solid fa-id-badge"></i><span>Profile</span>
+            </a>
+            <a th:href="@{/admin/account-settings}" class="acct-btn">
+                <i class="fa-solid fa-user-gear"></i><span>Settings</span>
+            </a>
+            <button type="button" class="acct-btn nav-logout" data-logout>
+                <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
             </button>
-        </form>
+        </div>
     </div>
 </aside>
 
 <main class="main">
-    <header class="topbar">
-        <div class="top-left">
-            <button class="menu-btn" onclick="toggleSidebar()" aria-label="Toggle navigation">
-                <i class="fa-solid fa-bars"></i>
+
+    <header class="topbar card">
+        <div class="page-title">
+            <h1>Manage Farmers</h1>
+            <div class="breadcrumb">Admin / User Management / Manage Farmers</div>
+        </div>
+
+        <div class="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="search" type="search" placeholder="Search any menu item..." aria-label="Search menu items">
+        </div>
+
+        <span class="date" id="date"></span>
+
+        <div class="dd">
+            <button class="icon-btn dd-toggle" type="button"
+                    aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
+                <i class="fa-regular fa-bell"></i>
             </button>
-            <div>
-                <div class="top-title">Farmers Management</div>
-                <div class="top-subtitle">Manage farmer accounts and registration details</div>
+            <div class="dd-menu">
+                <h4>Notifications</h4>
+                <a th:href="@{/admin/user-verification}">
+                    <i class="fa-solid fa-user-plus"></i> User verification
+                </a>
+                <a th:href="@{/admin/disease-reports}">
+                    <i class="fa-solid fa-bug"></i> Disease reports
+                </a>
+                <a th:href="@{/admin/marketplace}">
+                    <i class="fa-solid fa-store"></i> Marketplace
+                </a>
             </div>
         </div>
 
-        <div class="top-right">
-            <div class="top-search">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="globalSearch" placeholder="Search farmers...">
-            </div>
-            <div class="top-date" id="currentDate"></div>
-            <button class="icon-btn" title="Notifications" onclick="showNotification()">
-                <i class="fa-regular fa-bell"></i>
+        <div class="dd">
+            <button class="user-btn dd-toggle" type="button"
+                    aria-haspopup="true" aria-expanded="false">
+                <span class="avatar"
+                      th:text="${adminName != null and !#strings.isEmpty(adminName) ? #strings.toUpperCase(#strings.substring(adminName,0,1)) : 'A'}">A</span>
+                <span th:text="${adminName ?: 'Administrator'}">Administrator</span>
+                <i class="fa-solid fa-chevron-down"></i>
             </button>
+            <div class="dd-menu">
+                <h4>Account</h4>
+                <a th:href="@{/admin/admin-profile}">Admin Profile</a>
+                <a th:href="@{/admin/account-settings}">Account Settings</a>
+                <button type="button" data-logout>Logout</button>
+            </div>
         </div>
     </header>
 
-    <div class="page-content">
-        <div class="breadcrumb">Admin Dashboard / User Management / <span>Farmers</span></div>
+    <div class="page-heading">
+        <div>
+            <h2>Farmers Management</h2>
+            <p>View and manage farmer accounts registered on the AGRON platform.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="exportBtn">
+            <i class="fa-solid fa-download"></i> Export CSV
+        </button>
+    </div>
 
-        <div class="page-heading">
-            <div>
-                <h1>Farmers Management</h1>
-                <p>View and manage farmer accounts registered on the AGRON platform.</p>
+    <!-- DATABASE-BASED STATISTICS -->
+    <section class="stats">
+
+        <article class="card stat emerald">
+            <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-value"
+                 th:text="${totalFarmers != null ? totalFarmers : (farmers != null ? #lists.size(farmers) : 0)}">0</div>
+            <div class="stat-label">Total Farmers</div>
+        </article>
+
+        <article class="card stat teal">
+            <div class="stat-icon"><i class="fa-solid fa-user-check"></i></div>
+            <div class="stat-value" th:text="${activeFarmers ?: 0}">0</div>
+            <div class="stat-label">Active Farmers</div>
+        </article>
+
+        <article class="card stat rose">
+            <div class="stat-icon"><i class="fa-solid fa-user-lock"></i></div>
+            <div class="stat-value" th:text="${blockedFarmers ?: 0}">0</div>
+            <div class="stat-label">Blocked Farmers</div>
+        </article>
+
+    </section>
+
+    <!-- FARMER TABLE -->
+    <section class="card panel">
+
+        <div class="panel-head">
+            <h3><i class="fa-solid fa-tractor"></i> Registered Farmers</h3>
+            <span th:text="${farmers != null ? #lists.size(farmers) + ' farmers' : '0 farmers'}">0 farmers</span>
+        </div>
+
+        <div class="filter-bar">
+            <div class="filter-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="farmerSearch"
+                       placeholder="Search farmer name, email or mobile..."
+                       aria-label="Search farmers">
             </div>
 
-            <button class="btn btn-light" onclick="exportFarmers()">
-                <i class="fa-solid fa-download"></i> Export CSV
+            <select id="statusFilter" aria-label="Filter by account status">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="blocked">Blocked</option>
+            </select>
+
+            <button type="button" class="btn btn-secondary" id="resetBtn">
+                <i class="fa-solid fa-rotate-left"></i> Reset
             </button>
         </div>
 
-        <section class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-top">
-                    <div class="stat-icon green"><i class="fa-solid fa-users"></i></div>
-                    <i class="fa-solid fa-chart-line" style="color:#8bb99a;font-size:13px;"></i>
-                </div>
-                <div class="stat-label">Total Farmers</div>
-                <div class="stat-value" th:text="${totalFarmers != null ? totalFarmers : (farmers != null ? #lists.size(farmers) : 0)}">0</div>
-                <div class="stat-note">Registered farmer accounts</div>
-            </div>
+        <div class="table-wrap">
+            <table id="farmersTable">
+                <thead>
+                    <tr>
+                        <th>Farmer</th>
+                        <th>Contact Information</th>
+                        <th>Registration Date</th>
+                        <th>Account Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-            <div class="stat-card">
-                <div class="stat-top">
-                    <div class="stat-icon green"><i class="fa-solid fa-user-check"></i></div>
-                    <i class="fa-solid fa-circle-check" style="color:#8bb99a;font-size:13px;"></i>
-                </div>
-                <div class="stat-label">Active Farmers</div>
-                <div class="stat-value" th:text="${activeFarmers != null ? activeFarmers : 0}">0</div>
-                <div class="stat-note">Currently active accounts</div>
-            </div>
+                <tbody>
 
-            <div class="stat-card">
-                <div class="stat-top">
-                    <div class="stat-icon orange"><i class="fa-solid fa-user-clock"></i></div>
-                    <i class="fa-solid fa-clock" style="color:#d8b477;font-size:13px;"></i>
-                </div>
-                <div class="stat-label">Inactive Farmers</div>
-                <div class="stat-value" th:text="${inactiveFarmers != null ? inactiveFarmers : 0}">0</div>
-                <div class="stat-note">Inactive farmer accounts</div>
-            </div>
+                    <tr th:each="farmer : ${farmers}"
+                        class="farmer-row"
+                        th:attr="data-status=${farmer.enabled ? 'active' : 'blocked'}">
 
-            <div class="stat-card">
-                <div class="stat-top">
-                    <div class="stat-icon red"><i class="fa-solid fa-user-lock"></i></div>
-                    <i class="fa-solid fa-shield-halved" style="color:#d68c8c;font-size:13px;"></i>
-                </div>
-                <div class="stat-label">Blocked Farmers</div>
-                <div class="stat-value" th:text="${blockedFarmers != null ? blockedFarmers : 0}">0</div>
-                <div class="stat-note">Blocked farmer accounts</div>
-            </div>
-        </section>
-
-        <section class="panel">
-            <div class="panel-header">
-                <div>
-                    <h3><i class="fa-solid fa-tractor" style="color:var(--green);margin-right:7px;"></i> Registered Farmers</h3>
-                    <p>View farmer profiles, account status and registration information.</p>
-                </div>
-
-                <span style="font-size:10px;color:var(--muted);"
-                      th:text="${farmers != null ? #lists.size(farmers) + ' farmers' : '0 farmers'}">0 farmers</span>
-            </div>
-
-            <div class="filter-bar">
-                <div class="filter-search">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="farmerSearch" placeholder="Search name, email, phone or location...">
-                </div>
-
-                <select id="statusFilter">
-                    <option value="">All Statuses</option>
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                    <option value="blocked">Blocked</option>
-                </select>
-
-                <select id="locationFilter">
-                    <option value="">All Locations</option>
-                    <option th:each="location : ${farmerLocations}"
-                            th:value="${location}"
-                            th:text="${location}">Location</option>
-                </select>
-
-                <button class="btn btn-light" onclick="resetFilters()">
-                    <i class="fa-solid fa-rotate-left"></i> Reset
-                </button>
-            </div>
-
-            <div class="table-wrap">
-                <table id="farmersTable">
-                    <thead>
-                        <tr>
-                            <th>Farmer</th>
-                            <th>Contact Information</th>
-                            <th>Location</th>
-                            <th>Registration Date</th>
-                            <th>Farm Size</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr th:each="farmer : ${farmers}"
-                            class="farmer-row"
-                            th:attr="data-status=${farmer.status != null ? #strings.toLowerCase(farmer.status) : 'inactive'},
-                                     data-location=${farmer.location != null ? farmer.location : ''}">
-
-                            <td>
-                                <div class="farmer-info">
-                                    <div class="farmer-avatar"
-                                         th:text="${farmer.name != null and !#strings.isEmpty(farmer.name) ? #strings.substring(farmer.name,0,1).toUpperCase() : 'F'}">F</div>
-                                    <div>
-                                        <strong th:text="${farmer.name != null ? farmer.name : 'Unknown Farmer'}">Farmer Name</strong>
-                                        <small th:text="${farmer.id != null ? 'Farmer ID: ' + farmer.id : 'Farmer Account'}">Farmer ID</small>
-                                    </div>
+                        <td>
+                            <div class="farmer-info">
+                                <div class="farmer-avatar"
+                                     th:text="${farmer.fullName != null and !#strings.isEmpty(farmer.fullName) ? #strings.toUpperCase(#strings.substring(farmer.fullName,0,1)) : 'F'}">F</div>
+                                <div>
+                                    <strong th:text="${farmer.fullName ?: 'Unknown Farmer'}">Farmer Name</strong>
+                                    <small th:text="${'Farmer ID: ' + farmer.id}">Farmer ID</small>
                                 </div>
-                            </td>
+                            </div>
+                        </td>
 
-                            <td>
-                                <div class="contact-text">
-                                    <div th:text="${farmer.email != null ? farmer.email : 'Email unavailable'}">farmer@email.com</div>
-                                    <div style="margin-top:4px;" th:text="${farmer.phone != null ? farmer.phone : 'Phone unavailable'}">Phone</div>
-                                </div>
-                            </td>
+                        <td>
+                            <div class="contact-text">
+                                <div th:text="${farmer.email ?: 'Email unavailable'}">farmer@email.com</div>
+                                <div th:text="${farmer.mobileNumber ?: 'Mobile number unavailable'}">Mobile</div>
+                            </div>
+                        </td>
 
-                            <td>
-                                <span class="location-text" th:text="${farmer.location != null ? farmer.location : 'Not provided'}">Location</span>
-                            </td>
+                        <td th:text="${farmer.createdAt != null ? #temporals.format(farmer.createdAt,'dd MMM yyyy') : 'N/A'}">
+                            Registration Date
+                        </td>
 
-                            <td th:text="${farmer.createdAt != null ? #temporals.format(farmer.createdAt,'dd MMM yyyy') : 'N/A'}">10 Dec 2026</td>
+                        <td>
+                            <span class="status"
+                                  th:classappend="${farmer.enabled ? 'active' : 'blocked'}"
+                                  th:text="${farmer.enabled ? 'Active' : 'Blocked'}">Active</span>
+                        </td>
 
-                            <td th:text="${farmer.farmSize != null ? farmer.farmSize : 'Not specified'}">2 Acres</td>
+                        <td>
+                            <div class="action-group">
+                                <button type="button" class="action-btn"
+                                        title="View farmer" aria-label="View farmer"
+                                        data-view>
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
 
-                            <td>
-                                <span class="status"
-                                      th:classappend="${farmer.status != null ? #strings.toLowerCase(farmer.status) : 'inactive'}"
-                                      th:text="${farmer.status != null ? farmer.status : 'Inactive'}">Active</span>
-                            </td>
+                                <button type="button" class="action-btn danger"
+                                        title="Block farmer" aria-label="Block farmer"
+                                        th:if="${farmer.enabled}"
+                                        th:attr="data-id=${farmer.id},data-name=${farmer.fullName}"
+                                        data-block>
+                                    <i class="fa-solid fa-user-lock"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
 
-                            <td>
-                                <div class="action-group">
-                                    <button type="button" class="action-btn" title="View farmer"
-                                            onclick="viewFarmer(this)">
-                                        <i class="fa-regular fa-eye"></i>
-                                    </button>
+                    <tr th:if="${farmers == null or #lists.isEmpty(farmers)}">
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-users"></i>
+                                <strong>No farmers found</strong>
+                                <p>Farmer accounts registered on AGRON will appear here.</p>
+                            </div>
+                        </td>
+                    </tr>
 
-                                    <button type="button" class="action-btn danger" title="Block farmer"
-                                            th:if="${farmer.status != null and !#strings.equalsIgnoreCase(farmer.status,'blocked')}"
-                                            th:attr="data-id=${farmer.id},data-name=${farmer.name}"
-                                            onclick="confirmBlock(this)">
-                                        <i class="fa-solid fa-user-lock"></i>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
+                    <tr id="noResults" style="display:none">
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <strong>No matching farmers</strong>
+                                <p>Try changing your search text or status filter.</p>
+                            </div>
+                        </td>
+                    </tr>
 
-                        <tr th:if="${farmers == null or #lists.isEmpty(farmers)}">
-                            <td colspan="7">
-                                <div class="empty-state">
-                                    <i class="fa-solid fa-users"></i>
-                                    <strong>No farmers found</strong>
-                                    <p>Registered farmer accounts will appear here.</p>
-                                </div>
-                            </td>
-                        </tr>
+                </tbody>
+            </table>
+        </div>
 
-                        <tr id="noResults" style="display:none;">
-                            <td colspan="7">
-                                <div class="empty-state">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                    <strong>No matching farmers</strong>
-                                    <p>Try changing your search text or filters.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+        <div class="pagination">
+            <span id="resultCount">Showing farmers</span>
+            <div class="pagination-actions" id="pager"></div>
+        </div>
+    </section>
 
-            <div class="pagination">
-                <span id="resultCount">Showing farmers</span>
-                <div class="pagination-actions">
-                    <button type="button" title="Previous"><i class="fa-solid fa-chevron-left"></i></button>
-                    <button type="button" class="current">1</button>
-                    <button type="button" title="Next"><i class="fa-solid fa-chevron-right"></i></button>
-                </div>
-            </div>
-        </section>
+    <footer class="footer">
+        &copy; 2026 AGRON · Smart Agriculture · Admin Console
+    </footer>
 
-        <div class="footer">© 2026 AGRON · Smart Agriculture · Admin Console</div>
-    </div>
 </main>
 
-<!-- Farmer Details Modal -->
-<div class="modal-overlay" id="farmerModal" onclick="closeModalOutside(event)">
-    <div class="modal">
-        <div class="modal-header">
-            <h3><i class="fa-solid fa-user" style="color:var(--green);margin-right:8px;"></i> Farmer Details</h3>
-            <button class="modal-close" onclick="closeFarmerModal()" aria-label="Close">&times;</button>
-        </div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
-        <div class="modal-body">
-            <div class="detail-grid">
-                <div class="detail-item">
-                    <label>Farmer Name</label>
-                    <p id="modalName">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Farmer ID</label>
-                    <p id="modalId">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Email Address</label>
-                    <p id="modalEmail">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Phone Number</label>
-                    <p id="modalPhone">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Location</label>
-                    <p id="modalLocation">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Registration Date</label>
-                    <p id="modalDate">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Farm Size</label>
-                    <p id="modalFarmSize">-</p>
-                </div>
-                <div class="detail-item">
-                    <label>Account Status</label>
-                    <p id="modalStatus">-</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal-footer">
-            <button class="btn btn-light" onclick="closeFarmerModal()">Close</button>
+<!-- CONFIRMATION DIALOG -->
+<dialog class="confirm-dialog" id="confirmDialog">
+    <div class="confirm-box">
+        <h3 id="confirmTitle">Are you sure?</h3>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-secondary" id="confirmCancel">Cancel</button>
+            <button type="button" class="btn btn-primary" id="confirmOk">Confirm</button>
         </div>
     </div>
-</div>
+</dialog>
+
+<!-- FARMER DETAILS DIALOG -->
+<dialog class="confirm-dialog wide" id="farmerDialog">
+    <div class="confirm-box">
+        <h3>Farmer Details</h3>
+
+        <div class="detail-grid">
+            <div class="detail-item"><label>Farmer Name</label><p id="mName">-</p></div>
+            <div class="detail-item"><label>Farmer ID</label><p id="mId">-</p></div>
+            <div class="detail-item"><label>Email Address</label><p id="mEmail">-</p></div>
+            <div class="detail-item"><label>Mobile Number</label><p id="mPhone">-</p></div>
+            <div class="detail-item"><label>Registration Date</label><p id="mDate">-</p></div>
+            <div class="detail-item"><label>Account Status</label><p id="mStatus">-</p></div>
+        </div>
+
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-secondary" id="farmerClose">Close</button>
+        </div>
+    </div>
+</dialog>
 
 <script>
-const farmerSearch = document.getElementById('farmerSearch');
-const globalSearch = document.getElementById('globalSearch');
-const statusFilter = document.getElementById('statusFilter');
-const locationFilter = document.getElementById('locationFilter');
+(function () {
+    'use strict';
 
-function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('open');
-    document.getElementById('sidebarOverlay').classList.toggle('show');
-}
+    /* TOAST */
+    function agToast(message, type) {
+        var container = document.getElementById('toasts');
+        var toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
 
-function showNotification() {
-    alert('You are viewing the latest farmer account information.');
-}
+        if (type === 'error') {
+            toast.style.borderLeftColor = 'var(--danger)';
+        }
 
-function getFarmerRows() {
-    return Array.from(document.querySelectorAll('.farmer-row'));
-}
+        container.appendChild(toast);
 
-function filterFarmers() {
-    const search = farmerSearch.value.trim().toLowerCase();
-    const status = statusFilter.value.toLowerCase();
-    const location = locationFilter.value.toLowerCase();
-
-    let visible = 0;
-
-    getFarmerRows().forEach(row => {
-        const text = row.innerText.toLowerCase();
-        const rowStatus = (row.dataset.status || '').toLowerCase();
-        const rowLocation = (row.dataset.location || '').toLowerCase();
-
-        const matches =
-            text.includes(search) &&
-            (!status || rowStatus === status) &&
-            (!location || rowLocation === location);
-
-        row.style.display = matches ? '' : 'none';
-
-        if (matches) visible++;
-    });
-
-    document.getElementById('noResults').style.display =
-        visible === 0 && getFarmerRows().length > 0 ? '' : 'none';
-
-    document.getElementById('resultCount').textContent =
-        `Showing ${visible} of ${getFarmerRows().length} farmers`;
-}
-
-farmerSearch.addEventListener('input', filterFarmers);
-
-globalSearch.addEventListener('input', () => {
-    farmerSearch.value = globalSearch.value;
-    filterFarmers();
-});
-
-statusFilter.addEventListener('change', filterFarmers);
-locationFilter.addEventListener('change', filterFarmers);
-
-function resetFilters() {
-    farmerSearch.value = '';
-    globalSearch.value = '';
-    statusFilter.value = '';
-    locationFilter.value = '';
-    filterFarmers();
-}
-
-function viewFarmer(button) {
-    const row = button.closest('tr');
-    const cells = row.querySelectorAll('td');
-
-    const name = cells[0].querySelector('strong');
-    const id = cells[0].querySelector('small');
-
-    document.getElementById('modalName').textContent = name?.textContent || '-';
-    document.getElementById('modalId').textContent = id?.textContent || '-';
-    document.getElementById('modalEmail').textContent = cells[1].children[0]?.textContent || '-';
-    document.getElementById('modalPhone').textContent = cells[1].children[1]?.textContent || '-';
-    document.getElementById('modalLocation').textContent = cells[2].innerText.trim();
-    document.getElementById('modalDate').textContent = cells[3].innerText.trim();
-    document.getElementById('modalFarmSize').textContent = cells[4].innerText.trim();
-    document.getElementById('modalStatus').textContent = cells[5].innerText.trim();
-
-    document.getElementById('farmerModal').classList.add('show');
-}
-
-function closeFarmerModal() {
-    document.getElementById('farmerModal').classList.remove('show');
-}
-
-function closeModalOutside(event) {
-    if (event.target.id === 'farmerModal') closeFarmerModal();
-}
-
-function confirmBlock(button) {
-    const id = button.dataset.id;
-    const name = button.dataset.name || 'this farmer';
-
-    if (!id) {
-        alert('Farmer ID is missing.');
-        return;
+        setTimeout(function () {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity .3s';
+            setTimeout(function () {
+                toast.remove();
+            }, 300);
+        }, 3000);
     }
 
-    if (!confirm(`Are you sure you want to block ${name}?`)) return;
+    /* SIDEBAR */
+    var MOBILE_MAX = 1000;
+    var sidebar = document.getElementById('sidebar');
+    var overlay = document.getElementById('sidebarOverlay');
+    var toggleBtn = document.getElementById('sidebarToggle');
+    var body = document.body;
 
-    const form = document.createElement('form');
-    form.method = 'post';
-    form.action = `/admin/farmers/${encodeURIComponent(id)}/block`;
-
-    const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
-    const csrfParameter = document.querySelector('meta[name="_csrf_parameter"]')?.content;
-
-    if (csrfToken && csrfParameter) {
-        const csrfInput = document.createElement('input');
-        csrfInput.type = 'hidden';
-        csrfInput.name = csrfParameter;
-        csrfInput.value = csrfToken;
-        form.appendChild(csrfInput);
+    function isMobile() {
+        return window.innerWidth <= MOBILE_MAX;
     }
 
-    document.body.appendChild(form);
-    form.submit();
-}
-
-function exportFarmers() {
-    const rows = getFarmerRows().filter(row => row.style.display !== 'none');
-
-    if (!rows.length) {
-        alert('No farmer records available to export.');
-        return;
+    function setDrawer(open) {
+        sidebar.classList.toggle('open', open);
+        overlay.classList.toggle('show', open);
+        body.classList.toggle('no-scroll', open);
+        body.classList.toggle('drawer-open', open);
+        toggleBtn.setAttribute('aria-expanded', String(open));
     }
 
-    const csvRows = [
-        ['Farmer Name', 'Farmer ID', 'Email', 'Phone', 'Location', 'Registration Date', 'Farm Size', 'Status']
-    ];
-
-    rows.forEach(row => {
-        const cells = row.querySelectorAll('td');
-
-        csvRows.push([
-            cells[0].querySelector('strong')?.textContent || '',
-            cells[0].querySelector('small')?.textContent || '',
-            cells[1].children[0]?.textContent || '',
-            cells[1].children[1]?.textContent || '',
-            cells[2].innerText.trim(),
-            cells[3].innerText.trim(),
-            cells[4].innerText.trim(),
-            cells[5].innerText.trim()
-        ]);
+    toggleBtn.addEventListener('click', function () {
+        if (isMobile()) {
+            setDrawer(!sidebar.classList.contains('open'));
+        } else {
+            var hidden = body.classList.toggle('sidebar-hidden');
+            toggleBtn.setAttribute('aria-expanded', String(!hidden));
+        }
     });
 
-    const csv = csvRows.map(row =>
-        row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')
-    ).join('\n');
-
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-
-    link.href = url;
-    link.download = 'agron-farmers.csv';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-}
-
-document.getElementById('currentDate').textContent =
-    new Date().toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
+    overlay.addEventListener('click', function () {
+        setDrawer(false);
     });
 
-filterFarmers();
+    function syncToggleState() {
+        if (isMobile()) {
+            toggleBtn.setAttribute('aria-expanded',
+                String(sidebar.classList.contains('open')));
+        } else {
+            if (sidebar.classList.contains('open')) {
+                setDrawer(false);
+            }
+            toggleBtn.setAttribute('aria-expanded',
+                String(!body.classList.contains('sidebar-hidden')));
+        }
+    }
 
-document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeFarmerModal();
-});
+    syncToggleState();
+    window.addEventListener('resize', syncToggleState);
+
+    /* CURRENT PAGE HIGHLIGHT */
+    var allNavLinks = Array.prototype.slice.call(
+        sidebar.querySelectorAll('a.nav-link, a.acct-btn')
+    );
+
+    var currentPath = window.location.pathname.replace(/\/+$/, '');
+
+    allNavLinks.forEach(function (link) {
+        var linkPath = new URL(link.href, window.location.origin)
+            .pathname.replace(/\/+$/, '');
+
+        if (linkPath === currentPath) {
+            allNavLinks.forEach(function (item) {
+                item.classList.remove('active');
+                item.removeAttribute('aria-current');
+            });
+
+            link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
+        }
+
+        link.addEventListener('click', function () {
+            if (isMobile()) {
+                setDrawer(false);
+            }
+        });
+    });
+
+    /* SIDEBAR SEARCH */
+    var search = document.getElementById('search');
+    var navRoot = document.getElementById('sidebarNav');
+    var navEmpty = document.getElementById('navEmpty');
+    var sections = Array.prototype.slice.call(
+        navRoot.querySelectorAll('.nav-section')
+    );
+
+    search.addEventListener('input', function () {
+        var query = search.value.trim().toLowerCase();
+        var totalMatches = 0;
+
+        sections.forEach(function (section) {
+            var any = false;
+
+            section.querySelectorAll('.nav-link').forEach(function (link) {
+                var match = !query ||
+                    link.textContent.toLowerCase().indexOf(query) !== -1;
+
+                link.style.display = match ? '' : 'none';
+
+                if (match) {
+                    any = true;
+                    totalMatches++;
+                }
+            });
+
+            section.style.display = any ? '' : 'none';
+        });
+
+        navEmpty.style.display =
+            query && totalMatches === 0 ? 'block' : 'none';
+
+        if (query && !isMobile() &&
+            body.classList.contains('sidebar-hidden')) {
+            body.classList.remove('sidebar-hidden');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+        }
+    });
+
+    search.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter') return;
+
+        var query = search.value.trim().toLowerCase();
+        if (!query) return;
+
+        var match = Array.prototype.slice.call(
+            navRoot.querySelectorAll('.nav-link')
+        ).find(function (link) {
+            return link.style.display !== 'none' &&
+                link.textContent.toLowerCase().indexOf(query) !== -1;
+        });
+
+        if (match) {
+            window.location.href = match.href;
+        } else {
+            agToast('No matching menu item found.', 'error');
+        }
+    });
+
+    /* DROPDOWNS */
+    function closeDropdowns() {
+        document.querySelectorAll('.dd').forEach(function (dd) {
+            dd.classList.remove('open');
+
+            var toggle = dd.querySelector('.dd-toggle');
+            if (toggle) {
+                toggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    document.querySelectorAll('.dd-toggle').forEach(function (button) {
+        button.addEventListener('click', function (event) {
+            event.stopPropagation();
+
+            var dd = button.closest('.dd');
+            var wasOpen = dd.classList.contains('open');
+
+            closeDropdowns();
+            dd.classList.toggle('open', !wasOpen);
+            button.setAttribute('aria-expanded', String(!wasOpen));
+        });
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!event.target.closest('.dd')) {
+            closeDropdowns();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            setDrawer(false);
+            closeDropdowns();
+        }
+    });
+
+    /* DATE */
+    document.getElementById('date').textContent =
+        new Date().toLocaleDateString('en-IN', {
+            weekday: 'short',
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+
+    /* CONFIRMATION DIALOG */
+    var dialog = document.getElementById('confirmDialog');
+    var confirmOkBtn = document.getElementById('confirmOk');
+    var pendingAction = null;
+
+    function confirmAction(options, onConfirm) {
+        if (typeof dialog.showModal !== 'function') {
+            if (window.confirm(options.message)) {
+                onConfirm();
+            }
+            return;
+        }
+
+        document.getElementById('confirmTitle').textContent = options.title;
+        document.getElementById('confirmMessage').textContent = options.message;
+
+        confirmOkBtn.textContent = options.confirmLabel;
+        confirmOkBtn.className =
+            'btn ' + (options.danger ? 'btn-danger' : 'btn-primary');
+
+        pendingAction = onConfirm;
+        dialog.showModal();
+    }
+
+    document.getElementById('confirmCancel').addEventListener('click', function () {
+        pendingAction = null;
+        dialog.close();
+    });
+
+    confirmOkBtn.addEventListener('click', function () {
+        var action = pendingAction;
+        pendingAction = null;
+        dialog.close();
+
+        if (action) action();
+    });
+
+    dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) {
+            pendingAction = null;
+            dialog.close();
+        }
+    });
+
+    /* LOGOUT */
+    function submitLogout() {
+        var logoutForm = document.getElementById('logoutForm');
+        var csrfInput = logoutForm.querySelector('input[name]');
+
+        if (!csrfInput || !csrfInput.value) {
+            agToast('Security token missing. Refresh the page and try again.', 'error');
+            return;
+        }
+
+        document.querySelectorAll('[data-logout]').forEach(function (button) {
+            button.disabled = true;
+        });
+
+        logoutForm.submit();
+    }
+
+    document.querySelectorAll('[data-logout]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            closeDropdowns();
+
+            confirmAction({
+                title: 'Sign out?',
+                message: 'You will be signed out of your AGRON administrator account.',
+                confirmLabel: 'Logout'
+            }, submitLogout);
+        });
+    });
+
+    /* FARMER SEARCH, STATUS FILTER AND PAGINATION */
+    var PAGE_SIZE = 10;
+    var currentPage = 1;
+
+    var farmerSearch = document.getElementById('farmerSearch');
+    var statusFilter = document.getElementById('statusFilter');
+    var noResults = document.getElementById('noResults');
+    var resultCount = document.getElementById('resultCount');
+    var pager = document.getElementById('pager');
+
+    var rows = Array.prototype.slice.call(
+        document.querySelectorAll('.farmer-row')
+    );
+
+    function getMatches() {
+        var query = farmerSearch.value.trim().toLowerCase();
+        var status = statusFilter.value.toLowerCase();
+
+        return rows.filter(function (row) {
+            var textMatch =
+                row.textContent.toLowerCase().indexOf(query) !== -1;
+
+            var statusMatch =
+                !status || (row.dataset.status || '').toLowerCase() === status;
+
+            return textMatch && statusMatch;
+        });
+    }
+
+    function makePagerButton(label, page, options) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.innerHTML = label;
+
+        if (options && options.title) {
+            button.title = options.title;
+            button.setAttribute('aria-label', options.title);
+        }
+
+        if (options && options.disabled) {
+            button.disabled = true;
+        }
+
+        if (options && options.current) {
+            button.classList.add('current');
+            button.setAttribute('aria-current', 'page');
+        }
+
+        button.addEventListener('click', function () {
+            currentPage = page;
+            render();
+        });
+
+        return button;
+    }
+
+    function render() {
+        var matches = getMatches();
+        var pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
+
+        if (currentPage > pages) {
+            currentPage = pages;
+        }
+
+        var start = (currentPage - 1) * PAGE_SIZE;
+        var visible = matches.slice(start, start + PAGE_SIZE);
+
+        rows.forEach(function (row) {
+            row.style.display = visible.indexOf(row) !== -1 ? '' : 'none';
+        });
+
+        noResults.style.display =
+            rows.length > 0 && matches.length === 0 ? '' : 'none';
+
+        if (matches.length === 0) {
+            resultCount.textContent =
+                'Showing 0 of ' + rows.length + ' farmers';
+        } else {
+            resultCount.textContent =
+                'Showing ' + (start + 1) + '–' +
+                (start + visible.length) + ' of ' +
+                matches.length + ' farmers';
+        }
+
+        pager.innerHTML = '';
+
+        pager.appendChild(makePagerButton(
+            '<i class="fa-solid fa-chevron-left"></i>',
+            currentPage - 1,
+            {title:'Previous page', disabled:currentPage === 1}
+        ));
+
+        for (var p = 1; p <= pages; p++) {
+            if (pages > 7 && p !== 1 && p !== pages &&
+                Math.abs(p - currentPage) > 1) {
+                continue;
+            }
+
+            pager.appendChild(makePagerButton(
+                String(p), p, {current:p === currentPage}
+            ));
+        }
+
+        pager.appendChild(makePagerButton(
+            '<i class="fa-solid fa-chevron-right"></i>',
+            currentPage + 1,
+            {title:'Next page', disabled:currentPage === pages}
+        ));
+    }
+
+    function onFilterChange() {
+        currentPage = 1;
+        render();
+    }
+
+    farmerSearch.addEventListener('input', onFilterChange);
+    statusFilter.addEventListener('change', onFilterChange);
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+        farmerSearch.value = '';
+        statusFilter.value = '';
+        onFilterChange();
+    });
+
+    /* FARMER DETAILS */
+    var farmerDialog = document.getElementById('farmerDialog');
+
+    function setText(id, value) {
+        document.getElementById(id).textContent = value || '-';
+    }
+
+    function getCellText(cell, selector) {
+        var element = cell.querySelector(selector);
+        return element ? element.textContent.trim() : '';
+    }
+
+    document.querySelectorAll('[data-view]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var cells = button.closest('tr').querySelectorAll('td');
+
+            setText('mName', getCellText(cells[0], 'strong'));
+            setText('mId', getCellText(cells[0], 'small'));
+
+            var contact = cells[1].querySelectorAll('.contact-text > div');
+
+            setText('mEmail', contact[0] ? contact[0].textContent.trim() : '');
+            setText('mPhone', contact[1] ? contact[1].textContent.trim() : '');
+            setText('mDate', cells[2].textContent.trim());
+            setText('mStatus', cells[3].textContent.trim());
+
+            if (typeof farmerDialog.showModal === 'function') {
+                farmerDialog.showModal();
+            } else {
+                farmerDialog.setAttribute('open', '');
+            }
+        });
+    });
+
+    document.getElementById('farmerClose').addEventListener('click', function () {
+        farmerDialog.close();
+    });
+
+    farmerDialog.addEventListener('click', function (event) {
+        if (event.target === farmerDialog) {
+            farmerDialog.close();
+        }
+    });
+
+    /* BLOCK FARMER */
+    function submitBlock(id) {
+        var csrfToken = document.querySelector('meta[name="_csrf"]');
+        var csrfParam = document.querySelector('meta[name="_csrf_parameter"]');
+
+        if (!csrfToken || !csrfParam || !csrfToken.content) {
+            agToast('Security token missing. Refresh the page and try again.', 'error');
+            return;
+        }
+
+        var form = document.createElement('form');
+        form.method = 'post';
+        form.action = '/admin/farmers/' + encodeURIComponent(id) + '/block';
+
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = csrfParam.content;
+        input.value = csrfToken.content;
+
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+    }
+
+    document.querySelectorAll('[data-block]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var id = button.dataset.id;
+            var name = button.dataset.name || 'This farmer';
+
+            if (!id) {
+                agToast('Farmer ID is missing.', 'error');
+                return;
+            }
+
+            confirmAction({
+                title: 'Block farmer?',
+                message: name +
+                    ' will no longer be able to sign in to AGRON until the account is enabled again.',
+                confirmLabel: 'Block farmer',
+                danger: true
+            }, function () {
+                submitBlock(id);
+            });
+        });
+    });
+
+    /* CSV EXPORT */
+    document.getElementById('exportBtn').addEventListener('click', function () {
+        var matches = getMatches();
+
+        if (!matches.length) {
+            agToast('No farmer records available to export.', 'error');
+            return;
+        }
+
+        function clean(value) {
+            return (value || '').replace(/\s+/g, ' ').trim();
+        }
+
+        var csvRows = [[
+            'Farmer Name',
+            'Farmer ID',
+            'Email',
+            'Mobile Number',
+            'Registration Date',
+            'Account Status'
+        ]];
+
+        matches.forEach(function (row) {
+            var cells = row.querySelectorAll('td');
+            var contact = cells[1].querySelectorAll('.contact-text > div');
+
+            csvRows.push([
+                clean(getCellText(cells[0], 'strong')),
+                clean(getCellText(cells[0], 'small')),
+                clean(contact[0] ? contact[0].textContent : ''),
+                clean(contact[1] ? contact[1].textContent : ''),
+                clean(cells[2].textContent),
+                clean(cells[3].textContent)
+            ]);
+        });
+
+        var csv = csvRows.map(function (row) {
+            return row.map(function (value) {
+                return '"' + String(value).replace(/"/g, '""') + '"';
+            }).join(',');
+        }).join('\n');
+
+        var blob = new Blob(['\uFEFF' + csv], {
+            type:'text/csv;charset=utf-8;'
+        });
+
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+
+        link.href = url;
+        link.download = 'agron-farmers.csv';
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        agToast('Exported ' + matches.length + ' farmer(s).');
+    });
+
+    render();
+
+})();
 </script>
 
 </body>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -15,1352 +14,1398 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
 <style>
-:root {
-    --sidebar-w: 272px;
-    --bg: #f5f8f5;
-    --surface: #ffffff;
-    --primary: #17643d;
-    --primary-dark: #14532d;
-    --green: #1f8a55;
-    --lime: #79ad36;
-    --text: #1d3025;
-    --muted: #829187;
-    --border: #e5ece6;
-    --shadow: 0 5px 20px rgba(25,70,43,.055);
-    --radius: 16px;
+/* =========================================================
+   1. THEME TOKENS  (identical to dashboard)
+   ========================================================= */
+:root{
+ --sidebar-w:280px;
+ --toggle-size:38px;
+
+ --bg:#f6f9f6;
+ --sidebar:#ffffff;
+ --surface:#ffffff;
+ --surface-hover:#f1f8f2;
+ --border:#e4ebe5;
+ --border-strong:#d3dfd5;
+
+ --heading:#1b3023;
+ --text:#425348;
+ --muted:#849187;
+
+ --green:#23834f;
+ --green-deep:#176b43;
+ --lime:#6f9f46;
+ --green-soft:#eef7ef;
+ --green-tint:#e2f1e5;
+ --green-line:#d6e9da;
+
+ --success:#23834f;
+ --warning:#bd8527;
+ --danger:#d94d4d;
+ --danger-bg:#fff3f2;
+ --danger-border:#f4ceca;
+
+ --radius:14px;
+ --radius-sm:10px;
+ --shadow:0 2px 12px rgba(27,48,35,.05);
+ --shadow-lg:0 12px 32px rgba(27,48,35,.10);
+ --ease:cubic-bezier(.4,0,.2,1);
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+/* =========================================================
+   2. BASE
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+ font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+ font-size:14px;line-height:1.5;color:var(--text);background:var(--bg);
+ min-height:100vh;overflow-x:hidden
+}
+body.no-scroll{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+ul{list-style:none}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#d3dfd5;border-radius:10px}
 
-body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
+.card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--radius);box-shadow:var(--shadow)
 }
 
-a { text-decoration: none; color: inherit; }
-button, input, select, textarea { font: inherit; }
-button { cursor: pointer; }
-
-.sidebar {
-    width: var(--sidebar-w);
-    height: 100vh;
-    position: fixed;
-    top: 0;
-    left: 0;
-    background: #fff;
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    z-index: 100;
-    transition: transform .3s ease;
+/* =========================================================
+   3. SIDEBAR  (identical to dashboard)
+   ========================================================= */
+.sidebar{
+ position:fixed;top:0;bottom:0;left:0;z-index:1000;width:var(--sidebar-w);
+ display:flex;flex-direction:column;
+ background:linear-gradient(180deg,#f3faf4 0,#ffffff 170px);
+ border-right:1px solid var(--border);
+ transition:transform .3s var(--ease),visibility 0s linear 0s
 }
-
-.brand {
-    height: 82px;
-    padding: 0 25px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid var(--border);
+.sidebar-brand{
+ display:flex;align-items:center;gap:14px;flex-shrink:0;
+ padding:20px 22px 18px;margin:0 0 6px;border-bottom:1px solid var(--border)
 }
-
-.brand-icon {
-    width: 43px;
-    height: 43px;
-    border-radius: 13px;
-    background: linear-gradient(135deg,#14532d,#1f8a55,#79ad36);
-    color: #fff;
-    display: grid;
-    place-items: center;
-    font-size: 21px;
+.brand-icon{
+ position:relative;width:46px;height:46px;flex-shrink:0;display:grid;place-items:center;border-radius:14px;
+ font-size:21px;color:#fff;background:linear-gradient(145deg,#38a76b,var(--green-deep));
+ box-shadow:0 6px 14px rgba(35,131,79,.28),inset 0 1px 0 rgba(255,255,255,.28)
 }
+.brand-name{font-size:23px;font-weight:800;letter-spacing:2px;line-height:1.1;color:var(--heading)}
+.brand-tagline{display:block;margin-top:3px;font-size:11.5px;font-weight:600;letter-spacing:.4px;color:var(--green)}
 
-.brand-name {
-    font-size: 23px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    color: var(--primary-dark);
+.sidebar-scroll{
+ flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 16px;
+ scrollbar-width:thin;scrollbar-color:#cfdcd2 transparent
 }
+.sidebar-scroll::-webkit-scrollbar{width:5px}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:#cfdcd2}
 
-.brand-sub {
-    font-size: 10px;
-    color: var(--muted);
-    letter-spacing: 1.2px;
-    font-weight: 700;
+.nav-label{
+ display:flex;align-items:center;gap:10px;padding:18px 10px 8px;
+ font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#8a9a8f
 }
+.nav-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
 
-.sidebar-content {
-    flex: 1;
-    overflow-y: auto;
-    padding: 19px 14px;
+.nav-link{
+ position:relative;display:flex;align-items:center;gap:12px;width:100%;
+ padding:6px 10px 6px 7px;margin:2px 0;border:1px solid transparent;border-radius:12px;
+ background:none;font-size:13.5px;font-weight:500;line-height:1.3;text-align:left;color:var(--text);
+ transition:background .2s var(--ease),color .2s var(--ease),transform .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)
 }
-
-.nav-label {
-    padding: 13px 12px 8px;
-    color: #9aa79e;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
+.nav-link i{
+ width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;border-radius:9px;
+ font-size:13px;color:#6f8577;background:#f2f6f3;
+ transition:background .2s var(--ease),color .2s var(--ease),transform .2s var(--ease)
 }
-
-.nav-link {
-    min-height: 43px;
-    padding: 11px 13px;
-    margin: 3px 0;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    border-radius: 10px;
-    color: #65746a;
-    font-size: 13px;
-    font-weight: 600;
-    transition: .2s;
+.nav-link:hover{background:var(--surface-hover);color:var(--green-deep);transform:translateX(3px)}
+.nav-link:hover i{background:var(--green-tint);color:var(--green)}
+.nav-link.active{
+ background:var(--green-soft);border-color:var(--green-line);color:var(--green-deep);font-weight:700;
+ box-shadow:0 2px 8px rgba(35,131,79,.08)
 }
-
-.nav-link i { width: 18px; text-align: center; font-size: 15px; }
-.nav-link:hover { background: #f0f7f1; color: var(--primary); }
-.nav-link.active { color: #17643d; background: #eaf5ec; font-weight: 800; }
-
-.sidebar-footer {
-    padding: 15px;
-    border-top: 1px solid var(--border);
+.nav-link.active::before{
+ content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 4px 4px 0;background:var(--green)
 }
+.nav-link.active i{background:var(--green);color:#fff;box-shadow:0 3px 8px rgba(35,131,79,.30)}
+.nav-empty{display:none;padding:18px 12px;font-size:12.5px;color:var(--muted)}
 
-.admin-mini {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 9px;
-    margin-bottom: 10px;
+.sidebar-footer{
+ flex-shrink:0;padding:12px 14px 14px;border-top:1px solid var(--border);background:#fff;
+ box-shadow:0 -10px 18px -12px rgba(27,48,35,.14)
 }
-
-.avatar {
-    width: 39px;
-    height: 39px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    background: #e8f4e9;
-    color: var(--primary);
-    font-weight: 800;
-    flex-shrink: 0;
+.profile-card{
+ display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;
+ background:var(--green-soft);border:1px solid var(--green-line)
 }
-
-.admin-mini strong { display: block; font-size: 12px; }
-.admin-mini small { color: var(--muted); font-size: 11px; }
-
-.footer-link {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 10px 12px;
-    color: #68766c;
-    font-size: 12px;
-    font-weight: 600;
-    border-radius: 9px;
+.avatar{
+ position:relative;width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;
+ font-size:16px;font-weight:700;color:#fff;background:linear-gradient(145deg,#38a76b,var(--green-deep));
+ box-shadow:0 0 0 3px #fff
 }
-
-.footer-link:hover { background: #f1f7f1; color: var(--primary); }
-.footer-link.logout { color: #d14d4d; }
-
-.main { margin-left: var(--sidebar-w); min-height: 100vh; }
-
-.topbar {
-    height: 76px;
-    padding: 0 32px;
-    background: rgba(255,255,255,.95);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 50;
+.profile-card .avatar::after{
+ content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;
+ background:#34c26f;border:2px solid #fff
 }
+.sidebar-user-text{min-width:0}
+.sidebar-user-text strong{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--heading)}
+.sidebar-user-text small{display:block;font-size:12px;color:var(--green-deep)}
 
-.top-left, .top-right { display: flex; align-items: center; gap: 18px; }
-
-.menu-btn {
-    display: none;
-    border: 0;
-    background: #f0f6f0;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    color: var(--primary);
+.acct-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.acct-btn{
+ display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;
+ border:1px solid var(--border);border-radius:12px;background:#fff;
+ font-size:11.5px;font-weight:600;line-height:1.2;color:var(--text);
+ transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease),box-shadow .2s var(--ease)
 }
+.acct-btn i{font-size:15px;color:var(--green);transition:color .2s}
+.acct-btn:hover{background:var(--surface-hover);border-color:var(--green-line);color:var(--green-deep);transform:translateY(-2px);box-shadow:0 6px 14px rgba(27,48,35,.08)}
+.acct-btn.active{background:var(--green-soft);border-color:var(--green);color:var(--green-deep)}
+.acct-btn.nav-logout{color:var(--danger);border-color:var(--danger-border);background:var(--danger-bg)}
+.acct-btn.nav-logout i{color:var(--danger)}
+.acct-btn.nav-logout:hover{background:#ffe7e5;border-color:var(--danger);color:var(--danger)}
+.acct-btn:disabled{opacity:.7;cursor:wait}
 
-.page-heading { font-size: 17px; font-weight: 800; }
-.page-subheading { color: var(--muted); font-size: 11px; margin-top: 3px; }
-
-.top-search {
-    width: 235px;
-    height: 39px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 0 12px;
-    background: #fbfdfb;
-    color: #95a198;
+.sidebar-overlay{
+ position:fixed;inset:0;z-index:900;background:rgba(15,30,20,.42);
+ opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility .3s
 }
+.sidebar-overlay.show{opacity:1;visibility:visible}
 
-.top-search input {
-    width: 100%;
-    border: 0;
-    outline: none;
-    background: transparent;
-    font-size: 12px;
-    color: var(--text);
+/* =========================================================
+   4. SIDEBAR TOGGLE
+   ========================================================= */
+.sidebar-toggle{
+ position:fixed;top:28px;left:calc(var(--sidebar-w) - (var(--toggle-size) / 2));z-index:1100;
+ width:var(--toggle-size);height:var(--toggle-size);display:grid;place-items:center;
+ border-radius:50%;border:1px solid var(--border-strong);background:#fff;color:var(--green-deep);
+ font-size:15px;box-shadow:0 3px 10px rgba(27,48,35,.12);
+ transition:left .3s var(--ease),transform .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease)
 }
+.sidebar-toggle:hover{background:var(--green-soft);box-shadow:0 5px 14px rgba(27,48,35,.16);transform:scale(1.07)}
+.sidebar-toggle:active{transform:scale(.93)}
 
-.top-date { font-size: 11px; color: #758278; font-weight: 600; }
-.profile-wrap { position: relative; }
-
-.profile-btn {
-    border: 0;
-    background: transparent;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    text-align: left;
+/* =========================================================
+   5. MAIN + TOPBAR  (identical to dashboard)
+   ========================================================= */
+.main{
+ margin-left:var(--sidebar-w);min-width:0;min-height:100vh;padding:0 32px 26px;
+ transition:margin-left .3s var(--ease),padding .3s var(--ease)
 }
-
-.profile-btn .avatar { width: 36px; height: 36px; }
-.profile-btn strong { display: block; font-size: 12px; }
-.profile-btn small { color: var(--muted); font-size: 10px; }
-
-.dropdown {
-    display: none;
-    position: absolute;
-    top: 48px;
-    right: 0;
-    width: 190px;
-    background: #fff;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    border-radius: 12px;
-    padding: 7px;
-    z-index: 120;
+.topbar{
+ position:sticky;top:12px;z-index:60;display:flex;align-items:center;gap:12px;
+ padding:11px 14px;margin:14px 0 24px
 }
-
-.dropdown.show { display: block; }
-
-.dropdown a, .dropdown button {
-    display: flex;
-    width: 100%;
-    gap: 10px;
-    align-items: center;
-    padding: 10px;
-    border: 0;
-    background: transparent;
-    color: #53645a;
-    font-size: 12px;
-    border-radius: 8px;
-    text-align: left;
+.icon-btn{
+ width:40px;height:40px;display:grid;place-items:center;flex-shrink:0;border-radius:var(--radius-sm);
+ border:1px solid var(--border);background:#fff;color:var(--text);
+ transition:background .2s,color .2s,transform .2s
 }
-
-.dropdown a:hover, .dropdown button:hover {
-    background: #f0f7f1;
-    color: var(--primary);
+.icon-btn:hover{background:var(--surface-hover);color:var(--green-deep);transform:translateY(-1px)}
+.page-title{min-width:170px}
+.page-title h1{font-size:22px;font-weight:700;line-height:1.2;color:var(--heading)}
+.breadcrumb{margin-top:2px;font-size:12px;color:var(--muted)}
+.search{position:relative;flex:1;max-width:340px;margin-left:auto}
+.search i{position:absolute;left:13px;top:13px;font-size:13px;color:var(--muted);pointer-events:none}
+.search input{
+ width:100%;height:40px;padding:0 12px 0 36px;background:#f8fbf8;border:1px solid var(--border);
+ border-radius:var(--radius-sm);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s
 }
+.search input::placeholder{color:#a0aca3}
+.search input:focus{border-color:#7fbf92;background:#fff;box-shadow:0 0 0 3px rgba(35,131,79,.10)}
+.date{font-size:12px;color:var(--muted);white-space:nowrap}
 
-.content {
-    padding: 29px 32px 25px;
-    max-width: 1600px;
-    margin: auto;
+.dd{position:relative}
+.dd-menu{
+ position:absolute;right:0;top:50px;z-index:80;width:250px;padding:8px;background:#fff;
+ border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);
+ opacity:0;visibility:hidden;transform:translateY(-6px);
+ transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s
 }
-
-.breadcrumb {
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 17px;
+.dd.open .dd-menu{opacity:1;visibility:visible;transform:none}
+.dd-menu h4{padding:8px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.dd-menu a,.dd-menu button{
+ display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:0;background:none;
+ border-radius:8px;font-size:13px;font-weight:500;text-align:left;color:var(--text);
+ transition:background .2s,color .2s
 }
-
-.breadcrumb span { color: var(--primary); font-weight: 700; }
-
-.heading-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 23px;
+.dd-menu a i{width:16px;text-align:center;color:var(--green)}
+.dd-menu a:hover,.dd-menu button:hover{background:var(--surface-hover);color:var(--green-deep)}
+.user-btn{
+ display:flex;align-items:center;gap:9px;padding:4px 12px 4px 4px;border-radius:30px;
+ background:#fff;border:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text);
+ transition:background .2s
 }
+.user-btn:hover{background:var(--surface-hover)}
+.user-btn .avatar{width:32px;height:32px;font-size:14px;box-shadow:none}
+.user-btn .fa-chevron-down{font-size:10px;color:var(--muted)}
 
-.heading-row h1 {
-    font-size: 25px;
-    font-weight: 800;
-    letter-spacing: -.5px;
+/* =========================================================
+   6. PAGE HEADING + STAT CARDS
+   ========================================================= */
+.page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:4px 2px 18px}
+.page-heading h2{font-size:20px;font-weight:700;color:var(--heading)}
+.page-heading p{margin-top:2px;font-size:13px;color:var(--muted)}
+
+.btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;
+ border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;font-weight:600;
+ transition:transform .2s var(--ease),filter .2s,box-shadow .2s
 }
+.btn:hover{transform:translateY(-2px);filter:brightness(.97)}
+.btn:active{transform:translateY(0)}
+.btn-secondary{background:#f7f9f7;color:var(--text)}
+.btn-primary{border-color:var(--green);background:var(--green);color:#fff;box-shadow:0 4px 10px rgba(35,131,79,.18)}
+.btn-danger{border-color:var(--danger);background:var(--danger);color:#fff;box-shadow:0 4px 10px rgba(217,77,77,.18)}
 
-.heading-row p { font-size: 12px; color: var(--muted); margin-top: 5px; }
-
-.btn {
-    border: 0;
-    border-radius: 10px;
-    padding: 11px 16px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    transition: .2s;
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.stat{
+ position:relative;overflow:hidden;padding:18px;display:flex;flex-direction:column;min-height:148px;
+ transition:transform .25s var(--ease),box-shadow .25s var(--ease)
 }
-
-.btn-primary {
-    color: #fff;
-    background: linear-gradient(110deg,#14532d,#1f8a55);
-    box-shadow: 0 4px 12px rgba(31,138,85,.16);
+.stat:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.stat::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent)}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-icon{
+ width:42px;height:42px;display:grid;place-items:center;border-radius:12px;font-size:16px;color:var(--accent);
+ background:#f1f6f2;background:color-mix(in srgb,var(--accent) 13%,#fff)
 }
+.stat-value{margin-top:auto;padding-top:16px;font-size:30px;font-weight:700;line-height:1.1;color:var(--heading)}
+.stat-label{margin-top:5px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.emerald{--accent:#23834f}.teal{--accent:#14b8a6}.amber{--accent:#f59e0b}.violet{--accent:#8b5cf6}
 
-.btn-primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(31,138,85,.23);
+/* =========================================================
+   7. SCHEMES PANEL, FILTERS, TABLE
+   ========================================================= */
+.panel{padding:20px;min-width:0;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}
+.panel-head h3{font-size:15px;font-weight:600;color:var(--heading)}
+.panel-head h3 i{margin-right:6px;color:var(--green)}
+
+.filter-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.filter-search{position:relative;flex:1;min-width:220px}
+.filter-search i{position:absolute;left:13px;top:13px;font-size:13px;color:var(--muted);pointer-events:none}
+.filter-search input,.filter-bar select,.field{
+ height:40px;background:#f8fbf8;border:1px solid var(--border);border-radius:var(--radius-sm);
+ font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s
 }
+.filter-search input{width:100%;padding:0 12px 0 36px}
+.filter-bar select{padding:0 30px 0 12px}
+.filter-search input:focus,.filter-bar select:focus,.field:focus{border-color:#7fbf92;background:#fff;box-shadow:0 0 0 3px rgba(35,131,79,.10)}
+.filter-bar .btn{height:40px;padding:0 16px}
 
-.btn-light {
-    background: #fff;
-    color: #526258;
-    border: 1px solid var(--border);
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:900px;border-collapse:collapse;font-size:13px}
+th{
+ padding:10px 10px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.7px;
+ text-transform:uppercase;color:var(--muted);background:#f8fbf8;white-space:nowrap
 }
+th:first-child{border-radius:8px 0 0 8px}
+th:last-child{border-radius:0 8px 8px 0}
+td{height:62px;padding:8px 10px;border-bottom:1px solid #edf2ee;color:var(--text);white-space:nowrap;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:#f6faf6}
 
-.btn-light:hover { background: #f3f8f3; color: var(--primary); }
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4,minmax(0,1fr));
-    gap: 16px;
-    margin-bottom: 22px;
+.scheme-cell{display:flex;align-items:center;gap:11px}
+.scheme-icon{
+ width:38px;height:38px;flex-shrink:0;display:grid;place-items:center;border-radius:11px;
+ font-size:15px;color:var(--green);background:var(--green-soft)
 }
+.scheme-name{font-weight:600;color:var(--heading)}
+.scheme-description{max-width:260px;margin-top:1px;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 
-.stat-card {
-    padding: 19px;
-    border-radius: var(--radius);
-    background: #fff;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
+.category-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:#f0f5f0;font-size:11.5px;font-weight:600;color:#5d7064;text-transform:capitalize}
+
+.status{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:600;text-transform:capitalize}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.active{color:#1d7a4a;background:#e8f6ee}
+.status.inactive{color:#a8741a;background:#fff5e0}
+.status.closed{color:#cf4242;background:#fdecec}
+
+.action-group{display:flex;gap:6px}
+.action-group form{display:inline;margin:0}
+.action-btn{
+ width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--border);border-radius:9px;
+ background:#fff;color:var(--text);transition:background .2s,color .2s,transform .2s,border-color .2s
 }
+.action-btn:hover{background:var(--surface-hover);color:var(--green-deep);transform:translateY(-1px)}
+.action-btn.danger{color:var(--danger)}
+.action-btn.danger:hover{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger)}
 
-.stat-top { display: flex; align-items: center; justify-content: space-between; }
+.empty-state{padding:38px 20px;text-align:center;color:var(--muted);white-space:normal}
+.empty-state i{display:block;margin-bottom:10px;font-size:28px;color:#b6c9ba}
+.empty-state strong{display:block;font-size:14px;color:var(--heading)}
+.empty-state p{margin-top:4px;font-size:12.5px}
 
-.stat-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    font-size: 16px;
+.pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:16px;margin-top:4px;border-top:1px solid #edf2ee;font-size:12px;color:var(--muted)}
+.pagination-actions{display:flex;gap:6px}
+.pagination-actions button{
+ min-width:32px;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:#fff;
+ font-size:12px;font-weight:600;color:var(--text);transition:background .2s,color .2s
 }
+.pagination-actions button:hover:not(:disabled){background:var(--surface-hover);color:var(--green-deep)}
+.pagination-actions button.current{border-color:var(--green);background:var(--green);color:#fff}
+.pagination-actions button:disabled{opacity:.45;cursor:not-allowed}
 
-.stat-icon.green { background: #e8f5eb; color: #21834d; }
-.stat-icon.blue { background: #eaf2fc; color: #4b83c7; }
-.stat-icon.orange { background: #fff3e5; color: #d58b35; }
-.stat-icon.purple { background: #f2edfc; color: #8a69c2; }
+.footer{padding:20px 0 4px;text-align:center;font-size:12px;color:#9aa69d}
 
-.stat-value { font-size: 26px; font-weight: 800; margin-top: 13px; }
-.stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 600; }
-
-.panel {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    overflow: hidden;
+/* =========================================================
+   8. TOAST + DIALOGS  (confirm dialog identical to dashboard)
+   ========================================================= */
+.toasts{position:fixed;right:20px;bottom:20px;z-index:1300;display:grid;gap:10px}
+.toast{
+ padding:13px 17px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--green);
+ border-radius:12px;font-size:13px;font-weight:600;color:var(--text);box-shadow:var(--shadow-lg);
+ animation:toast-in .3s var(--ease)
 }
+@keyframes toast-in{from{opacity:0;transform:translateX(24px)}}
 
-.panel-header {
-    padding: 19px 21px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
+.confirm-dialog{
+ width:min(420px,calc(100% - 32px));margin:auto;padding:0;border:1px solid var(--border);
+ border-radius:var(--radius);background:#fff;color:var(--text);box-shadow:0 25px 70px rgba(0,0,0,.18)
 }
+.confirm-dialog.wide{width:min(600px,calc(100% - 32px));max-height:90vh}
+.confirm-dialog[open]{animation:dialog-in .25s var(--ease)}
+.confirm-dialog::backdrop{background:rgba(20,40,25,.40);backdrop-filter:blur(3px)}
+.confirm-dialog[open]::backdrop{animation:fade-in .25s ease}
+@keyframes dialog-in{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes fade-in{from{opacity:0}}
+.confirm-box{padding:26px}
+.confirm-box h3{margin-bottom:8px;font-size:18px;font-weight:600;color:var(--heading)}
+.confirm-box p{font-size:14px;line-height:1.65;color:var(--muted)}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 
-.panel-header h2 { font-size: 15px; font-weight: 800; }
-.panel-header p { color: var(--muted); font-size: 11px; margin-top: 4px; }
+.detail-grid,.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.detail-item,.form-item{min-width:0}
+.detail-item.full,.form-item.full{grid-column:1/-1}
+.detail-item label,.form-item label{display:block;margin-bottom:5px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.detail-grid .detail-item p{font-size:13.5px;line-height:1.55;color:var(--heading);overflow-wrap:anywhere;white-space:pre-wrap}
+.detail-link{font-size:13.5px;font-weight:600;color:var(--green);overflow-wrap:anywhere}
+.detail-link:hover{text-decoration:underline}
 
-.filter-bar {
-    padding: 15px 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    border-bottom: 1px solid var(--border);
+.field{width:100%;padding:0 12px}
+textarea.field{height:auto;min-height:92px;padding:10px 12px;line-height:1.5;resize:vertical}
+select.field{padding-right:30px}
+
+/* =========================================================
+   9. SIDEBAR COLLAPSE (desktop) + RESPONSIVE
+   ========================================================= */
+@media(min-width:1001px){
+ body.sidebar-hidden .sidebar{transform:translateX(-100%);visibility:hidden;transition:transform .3s var(--ease),visibility 0s linear .3s}
+ body.sidebar-hidden .main{margin-left:0;padding-left:70px}
+ body.sidebar-hidden .sidebar-toggle{left:16px}
 }
-
-.filter-search {
-    height: 38px;
-    min-width: 220px;
-    flex: 1;
-    max-width: 350px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    display: flex;
-    align-items: center;
-    padding: 0 11px;
-    gap: 9px;
-    color: #9aa69d;
+@media(max-width:1250px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-
-.filter-search input {
-    width: 100%;
-    border: 0;
-    outline: none;
-    font-size: 12px;
-    background: transparent;
+@media(max-width:1000px){
+ .sidebar{width:min(300px,86vw);transform:translateX(-100%);visibility:hidden;transition:transform .3s var(--ease),visibility 0s linear .3s}
+ .sidebar.open{transform:translateX(0);visibility:visible;transition:transform .3s var(--ease),visibility 0s}
+ .sidebar-toggle{left:14px;top:14px}
+ body.drawer-open .sidebar-toggle{left:calc(min(300px,86vw) - (var(--toggle-size) / 2))}
+ .main{margin-left:0;padding:62px 16px 22px}
+ .topbar{position:static;margin:0 0 20px}
+ .date{display:none}
 }
-
-.filter-select {
-    height: 38px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 0 11px;
-    outline: none;
-    color: #59695e;
-    background: #fff;
-    font-size: 11px;
-    min-width: 145px;
+@media(max-width:640px){
+ .topbar{flex-wrap:wrap}
+ .page-title{flex:1;min-width:0}
+ .page-title h1{font-size:19px}
+ .breadcrumb{display:none}
+ .search{order:5;flex-basis:100%;max-width:none;margin:0}
+ .user-btn span:not(.avatar){display:none}
+ .user-btn{padding-right:8px}
+ .stats{gap:10px}
+ .stat{padding:14px;min-height:130px}
+ .stat-value{font-size:24px}
+ .page-heading{flex-direction:column}
+ .panel{padding:16px}
+ .filter-search{min-width:100%}
+ .filter-bar select{flex:1}
+ .dd-menu{position:fixed;left:16px;right:16px;top:auto;width:auto;margin-top:8px}
+ .confirm-actions{flex-direction:column-reverse}
+ .confirm-actions .btn{width:100%}
+ .detail-grid,.form-grid{grid-template-columns:1fr}
+ .detail-item.full,.form-item.full{grid-column:auto}
 }
-
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 1000px; }
-thead { background: #f8faf8; }
-
-th {
-    text-align: left;
-    padding: 13px 17px;
-    color: #839087;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .6px;
-    text-transform: uppercase;
-    white-space: nowrap;
+@media(max-width:380px){
+ .stats{grid-template-columns:minmax(0,1fr)}
 }
-
-td {
-    padding: 14px 17px;
-    border-top: 1px solid #edf1ed;
-    font-size: 12px;
-    color: #506055;
-    vertical-align: middle;
+@media(max-height:760px){
+ .sidebar-brand{padding-top:14px;padding-bottom:12px}
+ .nav-label{padding-top:12px;padding-bottom:6px}
+ .nav-link{padding-top:4px;padding-bottom:4px}
+ .nav-link i{width:30px;height:30px}
+ .sidebar-footer{padding-top:8px;padding-bottom:10px}
+ .profile-card{padding:7px 10px}
+ .acct-grid{margin-top:8px}
+ .acct-btn{padding:7px 4px 6px}
 }
-
-tbody tr:hover { background: #fbfdfb; }
-
-.scheme-cell { display: flex; align-items: center; gap: 11px; }
-
-.scheme-icon {
-    width: 39px;
-    height: 39px;
-    border-radius: 11px;
-    background: #eaf4eb;
-    color: var(--primary);
-    display: grid;
-    place-items: center;
-    font-size: 16px;
-    flex-shrink: 0;
-}
-
-.scheme-name { font-weight: 800; color: #263b2d; font-size: 12px; }
-.scheme-description { color: #91a096; font-size: 10px; margin-top: 3px; max-width: 230px; }
-
-.category-tag {
-    padding: 5px 9px;
-    border-radius: 7px;
-    background: #f0f5f0;
-    color: #647568;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: capitalize;
-}
-
-.status {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 9px;
-    border-radius: 30px;
-    font-size: 10px;
-    font-weight: 800;
-    text-transform: capitalize;
-}
-
-.status.active { color: #21834d; background: #e9f6ec; }
-.status.inactive { color: #b47720; background: #fff5e4; }
-.status.closed { color: #c14c4c; background: #fff0ef; }
-
-.action-group { display: flex; gap: 6px; }
-
-.action-btn {
-    width: 30px;
-    height: 30px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: #fff;
-    color: #718076;
-    font-size: 11px;
-}
-
-.action-btn:hover { background: #edf6ee; color: var(--primary); }
-.action-btn.delete:hover { background: #fff0ef; color: #d34d4d; }
-
-.empty-state { text-align: center; padding: 45px 15px; color: #8b9a90; }
-.empty-state i { font-size: 30px; margin-bottom: 12px; color: #b4c5b7; }
-.empty-state h3 { color: #4d5f52; font-size: 14px; margin-bottom: 5px; }
-.empty-state p { font-size: 11px; }
-
-.table-footer {
-    padding: 14px 20px;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
-    font-size: 11px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.page-footer {
-    text-align: center;
-    color: #9aa69d;
-    font-size: 10px;
-    padding: 25px 0 5px;
-}
-
-/* Modal */
-.modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 300;
-    background: rgba(18,37,24,.45);
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-}
-
-.modal-overlay.show { display: flex; }
-
-.modal {
-    width: 100%;
-    max-width: 600px;
-    max-height: 90vh;
-    overflow-y: auto;
-    background: #fff;
-    border-radius: 17px;
-    box-shadow: 0 20px 60px rgba(0,0,0,.17);
-    animation: modalIn .2s ease;
-}
-
-@keyframes modalIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.modal-header {
-    padding: 19px 22px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.modal-header h3 { font-size: 16px; font-weight: 800; }
-
-.close-btn {
-    width: 31px;
-    height: 31px;
-    border: 0;
-    border-radius: 8px;
-    background: #f1f5f1;
-    color: #68766d;
-}
-
-.modal-body { padding: 22px; }
-
-.form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-}
-
-.form-group { margin-bottom: 16px; }
-.form-group.full { grid-column: 1 / -1; }
-
-.form-group label {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    color: #53645a;
-    margin-bottom: 7px;
-}
-
-.form-control {
-    width: 100%;
-    min-height: 41px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    outline: none;
-    background: #fff;
-    color: #34483a;
-    font-size: 12px;
-}
-
-.form-control:focus {
-    border-color: #6ba77b;
-    box-shadow: 0 0 0 3px rgba(31,138,85,.08);
-}
-
-textarea.form-control { min-height: 90px; resize: vertical; }
-
-.checkbox-row {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 12px;
-    color: #53645a;
-}
-
-.modal-footer {
-    padding: 15px 22px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: flex-end;
-    gap: 9px;
-}
-
-.mobile-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.35);
-    z-index: 90;
-}
-
-@media(max-width:1200px) {
-    .stats-grid { grid-template-columns: repeat(2,1fr); }
-    .content { padding: 25px 22px; }
-}
-
-@media(max-width:1000px) {
-    .sidebar { transform: translateX(-100%); }
-    .sidebar.open { transform: translateX(0); }
-    .mobile-overlay.show { display: block; }
-    .main { margin-left: 0; }
-    .menu-btn { display: grid; place-items: center; }
-    .topbar { padding: 0 20px; }
-}
-
-@media(max-width:650px) {
-    .top-search, .top-date, .profile-btn .profile-info { display: none; }
-    .topbar { height: 67px; }
-    .content { padding: 20px 14px; }
-    .heading-row { align-items: flex-start; flex-direction: column; }
-    .heading-row h1 { font-size: 22px; }
-    .stats-grid { gap: 10px; }
-    .stat-card { padding: 14px; }
-    .stat-value { font-size: 22px; }
-    .panel-header { padding: 16px; }
-    .filter-bar { padding: 13px; }
-    .filter-search { min-width: 100%; max-width: none; }
-    .filter-select { flex: 1; }
-    .form-grid { grid-template-columns: 1fr; }
-    .form-group.full { grid-column: auto; }
-    .table-footer { gap: 8px; align-items: flex-start; flex-direction: column; }
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
 </head>
 
 <body>
 
-<!-- Sidebar -->
-<aside class="sidebar" id="sidebar">
+<!-- Single logout form. th:action adds the CSRF hidden field automatically. -->
+<form id="logoutForm" th:action="@{/logout}" method="post" hidden></form>
 
-    <div class="brand">
-        <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Floating sidebar toggle -->
+<button class="sidebar-toggle" id="sidebarToggle" type="button"
+        aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true">
+    <i class="fa-solid fa-bars"></i>
+</button>
+
+<!-- =========================================================
+     SIDEBAR  (same markup as dashboard; only the active link differs)
+     ========================================================= -->
+<aside class="sidebar" id="sidebar" aria-label="Admin sidebar">
+
+    <a th:href="@{/admin/dashboard}" class="sidebar-brand" aria-label="AGRON dashboard">
+        <div class="brand-icon">
+            <i class="fa-solid fa-leaf"></i>
+        </div>
         <div>
             <div class="brand-name">AGRON</div>
-            <div class="brand-sub">SMART AGRICULTURE</div>
+            <span class="brand-tagline">Smart Agriculture</span>
         </div>
-    </div>
+    </a>
 
-    <div class="sidebar-content">
+    <nav class="sidebar-scroll" id="sidebarNav" aria-label="Main navigation">
 
-        <div class="nav-label">User Management</div>
-        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
-        <a th:href="@{/admin/farmers}" class="nav-link"><i class="fa-solid fa-tractor"></i> Farmers</a>
-        <a th:href="@{/admin/general-users}" class="nav-link"><i class="fa-solid fa-user"></i> General Users</a>
-        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
-        <a th:href="@{/admin/blocked-users}" class="nav-link"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+        <div class="nav-section">
+            <div class="nav-label">Overview</div>
+            <a th:href="@{/admin/dashboard}" class="nav-link">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard Overview
+            </a>
+        </div>
 
-        <div class="nav-label">Agriculture Management</div>
-        <a th:href="@{/admin/crop-information}" class="nav-link"><i class="fa-solid fa-seedling"></i> Crop Information</a>
-        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-book-open"></i> Agricultural Content</a>
-        <a th:href="@{/admin/disease-reports}" class="nav-link"><i class="fa-solid fa-virus"></i> Disease Reports</a>
-        <a th:href="@{/admin/government-schemes}" class="nav-link active"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
+        <div class="nav-section">
+            <div class="nav-label">User Management</div>
+            <a th:href="@{/admin/all-users}" class="nav-link">
+                <i class="fa-solid fa-users"></i> All Users
+            </a>
+            <a th:href="@{/admin/farmers}" class="nav-link">
+                <i class="fa-solid fa-tractor"></i> Manage Farmers
+            </a>
+            <a th:href="@{/admin/general-users}" class="nav-link">
+                <i class="fa-solid fa-user"></i> General Users
+            </a>
+            <a th:href="@{/admin/administrators}" class="nav-link">
+                <i class="fa-solid fa-user-shield"></i> Administrators
+            </a>
+            <a th:href="@{/admin/user-verification}" class="nav-link">
+                <i class="fa-solid fa-user-check"></i> User Verification
+            </a>
+            <a th:href="@{/admin/blocked-users}" class="nav-link">
+                <i class="fa-solid fa-user-slash"></i> Blocked / Suspended Users
+            </a>
+        </div>
 
-        <div class="nav-label">Platform Management</div>
-        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
-        <a th:href="@{/admin/feedback-management}" class="nav-link"><i class="fa-solid fa-comment-dots"></i> Feedback Management</a>
+        <div class="nav-section">
+            <div class="nav-label">Agriculture Management</div>
+            <a th:href="@{/admin/disease-reports}" class="nav-link">
+                <i class="fa-solid fa-bug"></i> Crop Disease Reports
+            </a>
+            <a th:href="@{/admin/soil-reports}" class="nav-link">
+                <i class="fa-solid fa-mountain"></i> Soil Health Reports
+            </a>
+            <a th:href="@{/admin/weather}" class="nav-link">
+                <i class="fa-solid fa-cloud-sun-rain"></i> Weather Monitoring
+            </a>
+            <a th:href="@{/admin/mandi-prices}" class="nav-link">
+                <i class="fa-solid fa-indian-rupee-sign"></i> Mandi Prices
+            </a>
+            <a th:href="@{/admin/crop-info}" class="nav-link">
+                <i class="fa-solid fa-leaf"></i> Crop Information
+            </a>
+        </div>
 
-        <div class="nav-label">Analytics &amp; Reports</div>
-        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-chart-line"></i> AI Usage</a>
-        <a th:href="@{/admin/farmer-activity}" class="nav-link"><i class="fa-solid fa-chart-column"></i> Farmer Activity</a>
+        <div class="nav-section">
+            <div class="nav-label">Platform Management</div>
+            <a th:href="@{/admin/marketplace}" class="nav-link">
+                <i class="fa-solid fa-store"></i> Marketplace Management
+            </a>
+            <a th:href="@{/admin/schemes}" class="nav-link active" aria-current="page">
+                <i class="fa-solid fa-landmark"></i> Government Schemes
+            </a>
+            <a th:href="@{/admin/content}" class="nav-link">
+                <i class="fa-solid fa-newspaper"></i> Manage Agricultural Content
+            </a>
+            <a th:href="@{/admin/announcements}" class="nav-link">
+                <i class="fa-solid fa-bullhorn"></i> Announcements
+            </a>
+        </div>
 
-        <div class="nav-label">System Management</div>
-        <a th:href="@{/admin/account-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> Account Settings</a>
+        <div class="nav-section">
+            <div class="nav-label">Analytics &amp; Reports</div>
+            <a th:href="@{/admin/platform-analytics}" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i> Platform Analytics
+            </a>
+            <a th:href="@{/admin/user-growth}" class="nav-link">
+                <i class="fa-solid fa-arrow-trend-up"></i> User Growth
+            </a>
+            <a th:href="@{/admin/farmer-activity}" class="nav-link">
+                <i class="fa-solid fa-chart-column"></i> Farmer Activity
+            </a>
+            <a th:href="@{/admin/ai-usage}" class="nav-link">
+                <i class="fa-solid fa-robot"></i> AI Usage Statistics
+            </a>
+            <a th:href="@{/admin/system-reports}" class="nav-link">
+                <i class="fa-solid fa-file-invoice"></i> System Reports
+            </a>
+        </div>
 
-    </div>
+        <div class="nav-section">
+            <div class="nav-label">System Management</div>
+            <a th:href="@{/admin/activity-logs}" class="nav-link">
+                <i class="fa-solid fa-clock-rotate-left"></i> Activity Logs
+            </a>
+            <a th:href="@{/admin/feedback}" class="nav-link">
+                <i class="fa-solid fa-comment-dots"></i> Feedback
+            </a>
+            <a th:href="@{/admin/support}" class="nav-link">
+                <i class="fa-solid fa-headset"></i> Support &amp; Complaints
+            </a>
+            <a th:href="@{/admin/settings}" class="nav-link">
+                <i class="fa-solid fa-gears"></i> System Settings
+            </a>
+        </div>
+
+        <p class="nav-empty" id="navEmpty">No matching menu items.</p>
+
+    </nav>
 
     <div class="sidebar-footer">
 
-        <div class="admin-mini">
-            <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
-            <div>
-                <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
-                <small>System Admin</small>
+        <div class="profile-card">
+            <div class="avatar"
+                 th:text="${#strings.isEmpty(adminName)} ? 'A' : ${#strings.toUpperCase(#strings.substring(adminName, 0, 1))}">
+                A
+            </div>
+            <div class="sidebar-user-text">
+                <strong th:text="${adminName ?: 'Administrator'}">Administrator</strong>
+                <small th:text="${adminRole ?: 'Super Admin'}">Super Admin</small>
             </div>
         </div>
 
-        <a th:href="@{/admin/admin-profile}" class="footer-link">
-            <i class="fa-regular fa-user"></i> Admin Profile
-        </a>
+        <div class="acct-grid">
 
-        <a th:href="@{/admin/account-settings}" class="footer-link">
-            <i class="fa-solid fa-sliders"></i> Account Settings
-        </a>
+            <a th:href="@{/admin/admin-profile}" class="acct-btn"
+               title="Admin Profile" aria-label="Admin Profile">
+                <i class="fa-solid fa-id-badge"></i>
+                <span>Profile</span>
+            </a>
 
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" class="footer-link logout"
-                    style="width:100%;border:0;background:transparent;text-align:left;">
-                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            <a th:href="@{/admin/account-settings}" class="acct-btn"
+               title="Account Settings" aria-label="Account Settings">
+                <i class="fa-solid fa-user-gear"></i>
+                <span>Settings</span>
+            </a>
+
+            <button type="button" class="acct-btn nav-logout" data-logout
+                    title="Logout" aria-label="Logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
             </button>
-        </form>
+
+        </div>
 
     </div>
+
 </aside>
 
-<div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
-
+<!-- =========================================================
+     MAIN CONTENT
+     ========================================================= -->
 <main class="main">
 
-    <!-- Topbar -->
-    <header class="topbar">
+    <!-- TOPBAR (same as dashboard; search filters the sidebar menu) -->
+    <header class="topbar card">
 
-        <div class="top-left">
-            <button class="menu-btn" onclick="toggleSidebar()" aria-label="Toggle menu">
-                <i class="fa-solid fa-bars"></i>
+        <div class="page-title">
+            <h1>Government Schemes</h1>
+            <div class="breadcrumb">Admin / Platform Management / Government Schemes</div>
+        </div>
+
+        <div class="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="search" type="search" placeholder="Search any menu item..." aria-label="Search menu items">
+        </div>
+
+        <span class="date" id="date"></span>
+
+        <!-- NOTIFICATIONS -->
+        <div class="dd">
+            <button class="icon-btn dd-toggle" type="button" aria-label="Notifications"
+                    aria-haspopup="true" aria-expanded="false">
+                <i class="fa-regular fa-bell"></i>
             </button>
 
-            <div>
-                <div class="page-heading">Government Schemes</div>
-                <div class="page-subheading">Manage agriculture schemes and farmer benefits</div>
+            <div class="dd-menu">
+                <h4>Notifications</h4>
+                <a th:href="@{/admin/user-verification}">
+                    <i class="fa-solid fa-user-plus"></i> New user verification
+                </a>
+                <a th:href="@{/admin/disease-reports}">
+                    <i class="fa-solid fa-bug"></i> New disease report
+                </a>
+                <a th:href="@{/admin/marketplace}">
+                    <i class="fa-solid fa-store"></i> Marketplace listing update
+                </a>
             </div>
         </div>
 
-        <div class="top-right">
+        <!-- ADMIN PROFILE DROPDOWN -->
+        <div class="dd">
+            <button class="user-btn dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                <span class="avatar"
+                      th:text="${#strings.isEmpty(adminName)} ? 'A' : ${#strings.toUpperCase(#strings.substring(adminName, 0, 1))}">A</span>
+                <span th:text="${adminName ?: 'Administrator'}">Administrator</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
 
-            <div class="top-search">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="topSearch" placeholder="Search schemes...">
+            <div class="dd-menu">
+                <h4>Account</h4>
+                <a th:href="@{/admin/admin-profile}">Admin Profile</a>
+                <a th:href="@{/admin/account-settings}">Account Settings</a>
+                <button type="button" data-logout>Logout</button>
             </div>
-
-            <div class="top-date" id="currentDate"></div>
-
-            <div class="profile-wrap">
-                <button class="profile-btn" onclick="toggleDropdown('profileDropdown')">
-                    <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
-                    <div class="profile-info">
-                        <strong th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</strong>
-                        <small>Administrator</small>
-                    </div>
-                    <i class="fa-solid fa-chevron-down" style="font-size:10px;color:#89968d;"></i>
-                </button>
-
-                <div class="dropdown" id="profileDropdown">
-                    <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> My Profile</a>
-                    <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> Account Settings</a>
-                    <form th:action="@{/logout}" method="post">
-                        <button type="submit"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
-                    </form>
-                </div>
-            </div>
-
         </div>
+
     </header>
 
-    <section class="content">
+    <!-- PAGE CONTENT -->
+    <div class="page-heading">
+        <div>
+            <h2>Government Schemes</h2>
+            <p>Manage government agriculture schemes, eligibility and benefits for farmers.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="addBtn">
+            <i class="fa-solid fa-plus"></i> Add New Scheme
+        </button>
+    </div>
 
-        <div class="breadcrumb">
-            Admin Console / Agriculture Management / <span>Government Schemes</span>
+    <section class="stats">
+        <article class="card stat emerald">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fa-solid fa-landmark"></i></div>
+            </div>
+            <div class="stat-value"
+                 th:text="${totalSchemes != null ? totalSchemes : (schemes != null ? #lists.size(schemes) : 0)}">0</div>
+            <div class="stat-label">Total Schemes</div>
+        </article>
+
+        <article class="card stat teal">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+            </div>
+            <div class="stat-value" th:text="${activeSchemes != null ? activeSchemes : 0}">0</div>
+            <div class="stat-label">Active Schemes</div>
+        </article>
+
+        <article class="card stat amber">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+            </div>
+            <div class="stat-value" th:text="${inactiveSchemes != null ? inactiveSchemes : 0}">0</div>
+            <div class="stat-label">Inactive Schemes</div>
+        </article>
+
+        <article class="card stat violet">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+            </div>
+            <div class="stat-value" th:text="${schemeCategories != null ? #lists.size(schemeCategories) : 0}">0</div>
+            <div class="stat-label">Scheme Categories</div>
+        </article>
+    </section>
+
+    <section class="card panel">
+        <div class="panel-head">
+            <h3><i class="fa-solid fa-landmark"></i> Scheme Directory</h3>
+            <span class="category-tag"><i class="fa-solid fa-shield-halved"></i> Admin View</span>
         </div>
 
-        <div class="heading-row">
-            <div>
-                <h1>Government Schemes</h1>
-                <p>Manage government agriculture schemes, eligibility and benefits for farmers.</p>
+        <div class="filter-bar">
+            <div class="filter-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="schemeSearch" placeholder="Search scheme name or department..."
+                       aria-label="Search schemes">
             </div>
 
-            <button class="btn btn-primary" onclick="openAddModal()">
-                <i class="fa-solid fa-plus"></i> Add New Scheme
+            <select id="categoryFilter" aria-label="Filter by category">
+                <option value="">All Categories</option>
+                <option value="financial">Financial Assistance</option>
+                <option value="insurance">Crop Insurance</option>
+                <option value="irrigation">Irrigation</option>
+                <option value="equipment">Farm Equipment</option>
+                <option value="subsidy">Subsidy</option>
+                <option value="other">Other</option>
+            </select>
+
+            <select id="statusFilter" aria-label="Filter by status">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="closed">Closed</option>
+            </select>
+
+            <button type="button" class="btn btn-secondary" id="resetBtn">
+                <i class="fa-solid fa-rotate-left"></i> Reset
             </button>
         </div>
 
-        <!-- Statistics -->
-        <div class="stats-grid">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Scheme Information</th>
+                    <th>Category</th>
+                    <th>Department</th>
+                    <th>Last Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
 
-            <div class="stat-card">
-                <div class="stat-top">
-                    <div class="stat-label">Total Schemes</div>
-                    <div class="stat-icon green"><i class="fa-solid fa-landmark"></i></div>
-                </div>
-                <div class="stat-value"
-                     th:text="${totalSchemes != null ? totalSchemes : (schemes != null ? #lists.size(schemes) : 0)}">0</div>
-                <div class="stat-label">Listed government schemes</div>
-            </div>
+                <tbody id="schemesTable">
+                <tr th:each="scheme : ${schemes}"
+                    class="scheme-row"
+                    th:attr="data-id=${scheme.id},
+                             data-name=${scheme.name},
+                             data-description=${scheme.description},
+                             data-category=${scheme.category},
+                             data-department=${scheme.department},
+                             data-benefit=${scheme.benefit},
+                             data-eligibility=${scheme.eligibility},
+                             data-lastdate=${scheme.lastDate},
+                             data-link=${scheme.applicationLink},
+                             data-status=${scheme.status}">
 
-            <div class="stat-card">
-                <div class="stat-top">
-                    <div class="stat-label">Active Schemes</div>
-                    <div class="stat-icon blue"><i class="fa-solid fa-circle-check"></i></div>
-                </div>
-                <div class="stat-value" th:text="${activeSchemes != null ? activeSchemes : 0}">0</div>
-                <div class="stat-label">Currently available schemes</div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-top">
-                    <div class="stat-label">Inactive Schemes</div>
-                    <div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div>
-                </div>
-                <div class="stat-value" th:text="${inactiveSchemes != null ? inactiveSchemes : 0}">0</div>
-                <div class="stat-label">Temporarily unavailable</div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-top">
-                    <div class="stat-label">Scheme Categories</div>
-                    <div class="stat-icon purple"><i class="fa-solid fa-layer-group"></i></div>
-                </div>
-                <div class="stat-value" th:text="${schemeCategories != null ? #lists.size(schemeCategories) : 0}">0</div>
-                <div class="stat-label">Different benefit categories</div>
-            </div>
-
-        </div>
-
-        <!-- Scheme Management -->
-        <div class="panel">
-
-            <div class="panel-header">
-                <div>
-                    <h2>Scheme Directory</h2>
-                    <p>View, add, edit and manage government schemes.</p>
-                </div>
-                <span class="category-tag"><i class="fa-solid fa-shield-halved"></i> Admin View</span>
-            </div>
-
-            <div class="filter-bar">
-
-                <div class="filter-search">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="schemeSearch"
-                           placeholder="Search scheme name or department...">
-                </div>
-
-                <select class="filter-select" id="categoryFilter">
-                    <option value="">All Categories</option>
-                    <option value="financial">Financial Assistance</option>
-                    <option value="insurance">Crop Insurance</option>
-                    <option value="irrigation">Irrigation</option>
-                    <option value="equipment">Farm Equipment</option>
-                    <option value="subsidy">Subsidy</option>
-                    <option value="other">Other</option>
-                </select>
-
-                <select class="filter-select" id="statusFilter">
-                    <option value="">All Statuses</option>
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                    <option value="closed">Closed</option>
-                </select>
-
-                <button class="btn btn-light" onclick="resetFilters()">
-                    <i class="fa-solid fa-rotate-left"></i> Reset
-                </button>
-
-            </div>
-
-            <div class="table-wrap">
-
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Scheme Information</th>
-                        <th>Category</th>
-                        <th>Department</th>
-                        <th>Last Date</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                    </thead>
-
-                    <tbody id="schemesTable">
-
-                    <tr th:each="scheme : ${schemes}"
-                        class="scheme-row"
-                        th:attr="data-id=${scheme.id},
-                                 data-name=${scheme.name},
-                                 data-description=${scheme.description},
-                                 data-category=${scheme.category},
-                                 data-department=${scheme.department},
-                                 data-benefit=${scheme.benefit},
-                                 data-eligibility=${scheme.eligibility},
-                                 data-lastdate=${scheme.lastDate},
-                                 data-link=${scheme.applicationLink},
-                                 data-status=${scheme.status}">
-
-                        <td>
-                            <div class="scheme-cell">
-                                <div class="scheme-icon">
-                                    <i class="fa-solid fa-seedling"></i>
-                                </div>
-                                <div>
-                                    <div class="scheme-name" th:text="${scheme.name}">Scheme Name</div>
-                                    <div class="scheme-description"
-                                         th:text="${scheme.description != null ? scheme.description : 'Government agriculture scheme'}">
-                                        Scheme description
-                                    </div>
-                                </div>
+                    <td>
+                        <div class="scheme-cell">
+                            <div class="scheme-icon"><i class="fa-solid fa-seedling"></i></div>
+                            <div>
+                                <div class="scheme-name" th:text="${scheme.name}">Scheme Name</div>
+                                <div class="scheme-description"
+                                     th:text="${scheme.description != null ? scheme.description : 'Government agriculture scheme'}">Scheme description</div>
                             </div>
-                        </td>
+                        </div>
+                    </td>
 
-                        <td>
-                            <span class="category-tag"
-                                  th:text="${scheme.category != null ? #strings.replace(scheme.category,'_',' ') : 'Other'}">
-                                Financial
-                            </span>
-                        </td>
+                    <td>
+                        <span class="category-tag"
+                              th:text="${scheme.category != null ? #strings.replace(scheme.category,'_',' ') : 'Other'}">Financial</span>
+                    </td>
 
-                        <td th:text="${scheme.department != null ? scheme.department : '—'}">Department</td>
+                    <td th:text="${scheme.department != null ? scheme.department : '—'}">Department</td>
 
-                        <td th:text="${scheme.lastDate != null ? scheme.lastDate : '—'}">—</td>
+                    <td th:text="${scheme.lastDate != null ? scheme.lastDate : '—'}">—</td>
 
-                        <td>
-                            <span class="status"
-                                  th:classappend="${scheme.status != null ? #strings.toLowerCase(scheme.status) : 'inactive'}"
-                                  th:text="${scheme.status != null ? #strings.toLowerCase(scheme.status) : 'inactive'}">
-                                Active
-                            </span>
-                        </td>
+                    <td>
+                        <span class="status"
+                              th:classappend="${scheme.status != null ? #strings.toLowerCase(scheme.status) : 'inactive'}"
+                              th:text="${scheme.status != null ? #strings.toLowerCase(scheme.status) : 'inactive'}">Active</span>
+                    </td>
 
-                        <td>
-                            <div class="action-group">
+                    <td>
+                        <div class="action-group">
+                            <button type="button" class="action-btn" title="View details" aria-label="View details" data-view>
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
 
-                                <button type="button" class="action-btn"
-                                        title="View details"
-                                        onclick="viewScheme(this.closest('tr'))">
-                                    <i class="fa-regular fa-eye"></i>
+                            <button type="button" class="action-btn" title="Edit scheme" aria-label="Edit scheme" data-edit>
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+
+                            <!-- th:action adds the CSRF hidden field automatically -->
+                            <form th:action="@{/admin/government-schemes/{id}/delete(id=${scheme.id})}" method="post" data-delete-form>
+                                <button type="button" class="action-btn danger" title="Delete scheme" aria-label="Delete scheme" data-delete>
+                                    <i class="fa-regular fa-trash-can"></i>
                                 </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
 
-                                <button type="button" class="action-btn"
-                                        title="Edit scheme"
-                                        th:attr="onclick=|editScheme('${scheme.id}')|">
-                                    <i class="fa-solid fa-pen-to-square"></i>
-                                </button>
+                <tr th:if="${schemes == null or #lists.isEmpty(schemes)}">
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-landmark"></i>
+                            <strong>No government schemes found</strong>
+                            <p>Add a scheme to make it available on the AGRON platform.</p>
+                        </div>
+                    </td>
+                </tr>
 
-                                <form th:action="@{/admin/government-schemes/{id}/delete(id=${scheme.id})}"
-                                      method="post"
-                                      style="display:inline;"
-                                      onsubmit="return confirm('Are you sure you want to delete this scheme?');">
-                                    <button type="submit" class="action-btn delete" title="Delete scheme">
-                                        <i class="fa-regular fa-trash-can"></i>
-                                    </button>
-                                </form>
-
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr th:if="${schemes == null or #lists.isEmpty(schemes)}">
-                        <td colspan="6">
-                            <div class="empty-state">
-                                <i class="fa-solid fa-landmark"></i>
-                                <h3>No government schemes found</h3>
-                                <p>Add a scheme to make it available on the AGRON platform.</p>
-                            </div>
-                        </td>
-                    </tr>
-
-                    </tbody>
-                </table>
-
-            </div>
-
-            <div class="table-footer">
-                <span id="resultCount">Showing scheme records</span>
-                <span><i class="fa-solid fa-circle-info"></i> Keep scheme information updated.</span>
-            </div>
-
+                <tr id="noResults" style="display:none;">
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <strong>No matching schemes</strong>
+                            <p>Try changing your search text or filters.</p>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
         </div>
 
-        <div class="page-footer">
-            © 2026 AGRON · Smart Agriculture · Admin Console
+        <div class="pagination">
+            <span id="resultCount">Showing scheme records</span>
+            <div class="pagination-actions" id="pager"></div>
         </div>
-
     </section>
+
+    <footer class="footer">
+        &copy; 2026 AGRON · Smart Agriculture · Admin Console
+    </footer>
 </main>
 
-<!-- Add / Edit Scheme Modal -->
-<div class="modal-overlay" id="schemeModal" onclick="closeModalOnOverlay(event)">
-    <div class="modal">
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
-        <div class="modal-header">
-            <h3 id="modalTitle">
-                <i class="fa-solid fa-plus" style="color:#1f8a55;margin-right:8px;"></i>
-                Add Government Scheme
-            </h3>
-            <button class="close-btn" onclick="closeModal()">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+<!-- Confirmation dialog (logout, delete scheme) -->
+<dialog class="confirm-dialog" id="confirmDialog"
+        aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="confirm-box">
+        <h3 id="confirmTitle">Are you sure?</h3>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-secondary" id="confirmCancel">Cancel</button>
+            <button type="button" class="btn btn-primary" id="confirmOk">Confirm</button>
         </div>
-
-        <form id="schemeForm" th:action="@{/admin/government-schemes/save}" method="post">
-
-            <div class="modal-body">
-
-                <input type="hidden" name="id" id="schemeId">
-
-                <div class="form-grid">
-
-                    <div class="form-group full">
-                        <label for="schemeName">Scheme Name *</label>
-                        <input class="form-control" type="text" name="name"
-                               id="schemeName" placeholder="Enter scheme name" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="schemeCategory">Category *</label>
-                        <select class="form-control" name="category" id="schemeCategory" required>
-                            <option value="">Select category</option>
-                            <option value="financial">Financial Assistance</option>
-                            <option value="insurance">Crop Insurance</option>
-                            <option value="irrigation">Irrigation</option>
-                            <option value="equipment">Farm Equipment</option>
-                            <option value="subsidy">Subsidy</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="schemeDepartment">Department</label>
-                        <input class="form-control" type="text" name="department"
-                               id="schemeDepartment" placeholder="Department name">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="schemeLastDate">Application Last Date</label>
-                        <input class="form-control" type="date" name="lastDate" id="schemeLastDate">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="schemeStatus">Status *</label>
-                        <select class="form-control" name="status" id="schemeStatus" required>
-                            <option value="ACTIVE">Active</option>
-                            <option value="INACTIVE">Inactive</option>
-                            <option value="CLOSED">Closed</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group full">
-                        <label for="schemeBenefit">Benefits</label>
-                        <textarea class="form-control" name="benefit" id="schemeBenefit"
-                                  placeholder="Describe the benefits provided by this scheme"></textarea>
-                    </div>
-
-                    <div class="form-group full">
-                        <label for="schemeEligibility">Eligibility Criteria</label>
-                        <textarea class="form-control" name="eligibility" id="schemeEligibility"
-                                  placeholder="Enter eligibility requirements"></textarea>
-                    </div>
-
-                    <div class="form-group full">
-                        <label for="schemeDescription">Description *</label>
-                        <textarea class="form-control" name="description" id="schemeDescription"
-                                  placeholder="Enter scheme description" required></textarea>
-                    </div>
-
-                    <div class="form-group full">
-                        <label for="schemeLink">Official Application URL</label>
-                        <input class="form-control" type="url" name="applicationLink"
-                               id="schemeLink" placeholder="https://...">
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button>
-                <button type="submit" class="btn btn-primary">
-                    <i class="fa-solid fa-floppy-disk"></i> Save Scheme
-                </button>
-            </div>
-
-        </form>
     </div>
-</div>
+</dialog>
 
-<!-- Scheme Details Modal -->
-<div class="modal-overlay" id="detailsModal" onclick="closeDetailsOnOverlay(event)">
-    <div class="modal">
+<!-- Add / edit scheme dialog (th:action adds the CSRF hidden field automatically) -->
+<dialog class="confirm-dialog wide" id="schemeDialog" aria-labelledby="schemeTitle">
+    <form id="schemeForm" th:action="@{/admin/government-schemes/save}" method="post">
+        <div class="confirm-box">
+            <h3 id="schemeTitle">Add Government Scheme</h3
 
-        <div class="modal-header">
-            <h3><i class="fa-solid fa-landmark" style="color:#1f8a55;margin-right:8px;"></i> Scheme Details</h3>
-            <button class="close-btn" onclick="closeDetails()">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <div class="modal-body">
+            ><input type="hidden" name="id" id="schemeId">
 
             <div class="form-grid">
-
-                <div class="form-group full">
-                    <div class="detail-label">Scheme Name</div>
-                    <div class="detail-value" id="detailName">—</div>
+                <div class="form-item full">
+                    <label for="schemeName">Scheme Name *</label>
+                    <input class="field" type="text" name="name" id="schemeName" placeholder="Enter scheme name" required>
                 </div>
 
-                <div class="form-group">
-                    <div class="detail-label">Category</div>
-                    <div class="detail-value" id="detailCategory">—</div>
+                <div class="form-item">
+                    <label for="schemeCategory">Category *</label>
+                    <select class="field" name="category" id="schemeCategory" required>
+                        <option value="">Select category</option>
+                        <option value="financial">Financial Assistance</option>
+                        <option value="insurance">Crop Insurance</option>
+                        <option value="irrigation">Irrigation</option>
+                        <option value="equipment">Farm Equipment</option>
+                        <option value="subsidy">Subsidy</option>
+                        <option value="other">Other</option>
+                    </select>
                 </div>
 
-                <div class="form-group">
-                    <div class="detail-label">Department</div>
-                    <div class="detail-value" id="detailDepartment">—</div>
+                <div class="form-item">
+                    <label for="schemeDepartment">Department</label>
+                    <input class="field" type="text" name="department" id="schemeDepartment" placeholder="Department name">
                 </div>
 
-                <div class="form-group">
-                    <div class="detail-label">Application Last Date</div>
-                    <div class="detail-value" id="detailLastDate">—</div>
+                <div class="form-item">
+                    <label for="schemeLastDate">Application Last Date</label>
+                    <input class="field" type="date" name="lastDate" id="schemeLastDate">
                 </div>
 
-                <div class="form-group">
-                    <div class="detail-label">Status</div>
-                    <div class="detail-value" id="detailStatus">—</div>
+                <div class="form-item">
+                    <label for="schemeStatus">Status *</label>
+                    <select class="field" name="status" id="schemeStatus" required>
+                        <option value="ACTIVE">Active</option>
+                        <option value="INACTIVE">Inactive</option>
+                        <option value="CLOSED">Closed</option>
+                    </select>
                 </div>
 
-                <div class="form-group full">
-                    <div class="detail-label">Description</div>
-                    <div class="detail-value" id="detailDescription">—</div>
+                <div class="form-item full">
+                    <label for="schemeBenefit">Benefits</label>
+                    <textarea class="field" name="benefit" id="schemeBenefit"
+                              placeholder="Describe the benefits provided by this scheme"></textarea>
                 </div>
 
-                <div class="form-group full">
-                    <div class="detail-label">Benefits</div>
-                    <div class="detail-value" id="detailBenefit">—</div>
+                <div class="form-item full">
+                    <label for="schemeEligibility">Eligibility Criteria</label>
+                    <textarea class="field" name="eligibility" id="schemeEligibility"
+                              placeholder="Enter eligibility requirements"></textarea>
                 </div>
 
-                <div class="form-group full">
-                    <div class="detail-label">Eligibility Criteria</div>
-                    <div class="detail-value" id="detailEligibility">—</div>
+                <div class="form-item full">
+                    <label for="schemeDescription">Description *</label>
+                    <textarea class="field" name="description" id="schemeDescription"
+                              placeholder="Enter scheme description" required></textarea>
                 </div>
 
-                <div class="form-group full">
-                    <div class="detail-label">Official Application URL</div>
-                    <a id="detailLink" href="#" target="_blank" rel="noopener noreferrer"
-                       style="font-size:12px;color:#1f8a55;overflow-wrap:anywhere;">Not provided</a>
+                <div class="form-item full">
+                    <label for="schemeLink">Official Application URL</label>
+                    <input class="field" type="url" name="applicationLink" id="schemeLink" placeholder="https://...">
                 </div>
-
             </div>
 
+            <div class="confirm-actions">
+                <button type="button" class="btn btn-secondary" id="schemeCancel">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Scheme</button>
+            </div>
         </div>
+    </form>
+</dialog>
 
-        <div class="modal-footer">
-            <button class="btn btn-light" onclick="closeDetails()">Close</button>
+<!-- Scheme details dialog -->
+<dialog class="confirm-dialog wide" id="detailsDialog" aria-labelledby="detailsTitle">
+    <div class="confirm-box">
+        <h3 id="detailsTitle">Scheme Details</h3>
+        <div class="detail-grid">
+            <div class="detail-item full"><label>Scheme Name</label><p id="mName">-</p></div>
+            <div class="detail-item"><label>Category</label><p id="mCategory">-</p></div>
+            <div class="detail-item"><label>Department</label><p id="mDepartment">-</p></div>
+            <div class="detail-item"><label>Application Last Date</label><p id="mLastDate">-</p></div>
+            <div class="detail-item"><label>Status</label><p id="mStatus">-</p></div>
+            <div class="detail-item full"><label>Description</label><p id="mDescription">-</p></div>
+            <div class="detail-item full"><label>Benefits</label><p id="mBenefit">-</p></div>
+            <div class="detail-item full"><label>Eligibility Criteria</label><p id="mEligibility">-</p></div>
+            <div class="detail-item full">
+                <label>Official Application URL</label>
+                <a class="detail-link" id="mLink" href="#" target="_blank" rel="noopener noreferrer">Not provided</a>
+            </div>
         </div>
-
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-secondary" id="detailsClose">Close</button>
+        </div>
     </div>
-</div>
+</dialog>
 
 <script>
-function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('open');
-    document.getElementById('mobileOverlay').classList.toggle('show');
+(function () {
+'use strict';
+
+/* ==========================================
+   TOAST
+========================================== */
+function agToast(message, type) {
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    if (type === 'error') { toast.style.borderLeftColor = 'var(--danger)'; }
+    toast.textContent = message;
+    document.getElementById('toasts').appendChild(toast);
+
+    setTimeout(function () {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity .3s';
+        setTimeout(function () { toast.remove(); }, 300);
+    }, 3000);
 }
 
-function toggleDropdown(id) {
-    document.querySelectorAll('.dropdown').forEach(dropdown => {
-        if (dropdown.id !== id) dropdown.classList.remove('show');
-    });
-    document.getElementById(id).classList.toggle('show');
+/* ==========================================
+   SIDEBAR: toggle
+   Mobile / tablet (<=1000px): slide-in drawer with overlay
+   Desktop: collapse / expand
+========================================== */
+var MOBILE_MAX = 1000;
+var sidebar = document.getElementById('sidebar');
+var overlay = document.getElementById('sidebarOverlay');
+var toggleBtn = document.getElementById('sidebarToggle');
+var body = document.body;
+
+function isMobile() { return window.innerWidth <= MOBILE_MAX; }
+
+function setDrawer(open) {
+    sidebar.classList.toggle('open', open);
+    overlay.classList.toggle('show', open);
+    body.classList.toggle('no-scroll', open);
+    body.classList.toggle('drawer-open', open);
+    toggleBtn.setAttribute('aria-expanded', String(open));
 }
 
-document.addEventListener('click', function(event) {
-    if (!event.target.closest('.profile-wrap')) {
-        document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show'));
+toggleBtn.addEventListener('click', function () {
+    if (isMobile()) {
+        setDrawer(!sidebar.classList.contains('open'));
+    } else {
+        var hidden = body.classList.toggle('sidebar-hidden');
+        toggleBtn.setAttribute('aria-expanded', String(!hidden));
     }
 });
 
-document.getElementById('currentDate').textContent =
-    new Intl.DateTimeFormat('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-    }).format(new Date());
+overlay.addEventListener('click', function () { setDrawer(false); });
 
-function openAddModal() {
-    document.getElementById('schemeForm').reset();
-    document.getElementById('schemeId').value = '';
-    document.getElementById('schemeForm').action = '/admin/government-schemes/save';
-    document.getElementById('modalTitle').innerHTML =
-        '<i class="fa-solid fa-plus" style="color:#1f8a55;margin-right:8px;"></i> Add Government Scheme';
-    document.getElementById('schemeModal').classList.add('show');
-}
-
-function closeModal() {
-    document.getElementById('schemeModal').classList.remove('show');
-}
-
-function closeModalOnOverlay(event) {
-    if (event.target.id === 'schemeModal') closeModal();
-}
-
-function closeDetails() {
-    document.getElementById('detailsModal').classList.remove('show');
-}
-
-function closeDetailsOnOverlay(event) {
-    if (event.target.id === 'detailsModal') closeDetails();
-}
-
-function viewScheme(row) {
-    if (!row) return;
-
-    const d = row.dataset;
-
-    document.getElementById('detailName').textContent = d.name || '—';
-    document.getElementById('detailCategory').textContent =
-        (d.category || 'Other').replaceAll('_', ' ');
-    document.getElementById('detailDepartment').textContent = d.department || '—';
-    document.getElementById('detailLastDate').textContent = d.lastdate || '—';
-    document.getElementById('detailStatus').textContent = d.status || 'Inactive';
-    document.getElementById('detailDescription').textContent = d.description || '—';
-    document.getElementById('detailBenefit').textContent = d.benefit || '—';
-    document.getElementById('detailEligibility').textContent = d.eligibility || '—';
-
-    const link = document.getElementById('detailLink');
-    const url = (d.link || '').trim();
-
-    link.textContent = url || 'Not provided';
-    link.href = url && /^https?:\/\//i.test(url) ? url : '#';
-
-    document.getElementById('detailsModal').classList.add('show');
-}
-
-async function editScheme(id) {
-    if (!id) return;
-
-    try {
-        const response = await fetch(
-            '/admin/government-schemes/' + encodeURIComponent(id) + '/data',
-            {
-                headers: { 'Accept': 'application/json' }
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error('Unable to load scheme details.');
-        }
-
-        const scheme = await response.json();
-
-        document.getElementById('schemeId').value = scheme.id ?? id;
-        document.getElementById('schemeName').value = scheme.name ?? '';
-        document.getElementById('schemeCategory').value = (scheme.category ?? '').toLowerCase();
-        document.getElementById('schemeDepartment').value = scheme.department ?? '';
-        document.getElementById('schemeLastDate').value = scheme.lastDate ?? '';
-        document.getElementById('schemeStatus').value = (scheme.status ?? 'ACTIVE').toUpperCase();
-        document.getElementById('schemeBenefit').value = scheme.benefit ?? '';
-        document.getElementById('schemeEligibility').value = scheme.eligibility ?? '';
-        document.getElementById('schemeDescription').value = scheme.description ?? '';
-        document.getElementById('schemeLink').value = scheme.applicationLink ?? '';
-
-        document.getElementById('schemeForm').action = '/admin/government-schemes/save';
-        document.getElementById('modalTitle').innerHTML =
-            '<i class="fa-solid fa-pen-to-square" style="color:#1f8a55;margin-right:8px;"></i> Edit Government Scheme';
-
-        document.getElementById('schemeModal').classList.add('show');
-
-    } catch (error) {
-        alert(error.message || 'Unable to load scheme details.');
+function syncToggleState() {
+    if (isMobile()) {
+        toggleBtn.setAttribute('aria-expanded', String(sidebar.classList.contains('open')));
+    } else {
+        if (sidebar.classList.contains('open')) { setDrawer(false); }
+        toggleBtn.setAttribute('aria-expanded', String(!body.classList.contains('sidebar-hidden')));
     }
 }
+syncToggleState();
+window.addEventListener('resize', syncToggleState);
 
-function applyFilters() {
-    const search = document.getElementById('schemeSearch').value.toLowerCase().trim();
-    const category = document.getElementById('categoryFilter').value.toLowerCase();
-    const status = document.getElementById('statusFilter').value.toLowerCase();
+var allNavLinks = Array.prototype.slice.call(sidebar.querySelectorAll('a.nav-link, a.acct-btn'));
 
-    const rows = document.querySelectorAll('#schemesTable tr.scheme-row');
-    let visible = 0;
-
-    rows.forEach(row => {
-        const d = row.dataset;
-
-        const searchText = [
-            d.name,
-            d.description,
-            d.department,
-            d.category
-        ].join(' ').toLowerCase();
-
-        const matchesSearch = searchText.includes(search);
-        const matchesCategory = !category ||
-            (d.category || '').toLowerCase() === category;
-        const matchesStatus = !status ||
-            (d.status || '').toLowerCase() === status;
-
-        const show = matchesSearch && matchesCategory && matchesStatus;
-        row.style.display = show ? '' : 'none';
-
-        if (show) visible++;
-    });
-
-    document.getElementById('resultCount').textContent =
-        'Showing ' + visible + ' of ' + rows.length + ' schemes';
-}
-
-document.getElementById('schemeSearch').addEventListener('input', applyFilters);
-
-document.getElementById('topSearch').addEventListener('input', function() {
-    document.getElementById('schemeSearch').value = this.value;
-    applyFilters();
+allNavLinks.forEach(function (link) {
+    link.addEventListener('click', function () { if (isMobile()) { setDrawer(false); } });
 });
 
-document.getElementById('categoryFilter').addEventListener('change', applyFilters);
-document.getElementById('statusFilter').addEventListener('change', applyFilters);
+/* ==========================================
+   SIDEBAR: highlight the link for the current URL
+========================================== */
+var currentPath = window.location.pathname.replace(/\/+$/, '');
 
-function resetFilters() {
-    document.getElementById('schemeSearch').value = '';
-    document.getElementById('topSearch').value = '';
-    document.getElementById('categoryFilter').value = '';
-    document.getElementById('statusFilter').value = '';
-    applyFilters();
+allNavLinks.forEach(function (link) {
+    var linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '');
+    if (linkPath === currentPath) {
+        allNavLinks.forEach(function (item) {
+            item.classList.remove('active');
+            item.removeAttribute('aria-current');
+        });
+        link.classList.add('active');
+        link.setAttribute('aria-current', 'page');
+    }
+});
+
+/* ==========================================
+   SIDEBAR: menu search
+========================================== */
+var search = document.getElementById('search');
+var navRoot = document.getElementById('sidebarNav');
+var navEmpty = document.getElementById('navEmpty');
+var sections = Array.prototype.slice.call(navRoot.querySelectorAll('.nav-section'));
+
+search.addEventListener('input', function () {
+    var query = search.value.trim().toLowerCase();
+    var totalMatches = 0;
+
+    sections.forEach(function (section) {
+        var any = false;
+        section.querySelectorAll('.nav-link').forEach(function (link) {
+            var match = !query || link.textContent.toLowerCase().indexOf(query) !== -1;
+            link.style.display = match ? '' : 'none';
+            if (match) { any = true; totalMatches++; }
+        });
+        section.style.display = any ? '' : 'none';
+    });
+
+    navEmpty.style.display = (query && totalMatches === 0) ? 'block' : 'none';
+
+    if (query && !isMobile() && body.classList.contains('sidebar-hidden')) {
+        body.classList.remove('sidebar-hidden');
+        toggleBtn.setAttribute('aria-expanded', 'true');
+    }
+});
+
+search.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter') { return; }
+    var query = search.value.trim().toLowerCase();
+    if (!query) { return; }
+
+    var match = Array.prototype.slice.call(navRoot.querySelectorAll('.nav-link')).find(function (link) {
+        return link.style.display !== 'none' && link.textContent.toLowerCase().indexOf(query) !== -1;
+    });
+
+    if (match) { window.location.href = match.href; }
+    else { agToast('No matching menu item found.', 'error'); }
+});
+
+/* ==========================================
+   DROPDOWNS + ESC
+========================================== */
+function closeDropdowns() {
+    document.querySelectorAll('.dd').forEach(function (dd) {
+        dd.classList.remove('open');
+        var t = dd.querySelector('.dd-toggle');
+        if (t) { t.setAttribute('aria-expanded', 'false'); }
+    });
 }
 
-document.addEventListener('keydown', function(event) {
+document.querySelectorAll('.dd-toggle').forEach(function (button) {
+    button.addEventListener('click', function (event) {
+        event.stopPropagation();
+        var dd = button.closest('.dd');
+        var wasOpen = dd.classList.contains('open');
+        closeDropdowns();
+        dd.classList.toggle('open', !wasOpen);
+        button.setAttribute('aria-expanded', String(!wasOpen));
+    });
+});
+
+document.addEventListener('click', function (event) {
+    if (!event.target.closest('.dd')) { closeDropdowns(); }
+});
+
+document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
-        closeModal();
-        closeDetails();
+        setDrawer(false);
+        closeDropdowns();
     }
 });
 
-applyFilters();
+/* ==========================================
+   DATE
+========================================== */
+document.getElementById('date').textContent =
+    new Date().toLocaleDateString('en-IN', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+    });
+
+/* ==========================================
+   CONFIRM DIALOG (logout + delete scheme)
+========================================== */
+var dialog = document.getElementById('confirmDialog');
+var confirmOkBtn = document.getElementById('confirmOk');
+var pendingAction = null;
+
+function confirmAction(options, onConfirm) {
+    if (typeof dialog.showModal !== 'function') {
+        if (window.confirm(options.message)) { onConfirm(); }
+        return;
+    }
+    document.getElementById('confirmTitle').textContent = options.title;
+    document.getElementById('confirmMessage').textContent = options.message;
+    confirmOkBtn.textContent = options.confirmLabel;
+    confirmOkBtn.className = 'btn ' + (options.danger ? 'btn-danger' : 'btn-primary');
+    pendingAction = onConfirm;
+    dialog.showModal();
+}
+
+document.getElementById('confirmCancel').addEventListener('click', function () {
+    pendingAction = null;
+    dialog.close();
+});
+confirmOkBtn.addEventListener('click', function () {
+    var action = pendingAction;
+    pendingAction = null;
+    dialog.close();
+    if (action) { action(); }
+});
+dialog.addEventListener('click', function (e) {
+    if (e.target === dialog) { pendingAction = null; dialog.close(); }
+});
+
+/* ==========================================
+   LOGOUT (sidebar button + profile dropdown)
+========================================== */
+function submitLogout() {
+    var logoutForm = document.getElementById('logoutForm');
+    var csrfInput = logoutForm.querySelector('input[type="hidden"]');
+
+    if (!csrfInput || !csrfInput.value) {
+        agToast('Security token missing. Refresh the page and try again.', 'error');
+        return;
+    }
+
+    var sidebarLogout = document.querySelector('.nav-logout');
+    sidebarLogout.disabled = true;
+    sidebarLogout.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Wait...</span>';
+    logoutForm.submit();
+}
+
+document.querySelectorAll('[data-logout]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        closeDropdowns();
+        confirmAction({
+            title: 'Sign out?',
+            message: 'You will be signed out of your AGRON administrator account and your current session will end.',
+            confirmLabel: 'Logout'
+        }, submitLogout);
+    });
+});
+
+/* ==========================================
+   SCHEMES: search, filters, pagination
+========================================== */
+var PAGE_SIZE = 10;
+var currentPage = 1;
+
+var schemeSearch = document.getElementById('schemeSearch');
+var categoryFilter = document.getElementById('categoryFilter');
+var statusFilter = document.getElementById('statusFilter');
+var noResults = document.getElementById('noResults');
+var resultCount = document.getElementById('resultCount');
+var pager = document.getElementById('pager');
+var rows = Array.prototype.slice.call(document.querySelectorAll('.scheme-row'));
+
+function getMatches() {
+    var q = schemeSearch.value.trim().toLowerCase();
+    var category = categoryFilter.value.toLowerCase();
+    var status = statusFilter.value.toLowerCase();
+
+    return rows.filter(function (row) {
+        var d = row.dataset;
+        var text = [d.name, d.description, d.department, d.category].join(' ').toLowerCase();
+        return text.indexOf(q) !== -1 &&
+            (!category || (d.category || '').toLowerCase() === category) &&
+            (!status || (d.status || '').toLowerCase() === status);
+    });
+}
+
+function makePagerButton(label, page, opts) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = label;
+    if (opts && opts.title) { b.title = opts.title; b.setAttribute('aria-label', opts.title); }
+    if (opts && opts.disabled) { b.disabled = true; }
+    if (opts && opts.current) { b.classList.add('current'); b.setAttribute('aria-current', 'page'); }
+    b.addEventListener('click', function () { currentPage = page; render(); });
+    return b;
+}
+
+function render() {
+    var matches = getMatches();
+    var pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
+    if (currentPage > pages) { currentPage = pages; }
+
+    var start = (currentPage - 1) * PAGE_SIZE;
+    var visible = matches.slice(start, start + PAGE_SIZE);
+
+    rows.forEach(function (row) { row.style.display = visible.indexOf(row) !== -1 ? '' : 'none'; });
+    noResults.style.display = (rows.length > 0 && matches.length === 0) ? '' : 'none';
+
+    resultCount.textContent = matches.length === 0
+        ? 'Showing 0 of ' + rows.length + ' schemes'
+        : 'Showing ' + (start + 1) + '–' + (start + visible.length) + ' of ' + matches.length +
+          (matches.length !== rows.length ? ' (filtered from ' + rows.length + ')' : '') + ' schemes';
+
+    pager.innerHTML = '';
+    pager.appendChild(makePagerButton('<i class="fa-solid fa-chevron-left"></i>', currentPage - 1,
+        { title: 'Previous page', disabled: currentPage === 1 }));
+    for (var p = 1; p <= pages; p++) {
+        if (pages > 7 && p !== 1 && p !== pages && Math.abs(p - currentPage) > 1) { continue; }
+        pager.appendChild(makePagerButton(String(p), p, { current: p === currentPage }));
+    }
+    pager.appendChild(makePagerButton('<i class="fa-solid fa-chevron-right"></i>', currentPage + 1,
+        { title: 'Next page', disabled: currentPage === pages }));
+}
+
+function onFilterChange() { currentPage = 1; render(); }
+
+schemeSearch.addEventListener('input', onFilterChange);
+categoryFilter.addEventListener('change', onFilterChange);
+statusFilter.addEventListener('change', onFilterChange);
+
+document.getElementById('resetBtn').addEventListener('click', function () {
+    schemeSearch.value = '';
+    categoryFilter.value = '';
+    statusFilter.value = '';
+    onFilterChange();
+});
+
+/* ==========================================
+   SCHEMES: details dialog
+========================================== */
+var detailsDialog = document.getElementById('detailsDialog');
+
+function setText(id, value) { document.getElementById(id).textContent = value || '-'; }
+
+function openDialog(el) {
+    if (typeof el.showModal === 'function') { el.showModal(); }
+    else { el.setAttribute('open', ''); }
+}
+
+document.querySelectorAll('[data-view]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var d = button.closest('tr').dataset;
+
+        setText('mName', d.name);
+        setText('mCategory', (d.category || 'Other').replace(/_/g, ' '));
+        setText('mDepartment', d.department);
+        setText('mLastDate', d.lastdate);
+        setText('mStatus', d.status || 'Inactive');
+        setText('mDescription', d.description);
+        setText('mBenefit', d.benefit);
+        setText('mEligibility', d.eligibility);
+
+        var link = document.getElementById('mLink');
+        var url = (d.link || '').trim();
+        var safe = /^https?:\/\//i.test(url);
+        link.textContent = url || 'Not provided';
+        if (safe) { link.setAttribute('href', url); }
+        else { link.removeAttribute('href'); }
+
+        openDialog(detailsDialog);
+    });
+});
+
+document.getElementById('detailsClose').addEventListener('click', function () { detailsDialog.close(); });
+detailsDialog.addEventListener('click', function (e) { if (e.target === detailsDialog) { detailsDialog.close(); } });
+
+/* ==========================================
+   SCHEMES: add / edit dialog
+========================================== */
+var schemeDialog = document.getElementById('schemeDialog');
+var schemeForm = document.getElementById('schemeForm');
+
+function setField(id, value) { document.getElementById(id).value = value == null ? '' : value; }
+
+function openSchemeDialog(title, data) {
+    schemeForm.reset();
+    document.getElementById('schemeTitle').textContent = title;
+
+    setField('schemeId', data ? data.id : '');
+    setField('schemeName', data ? data.name : '');
+    setField('schemeCategory', data ? (data.category || '').toLowerCase() : '');
+    setField('schemeDepartment', data ? data.department : '');
+    setField('schemeLastDate', data ? data.lastdate : '');
+    setField('schemeStatus', data ? (data.status || 'ACTIVE').toUpperCase() : 'ACTIVE');
+    setField('schemeBenefit', data ? data.benefit : '');
+    setField('schemeEligibility', data ? data.eligibility : '');
+    setField('schemeDescription', data ? data.description : '');
+    setField('schemeLink', data ? data.link : '');
+
+    openDialog(schemeDialog);
+}
+
+document.getElementById('addBtn').addEventListener('click', function () {
+    openSchemeDialog('Add Government Scheme', null);
+});
+
+document.querySelectorAll('[data-edit]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var d = button.closest('tr').dataset;
+
+        if (!d.id) {
+            agToast('Scheme ID is missing.', 'error');
+            return;
+        }
+        openSchemeDialog('Edit Government Scheme', d);
+    });
+});
+
+document.getElementById('schemeCancel').addEventListener('click', function () { schemeDialog.close(); });
+
+/* ==========================================
+   SCHEMES: delete (POST with CSRF token, confirmed in dialog)
+========================================== */
+document.querySelectorAll('[data-delete]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var row = button.closest('tr');
+        var form = button.closest('form');
+        var name = row.dataset.name || 'this scheme';
+
+        confirmAction({
+            title: 'Delete scheme?',
+            message: name + ' will be permanently removed from the AGRON platform. This cannot be undone.',
+            confirmLabel: 'Delete scheme',
+            danger: true
+        }, function () { form.submit(); });
+    });
+});
+
+render();
+
+})();
 </script>
 
 </body>

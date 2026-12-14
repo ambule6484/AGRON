@@ -132,17 +132,12 @@ public class AuthController {
     // ==========================================
 
     @GetMapping("/login")
-    public String loginPage(
-            Authentication authentication,
-            HttpServletRequest request) {
+    public String loginPage(HttpServletRequest request) {
 
-        // Redirect authenticated users to their dashboard
-        if (isAuthenticated(authentication)) {
-            return getDashboardRedirect(authentication);
-        }
+        // Always display the login page.
+        // Do not redirect authenticated users automatically.
 
-        // Create session before Thymeleaf renders the page.
-        // This allows Spring Security to save the CSRF token.
+        // Initialize session for CSRF token handling.
         request.getSession(true);
 
         return "auth/login";

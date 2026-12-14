@@ -1,0 +1,1134 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON | User Verification</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --sidebar-w: 272px;
+            --bg: #f5f8f5;
+            --white: #fff;
+            --green: #14532d;
+            --green2: #1f8a55;
+            --lime: #79ad36;
+            --text: #1c3024;
+            --muted: #819087;
+            --border: #e5ece6;
+            --radius: 16px;
+            --shadow: 0 5px 20px rgba(26,65,39,.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button, input, select, textarea { font: inherit; }
+        button { cursor: pointer; }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: white;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            height: 82px;
+            padding: 0 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 21px;
+            background: linear-gradient(135deg,#14532d,#1f8a55,#79ad36);
+        }
+
+        .brand-name {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--green);
+        }
+
+        .brand-sub {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 1.2px;
+        }
+
+        .side-content { flex: 1; overflow-y: auto; padding: 20px 14px; }
+
+        .nav-label {
+            padding: 13px 12px 8px;
+            color: #9aa79e;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            margin: 3px 0;
+            border-radius: 10px;
+            color: #617268;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .nav-link i { width: 18px; text-align: center; font-size: 15px; }
+        .nav-link:hover { background: #f0f7f1; color: var(--green); }
+        .nav-link.active { background: #eaf5ec; color: var(--green); font-weight: 700; }
+
+        .side-footer { border-top: 1px solid var(--border); padding: 15px; }
+        .admin-info { display: flex; align-items: center; gap: 11px; padding: 7px; }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: white;
+            background: linear-gradient(135deg,var(--green),var(--lime));
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .admin-name { font-size: 12px; font-weight: 700; }
+        .admin-role { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+        .side-footer a {
+            text-decoration: none;
+            color: #69796e;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+        }
+
+        .side-footer a:hover { background: #f0f7f1; color: var(--green); }
+
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+
+        .topbar {
+            height: 76px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .top-left { display: flex; align-items: center; gap: 15px; }
+        .menu-btn { display: none; border: 0; background: none; color: var(--green); font-size: 20px; }
+        .page-context { font-size: 12px; color: var(--muted); }
+        .page-context strong { color: var(--text); font-size: 13px; }
+
+        .top-right { display: flex; align-items: center; gap: 18px; }
+        .top-date { font-size: 12px; color: var(--muted); }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 11px;
+            color: #617268;
+            display: grid;
+            place-items: center;
+            position: relative;
+        }
+
+        .notification-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #e75c55;
+            position: absolute;
+            top: 7px;
+            right: 7px;
+        }
+
+        .profile-wrap { position: relative; }
+
+        .profile-btn {
+            border: 0;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            text-align: left;
+        }
+
+        .profile-btn .avatar { width: 35px; height: 35px; }
+        .profile-btn span { font-size: 12px; font-weight: 700; }
+        .profile-btn small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 48px;
+            background: white;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            border-radius: 12px;
+            min-width: 175px;
+            padding: 7px;
+            z-index: 200;
+        }
+
+        .dropdown.show { display: block; }
+        .dropdown a { display: block; padding: 10px; color: #596b60; text-decoration: none; font-size: 12px; border-radius: 7px; }
+        .dropdown a:hover { background: #f0f7f1; color: var(--green); }
+
+        .content { padding: 30px 32px; max-width: 1600px; margin: auto; }
+
+        .welcome-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .welcome-row h1 { font-size: 25px; font-weight: 800; }
+        .welcome-row p { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+        .btn {
+            border: 0;
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            color: white;
+            background: linear-gradient(110deg,#14532d,#1f8a55,#79ad36);
+        }
+
+        .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+        .btn-light { color: var(--green); background: #edf6ee; border: 1px solid #dcebdd; }
+        .btn-light:hover { background: #e1f0e3; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 17px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 19px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-top { display: flex; align-items: center; justify-content: space-between; }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+
+        .green { background: #e9f6ec; color: #23834b; }
+        .orange { background: #fff3e5; color: #d88a32; }
+        .blue { background: #eaf2ff; color: #4779c5; }
+        .red { background: #fff0f0; color: #d45d5d; }
+
+        .stat-label { color: var(--muted); font-size: 11px; font-weight: 600; margin-top: 15px; }
+        .stat-value { font-size: 25px; font-weight: 800; margin-top: 5px; }
+        .stat-note { font-size: 10px; color: #8a998f; margin-top: 5px; }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .panel-header {
+            padding: 19px 21px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .panel-header h2 { font-size: 14px; font-weight: 800; }
+        .panel-header p { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+        .toolbar {
+            padding: 17px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 220px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9aa79e;
+            font-size: 13px;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 40px;
+            padding: 0 13px 0 37px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+            font-size: 12px;
+            background: #fff;
+        }
+
+        .search-box input:focus,
+        .filter-select:focus { border-color: #80b68d; }
+
+        .filter-select {
+            height: 40px;
+            min-width: 140px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: white;
+            color: #53645a;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table { width: 100%; border-collapse: collapse; min-width: 950px; }
+
+        th {
+            background: #f8faf8;
+            color: #839087;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            text-align: left;
+            padding: 14px 17px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 17px;
+            border-bottom: 1px solid #edf1ed;
+            font-size: 12px;
+            color: #53645a;
+            white-space: nowrap;
+        }
+
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: #fbfdfb; }
+
+        .user-cell { display: flex; align-items: center; gap: 10px; }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            background: #eaf5ec;
+            color: #287346;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .user-name { color: #2b4032; font-weight: 700; font-size: 12px; }
+        .user-email { color: #93a097; font-size: 10px; margin-top: 3px; }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status.pending { background: #fff5e7; color: #c5832f; }
+        .status.approved { background: #e8f6ec; color: #24814a; }
+        .status.rejected { background: #fff0f0; color: #c64c4c; }
+        .status.review { background: #eaf2ff; color: #4779c5; }
+
+        .role-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            background: #edf6ee;
+            color: #287346;
+        }
+
+        .actions { display: flex; align-items: center; gap: 6px; }
+
+        .action-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            color: #718076;
+            font-size: 11px;
+        }
+
+        .action-btn:hover { background: #f0f7f1; color: var(--green); }
+        .action-btn.approve:hover { background: #e8f6ec; color: #23834b; }
+        .action-btn.reject:hover { background: #fff0f0; color: #c64c4c; }
+
+        .empty-state { text-align: center; padding: 40px 15px; color: var(--muted); }
+        .empty-state i { font-size: 29px; color: #a8b8ab; margin-bottom: 12px; }
+        .empty-state h3 { color: var(--text); font-size: 14px; margin-bottom: 5px; }
+        .empty-state p { font-size: 11px; }
+
+        .pagination {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .pagination button {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border);
+            background: white;
+            color: #617268;
+            border-radius: 7px;
+            margin-left: 4px;
+        }
+
+        .pagination button:hover { background: #edf6ee; color: var(--green); }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,35,22,.48);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal {
+            width: 100%;
+            max-width: 570px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: white;
+            border-radius: 17px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.16);
+        }
+
+        .modal-header {
+            padding: 20px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 { font-size: 16px; font-weight: 800; }
+
+        .close-btn {
+            border: 0;
+            background: #f0f4f0;
+            color: #607166;
+            width: 31px;
+            height: 31px;
+            border-radius: 8px;
+        }
+
+        .modal-body { padding: 22px; }
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+        .detail-item label { display: block; color: #91a096; font-size: 10px; margin-bottom: 5px; font-weight: 700; }
+        .detail-item p { font-size: 12px; color: #34483a; font-weight: 600; overflow-wrap: anywhere; }
+        .detail-full { grid-column: 1 / -1; }
+
+        .document-box {
+            padding: 15px;
+            background: #f7faf7;
+            border: 1px dashed #d4e2d6;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .document-box span { font-size: 11px; color: #617268; }
+        .document-box a { color: var(--green2); font-size: 11px; font-weight: 700; text-decoration: none; }
+
+        .modal-footer {
+            padding: 15px 22px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+        }
+
+        .form-group { margin-top: 15px; }
+        .form-group label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 7px; color: #617268; }
+
+        .form-group textarea {
+            width: 100%;
+            min-height: 85px;
+            resize: vertical;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+            font-size: 12px;
+        }
+
+        .page-footer {
+            text-align: center;
+            color: #9aa79e;
+            font-size: 10px;
+            padding: 15px 0 5px;
+        }
+
+        @media(max-width:1200px) {
+            .stats-grid { grid-template-columns: repeat(2,1fr); }
+        }
+
+        @media(max-width:1000px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .menu-btn { display: block; }
+            .topbar { padding: 0 20px; }
+            .content { padding: 25px 20px; }
+            .sidebar-backdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: #10231866;
+                z-index: 90;
+            }
+            .sidebar-backdrop.show { display: block; }
+        }
+
+        @media(max-width:600px) {
+            .topbar { height: 66px; padding: 0 14px; }
+            .top-date, .profile-btn span, .profile-btn > i { display: none; }
+            .content { padding: 22px 14px; }
+            .welcome-row { flex-direction: column; }
+            .welcome-row h1 { font-size: 21px; }
+            .stats-grid { gap: 10px; }
+            .stat-card { padding: 14px; }
+            .stat-value { font-size: 21px; }
+            .toolbar { padding: 13px; }
+            .search-box { min-width: 100%; }
+            .filter-select { flex: 1; min-width: 0; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .detail-full { grid-column: auto; }
+            .pagination { gap: 10px; flex-wrap: wrap; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-seedling"></i></div>
+        <div>
+            <div class="brand-name">AGRON</div>
+            <div class="brand-sub">SMART AGRICULTURE</div>
+        </div>
+    </div>
+
+    <div class="side-content">
+        <div class="nav-label">USER MANAGEMENT</div>
+        <a th:href="@{/admin/all-users}" class="nav-link"><i class="fa-solid fa-users"></i> All Users</a>
+        <a th:href="@{/admin/farmers}" class="nav-link"><i class="fa-solid fa-tractor"></i> Farmers</a>
+        <a th:href="@{/admin/general-users}" class="nav-link"><i class="fa-solid fa-user"></i> General Users</a>
+        <a th:href="@{/admin/administrators}" class="nav-link"><i class="fa-solid fa-user-shield"></i> Administrators</a>
+        <a th:href="@{/admin/blocked-users}" class="nav-link"><i class="fa-solid fa-user-lock"></i> Blocked Users</a>
+        <a th:href="@{/admin/user-verification}" class="nav-link active"><i class="fa-solid fa-user-check"></i> User Verification</a>
+
+        <div class="nav-label">AGRICULTURE MANAGEMENT</div>
+        <a th:href="@{/admin/crop-information}" class="nav-link"><i class="fa-solid fa-leaf"></i> Crop Information</a>
+        <a th:href="@{/admin/disease-reports}" class="nav-link"><i class="fa-solid fa-virus"></i> Disease Reports</a>
+        <a th:href="@{/admin/soil-reports}" class="nav-link"><i class="fa-solid fa-flask"></i> Soil Reports</a>
+        <a th:href="@{/admin/mandi-prices}" class="nav-link"><i class="fa-solid fa-chart-line"></i> Mandi Prices</a>
+        <a th:href="@{/admin/government-schemes}" class="nav-link"><i class="fa-solid fa-landmark"></i> Government Schemes</a>
+        <a th:href="@{/admin/agricultural-content}" class="nav-link"><i class="fa-solid fa-book-open"></i> Agricultural Content</a>
+
+        <div class="nav-label">PLATFORM MANAGEMENT</div>
+        <a th:href="@{/admin/marketplace-management}" class="nav-link"><i class="fa-solid fa-store"></i> Marketplace</a>
+        <a th:href="@{/admin/announcements}" class="nav-link"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+        <a th:href="@{/admin/support-complaints}" class="nav-link"><i class="fa-solid fa-headset"></i> Support & Complaints</a>
+        <a th:href="@{/admin/feedback-management}" class="nav-link"><i class="fa-solid fa-comments"></i> Feedback Management</a>
+
+        <div class="nav-label">ANALYTICS & REPORTS</div>
+        <a th:href="@{/admin/platform-analytics}" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Platform Analytics</a>
+        <a th:href="@{/admin/ai-usage}" class="nav-link"><i class="fa-solid fa-robot"></i> AI Usage</a>
+        <a th:href="@{/admin/farmer-activity}" class="nav-link"><i class="fa-solid fa-chart-column"></i> Farmer Activity</a>
+        <a th:href="@{/admin/user-growth}" class="nav-link"><i class="fa-solid fa-chart-line"></i> User Growth</a>
+        <a th:href="@{/admin/system-reports}" class="nav-link"><i class="fa-solid fa-file-lines"></i> System Reports</a>
+
+        <div class="nav-label">SYSTEM MANAGEMENT</div>
+        <a th:href="@{/admin/admin-profile}" class="nav-link"><i class="fa-solid fa-id-card"></i> Admin Profile</a>
+        <a th:href="@{/admin/account-settings}" class="nav-link"><i class="fa-solid fa-gear"></i> Account Settings</a>
+        <a th:href="@{/admin/system-settings}" class="nav-link"><i class="fa-solid fa-sliders"></i> System Settings</a>
+    </div>
+
+    <div class="side-footer">
+        <div class="admin-info">
+            <div class="avatar">AD</div>
+            <div>
+                <div class="admin-name" th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</div>
+                <div class="admin-role">System Administrator</div>
+            </div>
+        </div>
+        <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> Admin Profile</a>
+        <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> Account Settings</a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" style="width:100%;border:0;background:transparent;text-align:left;cursor:pointer;color:#69796e;font-size:12px;padding:9px 12px;">
+                <i class="fa-solid fa-right-from-bracket" style="margin-right:9px;"></i> Logout
+            </button>
+        </form>
+    </div>
+</aside>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+<main class="main">
+
+    <header class="topbar">
+        <div class="top-left">
+            <button class="menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+            <div class="page-context">User Management / <strong>User Verification</strong></div>
+        </div>
+
+        <div class="top-right">
+            <div class="top-date" id="currentDate"></div>
+            <button class="icon-btn" title="Notifications" onclick="toggleDropdown('notificationDropdown')">
+                <i class="fa-regular fa-bell"></i>
+                <span class="notification-dot"></span>
+            </button>
+
+            <div class="profile-wrap">
+                <button class="profile-btn" onclick="toggleDropdown('profileDropdown')">
+                    <div class="avatar">AD</div>
+                    <span>
+                        <span th:text="${adminName != null ? adminName : 'Administrator'}">Administrator</span>
+                        <small>Administrator</small>
+                    </span>
+                    <i class="fa-solid fa-chevron-down" style="font-size:10px;color:#89968d;"></i>
+                </button>
+                <div class="dropdown" id="profileDropdown">
+                    <a th:href="@{/admin/admin-profile}"><i class="fa-regular fa-user"></i> My Profile</a>
+                    <a th:href="@{/admin/account-settings}"><i class="fa-solid fa-gear"></i> Account Settings</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="dropdown" id="notificationDropdown" style="top:65px;right:95px;">
+            <a href="#"><i class="fa-solid fa-circle-info"></i> Review pending user verification requests.</a>
+        </div>
+    </header>
+
+    <section class="content">
+
+        <div class="welcome-row">
+            <div>
+                <h1>User Verification</h1>
+                <p>Review user identity details and manage account verification requests.</p>
+            </div>
+            <button class="btn btn-light" onclick="window.location.reload()">
+                <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+        </div>
+
+        <!-- STATISTICS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon green"><i class="fa-solid fa-users"></i></div>
+                    <i class="fa-solid fa-users" style="color:#8dbb91;"></i>
+                </div>
+                <div class="stat-label">Total Requests</div>
+                <div class="stat-value" th:text="${totalRequests != null ? totalRequests : 0}">0</div>
+                <div class="stat-note">All verification submissions</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon orange"><i class="fa-solid fa-hourglass-half"></i></div>
+                    <i class="fa-solid fa-clock" style="color:#e4ae6e;"></i>
+                </div>
+                <div class="stat-label">Pending Requests</div>
+                <div class="stat-value" th:text="${pendingRequests != null ? pendingRequests : 0}">0</div>
+                <div class="stat-note">Waiting for admin review</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon blue"><i class="fa-solid fa-circle-check"></i></div>
+                    <i class="fa-solid fa-check" style="color:#80a9e1;"></i>
+                </div>
+                <div class="stat-label">Approved Requests</div>
+                <div class="stat-value" th:text="${approvedRequests != null ? approvedRequests : 0}">0</div>
+                <div class="stat-note">Successfully verified accounts</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon red"><i class="fa-solid fa-circle-xmark"></i></div>
+                    <i class="fa-solid fa-ban" style="color:#df9292;"></i>
+                </div>
+                <div class="stat-label">Rejected Requests</div>
+                <div class="stat-value" th:text="${rejectedRequests != null ? rejectedRequests : 0}">0</div>
+                <div class="stat-note">Requests not approved</div>
+            </div>
+        </div>
+
+        <!-- VERIFICATION TABLE -->
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2><i class="fa-solid fa-user-shield" style="color:#25834d;margin-right:7px;"></i> Verification Requests</h2>
+                    <p>Check submitted details and take appropriate action.</p>
+                </div>
+                <span class="status pending">
+                    <i class="fa-solid fa-clock"></i>
+                    <span th:text="${pendingRequests != null ? pendingRequests : 0}">0</span> Pending
+                </span>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-box">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search by name, email or request ID..." oninput="filterRequests()">
+                </div>
+
+                <select class="filter-select" id="statusFilter" onchange="filterRequests()">
+                    <option value="all">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="under review">Under Review</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+
+                <select class="filter-select" id="roleFilter" onchange="filterRequests()">
+                    <option value="all">All User Types</option>
+                    <option value="farmer">Farmer</option>
+                    <option value="seller">Seller</option>
+                    <option value="expert">Agriculture Expert</option>
+                    <option value="user">General User</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table id="verificationTable">
+                    <thead>
+                    <tr>
+                        <th>USER DETAILS</th>
+                        <th>USER TYPE</th>
+                        <th>REQUEST DATE</th>
+                        <th>DOCUMENT</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="request : ${verificationRequests}"
+                        th:attr="data-name=${request.userName},
+                                 data-email=${request.userEmail},
+                                 data-id=${request.id},
+                                 data-status=${request.status},
+                                 data-role=${request.userRole}">
+
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar"
+                                     th:text="${request.userName != null and !#strings.isEmpty(request.userName) ? #strings.substring(request.userName,0,1).toUpperCase() : 'U'}">U</div>
+                                <div>
+                                    <div class="user-name" th:text="${request.userName}">User Name</div>
+                                    <div class="user-email" th:text="${request.userEmail}">user@example.com</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="role-badge" th:text="${request.userRole}">FARMER</span>
+                        </td>
+
+                        <td th:text="${request.createdAt != null ? #temporals.format(request.createdAt,'dd MMM yyyy') : '-'}">10 Dec 2026</td>
+
+                        <td>
+                            <a th:if="${request.documentUrl != null and !#strings.isEmpty(request.documentUrl)}"
+                               th:href="${request.documentUrl}" target="_blank" rel="noopener noreferrer"
+                               style="color:#25834d;text-decoration:none;font-size:11px;font-weight:700;">
+                                <i class="fa-regular fa-file-pdf"></i> View Document
+                            </a>
+                            <span th:unless="${request.documentUrl != null and !#strings.isEmpty(request.documentUrl)}"
+                                  style="color:#9aa79e;font-size:11px;">Not uploaded</span>
+                        </td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${#strings.toLowerCase(request.status) == 'approved' ? ' approved' :
+                                  (#strings.toLowerCase(request.status) == 'rejected' ? ' rejected' :
+                                  (#strings.toLowerCase(request.status) == 'under review' ? ' review' : ' pending'))}"
+                                  th:text="${request.status}">PENDING</span>
+                        </td>
+
+                        <td>
+                            <div class="actions">
+                                <button type="button" class="action-btn"
+                                        title="View Details"
+                                        th:attr="data-id=${request.id}"
+                                        onclick="viewRequest(this.dataset.id)">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+
+                                <form th:if="${#strings.toLowerCase(request.status) == 'pending' or #strings.toLowerCase(request.status) == 'under review'}"
+                                      th:action="@{/admin/user-verification/{id}/approve(id=${request.id})}" method="post">
+                                    <button type="submit" class="action-btn approve" title="Approve"
+                                            onclick="return confirm('Are you sure you want to approve this verification request?')">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                </form>
+
+                                <button type="button" class="action-btn reject"
+                                        title="Reject"
+                                        th:if="${#strings.toLowerCase(request.status) == 'pending' or #strings.toLowerCase(request.status) == 'under review'}"
+                                        th:attr="data-id=${request.id}"
+                                        onclick="openRejectModal(this.dataset.id)">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${verificationRequests == null or #lists.isEmpty(verificationRequests)}">
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <h3>No Verification Requests</h3>
+                                <p>User verification submissions will appear here.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <span id="resultCount">Showing verification requests</span>
+                <div>
+                    <button type="button" title="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button type="button" title="Next"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-footer">© 2026 AGRON · Smart Agriculture · Admin Console</div>
+    </section>
+</main>
+
+<!-- DETAILS MODAL -->
+<div class="modal-overlay" id="detailsModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2><i class="fa-solid fa-user-check" style="color:#25834d;margin-right:7px;"></i> Verification Details</h2>
+            <button class="close-btn" onclick="closeModal('detailsModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="modal-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <label>Request ID</label>
+                    <p id="detailId">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Request Status</label>
+                    <p id="detailStatus">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>User Name</label>
+                    <p id="detailName">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Email Address</label>
+                    <p id="detailEmail">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>User Type</label>
+                    <p id="detailRole">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Submitted Date</label>
+                    <p id="detailDate">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Phone Number</label>
+                    <p id="detailPhone">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Identity Number</label>
+                    <p id="detailIdentity">-</p>
+                </div>
+                <div class="detail-item detail-full">
+                    <label>Address</label>
+                    <p id="detailAddress">-</p>
+                </div>
+                <div class="detail-item detail-full">
+                    <label>Submitted Document</label>
+                    <div class="document-box">
+                        <span><i class="fa-regular fa-file-lines"></i> Verification Document</span>
+                        <a href="#" id="detailDocument" target="_blank" rel="noopener noreferrer">Open Document <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                    </div>
+                </div>
+                <div class="detail-item detail-full">
+                    <label>Admin Remarks</label>
+                    <p id="detailRemarks">No remarks provided.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-light" onclick="closeModal('detailsModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- REJECTION MODAL -->
+<div class="modal-overlay" id="rejectModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2><i class="fa-solid fa-circle-xmark" style="color:#d45d5d;margin-right:7px;"></i> Reject Verification</h2>
+            <button class="close-btn" onclick="closeModal('rejectModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <form id="rejectForm" method="post">
+            <div class="modal-body">
+                <p style="font-size:12px;color:#718076;line-height:1.7;">
+                    Please provide a reason for rejecting this verification request. The reason can help the user understand what needs to be corrected.
+                </p>
+                <div class="form-group">
+                    <label for="rejectionReason">Rejection Reason *</label>
+                    <textarea id="rejectionReason" name="remarks" required
+                              placeholder="Enter the reason for rejection..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" onclick="closeModal('rejectModal')">Cancel</button>
+                <button type="submit" class="btn" style="background:#fff0f0;color:#c64c4c;">
+                    <i class="fa-solid fa-xmark"></i> Reject Request
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarBackdrop').classList.toggle('show');
+    }
+
+    function toggleDropdown(id) {
+        document.querySelectorAll('.dropdown').forEach(dropdown => {
+            if (dropdown.id !== id) dropdown.classList.remove('show');
+        });
+        document.getElementById(id).classList.toggle('show');
+    }
+
+    document.addEventListener('click', function(event) {
+        if (!event.target.closest('.profile-wrap') &&
+            !event.target.closest('#notificationDropdown') &&
+            !event.target.closest('.icon-btn')) {
+            document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show'));
+        }
+    });
+
+    document.getElementById('currentDate').textContent =
+        new Date().toLocaleDateString('en-IN', {
+            day: '2-digit', month: 'short', year: 'numeric'
+        });
+
+    function filterRequests() {
+        const search = document.getElementById('searchInput').value.toLowerCase().trim();
+        const status = document.getElementById('statusFilter').value.toLowerCase();
+        const role = document.getElementById('roleFilter').value.toLowerCase();
+
+        const rows = document.querySelectorAll('#verificationTable tbody tr[data-id]');
+        let visible = 0;
+
+        rows.forEach(row => {
+            const name = (row.dataset.name || '').toLowerCase();
+            const email = (row.dataset.email || '').toLowerCase();
+            const id = (row.dataset.id || '').toLowerCase();
+            const rowStatus = (row.dataset.status || '').toLowerCase();
+            const rowRole = (row.dataset.role || '').toLowerCase();
+
+            const matchesSearch = name.includes(search) ||
+                                  email.includes(search) ||
+                                  id.includes(search);
+
+            const matchesStatus = status === 'all' || rowStatus === status;
+            const matchesRole = role === 'all' || rowRole.includes(role);
+
+            const show = matchesSearch && matchesStatus && matchesRole;
+            row.style.display = show ? '' : 'none';
+
+            if (show) visible++;
+        });
+
+        document.getElementById('resultCount').textContent =
+            'Showing ' + visible + ' verification request(s)';
+    }
+
+    async function viewRequest(id) {
+        try {
+            const response = await fetch('/admin/user-verification/' + encodeURIComponent(id) + '/data', {
+                headers: { 'Accept': 'application/json' }
+            });
+
+            if (!response.ok) throw new Error('Unable to load verification details.');
+
+            const data = await response.json();
+
+            document.getElementById('detailId').textContent = data.id ?? '-';
+            document.getElementById('detailStatus').textContent = data.status ?? '-';
+            document.getElementById('detailName').textContent = data.userName ?? '-';
+            document.getElementById('detailEmail').textContent = data.userEmail ?? '-';
+            document.getElementById('detailRole').textContent = data.userRole ?? '-';
+            document.getElementById('detailDate').textContent = data.createdAt ?? '-';
+            document.getElementById('detailPhone').textContent = data.phoneNumber ?? '-';
+            document.getElementById('detailIdentity').textContent = data.identityNumber ?? '-';
+            document.getElementById('detailAddress').textContent = data.address ?? '-';
+            document.getElementById('detailRemarks').textContent = data.remarks ?? 'No remarks provided.';
+
+            const documentLink = document.getElementById('detailDocument');
+
+            if (data.documentUrl) {
+                documentLink.href = data.documentUrl;
+                documentLink.style.display = 'inline';
+            } else {
+                documentLink.removeAttribute('href');
+                documentLink.style.display = 'none';
+            }
+
+            openModal('detailsModal');
+        } catch (error) {
+            alert(error.message || 'Could not load verification details.');
+        }
+    }
+
+    function openRejectModal(id) {
+        document.getElementById('rejectForm').action =
+            '/admin/user-verification/' + encodeURIComponent(id) + '/reject';
+
+        document.getElementById('rejectionReason').value = '';
+        openModal('rejectModal');
+    }
+
+    function openModal(id) {
+        document.getElementById(id).classList.add('show');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('show');
+    }
+
+    document.querySelectorAll('.modal-overlay').forEach(modal => {
+        modal.addEventListener('click', function(event) {
+            if (event.target === modal) modal.classList.remove('show');
+        });
+    });
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay').forEach(modal => modal.classList.remove('show'));
+        }
+    });
+</script>
+
+</body>
+</html>
