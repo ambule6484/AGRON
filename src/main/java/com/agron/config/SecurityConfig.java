@@ -73,7 +73,7 @@ public class SecurityConfig {
 
             String email = authentication.getName();
 
-            // Reset failed login attempts after successful login
+            // Reset failed login attempts
             loginAttemptService.resetAttempts(email);
 
             String contextPath = request.getContextPath();
@@ -103,7 +103,7 @@ public class SecurityConfig {
                     .stream()
                     .anyMatch(a -> a.getAuthority().equals("ROLE_USER"));
 
-            // Redirect according to account role
+            // Redirect based on user role
 
             if (isAdmin) {
 
@@ -228,7 +228,7 @@ public class SecurityConfig {
                     .requestMatchers("/contact/**")
                     .authenticated()
 
-                    // All remaining requests require login
+                    // All remaining requests require authentication
                     .anyRequest().authenticated()
             )
 
@@ -282,7 +282,7 @@ public class SecurityConfig {
                                 return;
                             }
 
-                            // Remaining attempts
+                            // Get remaining attempts
                             int remaining =
                                     loginAttemptService.getRemainingAttempts(email);
 

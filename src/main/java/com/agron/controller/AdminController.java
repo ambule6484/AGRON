@@ -479,10 +479,7 @@ public class AdminController {
         model.addAttribute("products", products);
         model.addAttribute("totalProducts", products.size());
         model.addAttribute("activeProducts", activeProducts);
-
-        // Product entity currently has no moderation/pending status.
         model.addAttribute("pendingProducts", 0L);
-
         model.addAttribute("inactiveProducts", inactiveProducts);
 
         model.addAttribute(
@@ -632,7 +629,11 @@ public class AdminController {
     // GOVERNMENT SCHEMES
     // ==========================================
 
-    @GetMapping({"/schemes", "/government-schemes"})
+    // This route is intentionally separate from
+    // /admin/government-schemes.
+    // GovernmentSchemeController handles that URL.
+
+    @GetMapping("/schemes")
     public String governmentSchemes() {
         return "admin/government-schemes";
     }
